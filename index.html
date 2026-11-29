@@ -2740,7 +2740,7 @@ const ICONS = {
 const ico = (k, s = 18) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||''}</svg>`;
 const NAV = [
   [null, [['today','Today','home']]],
-  ['Fundamental Analyse', [['journal','Calendar','calendar'],['history','Check','trend'],['watch','Watchlist','target'],['backtest','Trades','flask'],['analyst','Analyst','radar']]],
+  ['Fundamental Analyse', [['journal','Calendar','calendar'],['history','History','trend'],['watch','Watchlist','target'],['backtest','Trades','flask']]],
   ['Money', [['accounts','Accounts','wallet'],['portfolio','Portfolio','pie'],['bank','Bank','bank'],['goals','Goals','target']]],
   ['Tools', [['health','Health','radar'],['prompts','Prompts','spark']]],
 ];
@@ -2887,7 +2887,7 @@ function render(){
         <main id="main" class="wrap"></main>
       </div>
       <nav class="bnav" aria-label="Main navigation">
-        ${[['today','Today','home'],['journal','Calendar','calendar'],['history','Check','trend'],['backtest','Trades','flask']].map(([v,l,i]) => `<button data-view="${v}" aria-current="${navActive(v) ? 'page' : 'false'}">${ico(i, 20)}<span>${l}</span></button>`).join('')}
+        ${[['today','Today','home'],['journal','Calendar','calendar'],['history','History','trend'],['backtest','Trades','flask']].map(([v,l,i]) => `<button data-view="${v}" aria-current="${navActive(v) ? 'page' : 'false'}">${ico(i, 20)}<span>${l}</span></button>`).join('')}
         <button id="bnMore" aria-current="${['accounts','portfolio','bank','goals','prompts'].includes(S.view) ? 'page' : 'false'}">${ico('more', 20)}<span>More</span></button>
       </nav>
     </div>`;
@@ -2906,7 +2906,7 @@ function render(){
 function openMore(){
   const d = document.getElementById('moreDlg'), light = document.documentElement.dataset.theme === 'light';
   d.innerHTML = `<div class="dlg-head"><h2>More</h2></div><div class="dlg-body more-g">
-    ${[['watch','Watchlist','target'],['scanner','Scanner','radar'],['forward','Forward test','flask'],['analyst','Analyst','radar'],['accounts','Accounts','wallet'],['portfolio','Portfolio','pie'],['bank','Bank','bank'],['goals','Goals','target'],['health','Health','radar'],['prompts','Prompts','spark']].map(([v,l,i]) => `<button class="more-i" data-mv="${v}">${ico(i, 22)}<span>${l}</span></button>`).join('')}
+    ${[['watch','Watchlist','target'],['accounts','Accounts','wallet'],['portfolio','Portfolio','pie'],['bank','Bank','bank'],['goals','Goals','target'],['health','Health','radar'],['prompts','Prompts','spark']].map(([v,l,i]) => `<button class="more-i" data-mv="${v}">${ico(i, 22)}<span>${l}</span></button>`).join('')}
     <button class="more-i" data-ma="share">${ico('share', 22)}<span>Share</span></button>
     <button class="more-i" data-ma="data">${ico('swap', 22)}<span>Import / export</span></button>
     <button class="more-i" data-ma="theme">${ico(light ? 'moon' : 'sun', 22)}<span>${light ? 'Dark' : 'Light'} theme</span></button></div>`;
@@ -5230,7 +5230,7 @@ function lastUpdHtml(){
   return `<div class="card lu-bar"><span class="lu-t">🕒 Last updated</span>${wkTxt ? `<span>📖 Weekly: ${wkTxt}</span>` : ''}${ckTxt ? `<span>📍 Daily: ${ckTxt}</span>` : ''}</div>`; }
 function histTabsInto(tab){
   const m = document.getElementById('main'); if(!m) return;
-  m.insertAdjacentHTML('afterbegin', `<header class="hp-top"><div><div class="pairtitle">Check</div><div class="muted" style="font-weight:600;font-size:12px">Fundamental Analyse</div></div>
+  m.insertAdjacentHTML('afterbegin', `<header class="hp-top"><div><div class="pairtitle">History</div><div class="muted" style="font-weight:600;font-size:12px">Fundamental Analyse</div></div>
     <nav class="hp-tabs" role="tablist">${[['fa','📖 Fundamental','weekly story and daily checks of every pair'],['sc','🎯 Scorecard','how the weekly bias did against the real moves'],['fund','🧭 Bias history','bias & scores week by week'],['week','🗓️ This week','every pair at a glance']].map(([k, l, t]) => `<button role="tab" data-htab="${k}" aria-selected="${tab===k}" title="${t}">${l}</button>`).join('')}</nav></header>${lastUpdHtml()}`);
   m.querySelectorAll('[data-htab]').forEach(b => b.onclick = () => { const k = b.dataset.htab; if(k!=='week') ls.set('do_hist_tab', k);
     S.view = k==='week' ? 'overview' : 'history'; ls.set('do_view', 'history'); renderMain(); });
