@@ -5528,8 +5528,8 @@ const wlNextTD = d => deNextDay(d);
 function wlDefDay(at){ const t = at ? new Date(at) : new Date(), d = iso(t); return t.getHours() >= 18 || [0, 6].includes(t.getDay()) ? wlNextTD(d) : d; }
 function wlExtTo(x){ const t = iso(new Date()), n = wlNextTD(wlDay(x)); return n < t ? ([0, 6].includes(new Date().getDay()) ? wlNextTD(t) : t) : n; }
 const wlDay = x => x.for_day || wlDefDay(x.created);
-/* timeframe the plan is for (W / D / 4H / 1H / 15m); MTF proposals carry mtf_tf */
-const WL_TFS = ['W','D','4H','1H','15m'];
+/* timeframe the plan is for (W / D / 4H / 1H); MTF proposals carry mtf_tf */
+const WL_TFS = ['W','D','4H','1H'];
 const wlTf = x => x.tf || x.mtf_tf || '';
 const wlTfTag = x => wlTf(x) ? `<span class="wl-tag wl-tf" title="Timeframe of the plan">⏱ ${esc(wlTf(x))}</span>` : '';
 function wlDayTag(x){ const d = wlDay(x), today = iso(new Date());
