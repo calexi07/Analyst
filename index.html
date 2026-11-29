@@ -3388,7 +3388,7 @@ function dayView(panel, ctx){
   const trs = dayTrades(p, ds);
   panel.innerHTML = `<div class="ps">
     ${panelHead(dayTitle(ctx), `${p} · ${ctx.dt.getFullYear()}`)}
-    ${empty ? `${wkBanner(ctx)}${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`) || weekPlanHtml(p, ds)}${fcDayHtml(p, ds)}${btDayHtml(p, ds)}${plansHtml(p, ds, false)}<div class="empty"><div class="orb" aria-hidden="true"></div><p>No observations for this day yet.</p><button class="btn btn-primary" id="startEdit">Start observing</button></div>` : `
+    ${empty ? `${wkBanner(ctx)}${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`) || weekPlanHtml(p, ds)}${fcDayHtml(p, ds)}${btDayHtml(p, ds)}${plansHtml(p, ds, false)}<div class="empty"><div class="orb" aria-hidden="true"></div><p>No observations for this day yet.</p><button class="btn btn-primary" id="startEdit">Start observing</button><button class="btn" data-tvpack style="margin-top:8px">⬇ JSON for TV article</button></div>` : `
     <div class="vw">
      <aside class="vw-side">
       ${wkBanner(ctx)}
@@ -3412,7 +3412,7 @@ function dayView(panel, ctx){
      <section class="vw-main">
       ${fcDayHtml(p, ds)}
       ${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`, 'vsec wk-ta')}
-      <div class="vw-mh"><h4>Top-down · today</h4>${tfs.length > 1 ? `<div class="vw-jump">${tfs.map(([l]) => `<button data-jump="${l}">${l}</button>`).join('')}</div>` : ''}</div>
+      <div class="vw-mh"><h4>Top-down · today</h4><button class="btn" data-tvpack title="Technical + fundamental + daily checks as one JSON file, for a TradingView article">⬇ JSON for TV article</button>${tfs.length > 1 ? `<div class="vw-jump">${tfs.map(([l]) => `<button data-jump="${l}">${l}</button>`).join('')}</div>` : ''}</div>
         ${tfs.length ? tfs.map(([l,o,t]) => {
           const links = [...new Set([e[t], ...((e[o]||'').match(TVRX) || [])].filter(Boolean))];
           const td = tdParse((e[o]||'').replace(TVRX, '').trim());
@@ -3434,6 +3434,7 @@ function dayView(panel, ctx){
   panel.querySelector('#startEdit')?.addEventListener('click', () => setMode('edit'));
   panel.querySelector('#goEntry')?.addEventListener('click', () => selectDay(held.t.day));
   bindPlans(panel, p, ds);
+  panel.querySelectorAll('[data-tvpack]').forEach(bt => bt.onclick = () => tvPackDl(p, [ds]));
 }
 /* structured top-down: each timeframe text is stored as labelled sections in the same column (daily_obs / h4_obs / h1_obs) */
 const TD_SEC = [['sw','Swing structure','Swing'],['in','Internal structure','Internal'],['fr','Fractal structure','Fractal'],['no','Other notes','Notes']];
@@ -3818,6 +3819,35 @@ const stateCls = s => /strong|improv/i.test(s||'') ? 'pos' : /weak/i.test(s||'')
 const scoreTxt = n => n==null ? '' : `${n>0?'+':''}${n}`;
 function det(r){ return (r && typeof r.details === 'object' && r.details) ? r.details : {}; }
 
+/* ===== TV article pack: everything you wrote + the fundamentals + daily checks for one pair, as JSON to hand to Claude ===== */
+function tdObj(text, link){ const t = tdParse(String(text || '').replace(TVRX, '').trim()), links = [...new Set([link, ...((String(text || '')).match(TVRX) || [])].filter(Boolean))];
+  const o = { swing:t.sw || null, internal:t.in || null, fractal:t.fr || null, notes:t.no || null, tradingview:links };
+  return Object.values(o).some(v => Array.isArray(v) ? v.length : v) ? o : null; }
+const tgOut = x => ({ timeframe:{ daily:'Daily', '4h':'4H', '1h':'1H' }[x.tf] || x.tf, type: x.dir==='bull' ? 'bullish' : x.dir==='bear' ? 'bearish' : null, price:x.price ?? null,
+  name:x.name ?? x.text ?? null, needs_confirmation: tgConf(x), confirmation: tgConf(x) ? (x.note || null) : null, status:x.status, since:x.from, closed:x.closed || null });
+const wlOut = x => ({ timeframe: wlTf(x) || null, direction:x.dir, trend:x.trend || null, for_day:wlDay(x), status:x.status, motivation:x.text || null, validation:x.valid || null, invalidation:x.invalid || null, chart:x.img || null });
+function tvPack(p, days){
+  const d0 = days[0], k = isoWeek(parseISO(d0)), wr = S.weekly.get(wk(p, k.year, k.week)) || {}, d = det(wr), b = base(p), q = quote(p);
+  const a = days[0], z = days[days.length - 1];
+  const dayOut = ds => { const e = S.daily.get(dk(p, ds)) || {};
+    const tfs = Object.fromEntries([['Daily','daily_obs','tv_daily'],['4H','h4_obs','tv_4h'],['1H','h1_obs','tv_1h']].map(([l,o,t]) => [l, tdObj(e[o], e[t])]).filter(([,v]) => v));
+    const checks = checksOn(ds).map(({ sl, j }) => { const x = (j.pairs || []).find(v => normPair(v.pair)===p); return x ? { slot:sl, ...x } : null; }).filter(Boolean);
+    const news = Object.fromEntries([b, q].map(c => [c, S.news.get(nk(c, ds))?.events || null]).filter(([,v]) => v));
+    return { date:ds, daily_close_pct:e.daily_change ?? null, daily_pips:e.daily_pips ?? null, tags:e.tags || [], technical:tfs,
+      targets:['daily','4h','1h'].flatMap(tf => tgFor(p, tf, ds)).map(tgOut), plans:dayPlans(p, ds).map(wlOut),
+      what_happened: whGet(p, ds) || null, daily_checks:checks, news }; };
+  return { format:'daily-observer-tv-pack', version:1, generated_at:new Date().toISOString(), pair:p, base:b, quote:q,
+    period:{ from:a, to:z, iso_week:k.week, year:k.year },
+    fundamental:{ bias:wr.bias || null, conviction:wr.conviction || null, summary:wr.fundamentals || null,
+      base_state:d.base_state ?? null, base_score:d.base_score ?? null, quote_state:d.quote_state ?? null, quote_score:d.quote_score ?? null,
+      main_driver:d.main_driver || null, drivers:d.drivers || [], catalysts:d.catalysts || [], priced:d.priced || null, invalidation:d.invalidation || null,
+      horizon:d.horizon || null, changed:d.changed || null, story:d.story || null, review:wr.review || null },
+    weekly_technical:{ plan:d.wplan || null, timeframes:Object.fromEntries(WTFS.map(([kk,l]) => [l, tdObj(d['wta_'+kk], d['wtv_'+kk])]).filter(([,v]) => v)),
+      targets:['daily','4h','1h'].flatMap(tf => tgRange(p, tf, a, z)).map(tgOut), watchlist:weekWlPlans(p, days.map(parseISO)).map(wlOut) },
+    days: days.map(dayOut) };
+}
+function tvPackDl(p, days){ const j = tvPack(p, days), nm = `tv-pack-${p}-${days.length > 1 ? days[0] + '_' + days[days.length - 1] : days[0]}.json`;
+  download(nm, JSON.stringify(j, null, 2), 'application/json'); toast('Downloaded · send the file to Claude for the TradingView article'); }
 function weekView(panel){
   const { p, y, w, r, re, range, days } = weekHeadInfo();
   const d = det(r), b = base(p), q = quote(p);
@@ -3858,10 +3888,12 @@ function weekView(panel){
       ${d.changed ? `<div class="vsec"><h4>Ce s-a schimbat</h4><p style="white-space:pre-line">${esc(d.changed)}</p></div>` : ''}`}
     ${btWeekHtml(p, days)}
     ${fcWeekHtml(p, y, w, days)}
+    <div class="vsec"><button class="btn" id="wTvPack" title="The whole week: fundamentals, weekly + daily technical, targets, plans, daily checks">⬇ JSON for TV article (whole week)</button></div>
     <div class="vsec"><h4>Days of the week ${tr.length ? `<span class="muted" style="font-weight:600;font-size:12px">· ${tr.filter(t=>t.result==='W').length}W / ${tr.filter(t=>t.result==='L').length}L</span>` : ''}</h4>${weekDays(p, days)}</div>
     ${r.review ? `<div class="vsec"><h4>Review</h4><p style="white-space:pre-line">${esc(r.review)}</p></div>` : ''}
   </div>`;
   bindWeekNav(panel, y, w);
+  panel.querySelector('#wTvPack')?.addEventListener('click', () => tvPackDl(p, days.map(iso)));
   panel.querySelector('#startEdit')?.addEventListener('click', () => setMode('edit'));
 }
 
