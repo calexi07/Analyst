@@ -1,6 +1,6 @@
 // This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // Forex Fundamental Bias Engine — weekly bias + daily checks (history) on the chart.
-// Generated automatically: 2026-11-29 14:23 UTC. Data: 2026-W40 → 2026-W49 (10 weeks), 24 daily checks.
+// Generated automatically: 2026-11-29 17:07 UTC. Data: 2026-W40 → 2026-W49 (10 weeks), 24 daily checks.
 // Do not edit by hand: the data block is rewritten after every phase and daily check.
 // Fundamental context only. Not a trade signal.
 //@version=6
@@ -87,7 +87,7 @@ int    fsW     = input.int(2, "Line width", minval = 1, maxval = 4, group = "Str
 bool   fsLab   = input.bool(true, "Break labels", group = "Structure & zones")
 int    fsMax   = input.int(100, "Max break lines kept", minval = 10, maxval = 200, group = "Structure & zones")
 
-// ───────── data (generated 2026-11-29 14:23 UTC) ─────────
+// ───────── data (generated 2026-11-29 17:07 UTC) ─────────
 var string[] PAIRS = array.from("EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD", "EURGBP", "EURJPY", "EURCHF", "EURAUD", "EURNZD", "EURCAD", "GBPJPY", "GBPCHF", "GBPAUD", "GBPNZD", "GBPCAD", "AUDJPY", "AUDCHF", "AUDNZD", "AUDCAD", "NZDJPY", "NZDCHF", "NZDCAD", "CADJPY", "CADCHF", "CHFJPY", "XAUUSD")
 var string[] CCY   = array.from("USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "NZD", "XAU")
 var int[]    wT = array.new_int()     // week start (Sunday 21:00 UTC)
@@ -156,7 +156,7 @@ f_data8() =>
     0
 f_data9() =>
     array.push(wT, timestamp("UTC", 2026, 11, 29, 21, 0))
-    array.push(wN, "2026-W49 PHASE 1")
+    array.push(wN, "2026-W49 FINAL")
     array.push(wD, "Dm-7,Dl-4,Um7,Ul8,Ul13,Dl-3,Dm-10,Dl-3,Nl0,Nl1,Dl-4,Ul3,Ul6,Ul3,Ul4,Nl-1,Um6,Ul9,Ul4,Ul5,Um7,Ul10,Dl-3,Nl-2,Ul3,Dl-6,Dl-5,Nl-1,Nl-1")
     array.push(wS, "7,0,3,0,-1,-6,4,-3,6")
     0
