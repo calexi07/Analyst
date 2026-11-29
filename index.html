@@ -918,7 +918,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .tf-tabs{ justify-self:start; } .tf-tabs button{ display:inline-flex; align-items:center; gap:7px; min-height:36px; }
   .tf-tabs{ max-width:100%; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; } .tf-tabs button{ white-space:nowrap; }
   .wkplan{ border-left:3px solid var(--accent); padding:10px 12px; background:var(--surface-2); border-radius:10px; margin:8px 0; } .wkplan p{ margin:4px 0 0; white-space:pre-line; font-size:13.5px; }
-  .wh-t{ white-space:pre-line; } .tv-prev .snap{ display:block; margin-top:8px; } .tv-prev img{ max-width:100%; border-radius:10px; display:block; }
+  .wh-t{ white-space:pre-line; } .wl-tag.wl-tf{ background:color-mix(in srgb,#2962FF 16%,transparent); color:#5B8DEF; } .tv-prev .snap{ display:block; margin-top:8px; } .tv-prev img{ max-width:100%; border-radius:10px; display:block; }
   .tf-htf{ display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:14px; align-items:start; } .tf-htf[hidden]{ display:none; } .tf-htf-in{ display:grid; gap:10px; }
   .tf-prev img{ width:100%; border-radius:10px; display:block; border:1px solid var(--line); }
   .tf-checks{ display:flex; flex-wrap:wrap; gap:8px 22px; }
@@ -3467,7 +3467,7 @@ function dayPlans(p, ds){ return wlAll().filter(x => x.pair===p && wlDay(x)===ds
 function planCard(x, edit){
   const L = x.dir==='Long', st = WL_ST[x.status] || WL_ST.active, img = tvImg(x.img || '');
   return `<article class="plan-c ${L ? 'long' : 'short'}">
-    <div class="plan-h"><span class="wl-tag" style="background:${L ? '#22AB94' : '#F23645'};color:#fff">${L ? '▲ Long' : '▼ Short'}</span>
+    <div class="plan-h"><span class="wl-tag" style="background:${L ? '#22AB94' : '#F23645'};color:#fff">${L ? '▲ Long' : '▼ Short'}</span>${wlTfTag(x)}
       ${x.trend ? `<span class="wl-tag" style="background:var(--surface-2);color:var(--ink)">${x.trend==='pro' ? '↗ Pro-trend' : '↩ Counter-trend'}</span>` : ''}
       <span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}</span>
       <button type="button" class="bt" data-pledit="${esc(x.key)}" style="margin-left:auto">${edit ? 'Edit' : 'Open'}</button></div>
@@ -3898,7 +3898,7 @@ function weekEdit(panel){
     panel.querySelectorAll(`[data-wtp="${S.wtTab}"] textarea:not([hidden])`).forEach(autosize); });
   { const reW = () => document.getElementById('wlDlg').addEventListener('close', () => renderPanel(), { once:true });
     const { days } = weekHeadInfo(), today = iso(new Date());
-    panel.querySelector('#wPlanAdd').onclick = () => { flushSave(); openWatch(null, p, today >= iso(days[0]) && today <= iso(days[4]) ? today : iso(days[0])); reW(); };
+    panel.querySelector('#wPlanAdd').onclick = () => { flushSave(); openWatch(null, p, today >= iso(days[0]) && today <= iso(days[4]) ? today : iso(days[0]), null, 'W'); reW(); };
     panel.querySelectorAll('[data-pledit]').forEach(bt => bt.onclick = () => { flushSave(); openWatch(bt.dataset.pledit); reW(); }); }
   ['base_score','quote_score'].forEach(k => panel.querySelector(`[data-d="${k}"]`).addEventListener('input', divHint));
   panel.querySelectorAll('[data-hchips]').forEach(g => g.addEventListener('click', ev => {
@@ -5528,6 +5528,10 @@ const wlNextTD = d => deNextDay(d);
 function wlDefDay(at){ const t = at ? new Date(at) : new Date(), d = iso(t); return t.getHours() >= 18 || [0, 6].includes(t.getDay()) ? wlNextTD(d) : d; }
 function wlExtTo(x){ const t = iso(new Date()), n = wlNextTD(wlDay(x)); return n < t ? ([0, 6].includes(new Date().getDay()) ? wlNextTD(t) : t) : n; }
 const wlDay = x => x.for_day || wlDefDay(x.created);
+/* timeframe the plan is for (W / D / 4H / 1H / 15m); MTF proposals carry mtf_tf */
+const WL_TFS = ['W','D','4H','1H','15m'];
+const wlTf = x => x.tf || x.mtf_tf || '';
+const wlTfTag = x => wlTf(x) ? `<span class="wl-tag wl-tf" title="Timeframe of the plan">⏱ ${esc(wlTf(x))}</span>` : '';
 function wlDayTag(x){ const d = wlDay(x), today = iso(new Date());
   if(x.status!=='active') return `<span class="wl-tag wl-day">📅 ${esc(fmtDayShort(d))}</span>`;
   if(d < today) return `<span class="wl-tag wl-day exp">⏰ Expired · was for ${esc(fmtDayShort(d))}</span>`;
@@ -6214,7 +6218,7 @@ function renderWatch(){
     const tr = x.trade_id!=null ? S.bt.rows.get(x.trade_id) : null, ms = x.mtf_id ? mtfById(x.mtf_id) : null;
     const mtfTag = x.mtf_id ? `<span class="wl-tag" style="background:color-mix(in srgb,#9C27B0 14%,transparent);color:#9C27B0" title="Starea setup-ului în analiza MTF">🤖 MTF ${esc(x.mtf_class || '')}${x.mtf_tf ? ' · ' + esc(x.mtf_tf) : ''} · ${esc(ms ? ms.status : 'închis')}</span>` : '';
     return `<article class="wl-card ${x.status==='active' ? '' : 'off'}" data-wl="${esc(x.key)}">
-      <div class="wl-h"><span class="p">${esc(x.pair)}</span><span class="wl-tag" style="background:${L ? '#22AB94' : '#F23645'};color:#fff">${L ? '▲ Long' : '▼ Short'}</span>${x.trend ? `<span class="wl-tag" style="background:var(--surface-2);color:var(--ink)">${x.trend==='pro' ? '↗ Pro-trend' : '↩ Counter-trend'}</span>` : ''}
+      <div class="wl-h"><span class="p">${esc(x.pair)}</span><span class="wl-tag" style="background:${L ? '#22AB94' : '#F23645'};color:#fff">${L ? '▲ Long' : '▼ Short'}</span>${wlTfTag(x)}${x.trend ? `<span class="wl-tag" style="background:var(--surface-2);color:var(--ink)">${x.trend==='pro' ? '↗ Pro-trend' : '↩ Counter-trend'}</span>` : ''}
         <span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}</span></div>
       <div class="wl-days">${wlDayTag(x)}${mtfTag}${x.ext?.length ? `<span class="wl-tag" style="background:var(--surface-2);color:var(--muted)" title="${esc(x.ext.map(e => fmtDayShort(e.from) + ' → ' + fmtDayShort(e.to)).join(' · '))}">↻ extended ${x.ext.length}×</span>` : ''}</div>
       <div>${bTag}${x.status==='active' ? (st2 => st2 ? ` <span class="wl-tag" data-sessw title="${esc(st2.sub)}" style="cursor:pointer;background:var(--surface-2)">${SESS_IC[st2.k]} ${esc(st2.lbl)}</span>` : '')(sessState(x.pair)) : ''}</div>
@@ -6259,13 +6263,14 @@ function renderWatch(){
       onSaved: async t => { await saveSettingKey(k, { ...S.settings[k], status:'taken', trade_id:t.id, closed:new Date().toISOString() }); toast('Trade saved · setup moved to Taken'); if(S.view==='watch') renderWatch(); } }));
   });
 }
-function openWatch(key, pair, day, preset){
-  const dlg = document.getElementById('wlDlg'), x = preset ? preset.data : key ? S.settings[key] : { pair:pair || ls.get('do_wl_lastpair', 'EURUSD'), dir:'Long', img:'', text:'', valid:'', invalid:'', status:'active', ...(day ? { for_day:day } : {}) };
-  let dir = x.dir || 'Long', trend = x.trend || '';
+function openWatch(key, pair, day, preset, tf0){
+  const dlg = document.getElementById('wlDlg'), x = preset ? preset.data : key ? S.settings[key] : { pair:pair || ls.get('do_wl_lastpair', 'EURUSD'), dir:'Long', img:'', text:'', valid:'', invalid:'', status:'active', ...(day ? { for_day:day } : {}), ...(tf0 ? { tf:tf0 } : {}) };
+  let dir = x.dir || 'Long', trend = x.trend || '', tf = wlTf(x);
   dlg.innerHTML = `<form method="dialog" id="wlForm"><div class="dlg-head"><h2>${key ? 'Edit setup' : 'Add setup'}</h2></div>
     <div class="bt-form" style="padding:0 20px 14px">
       <div class="bt-two"><label><span class="lbl">Pair</span><select class="inp" id="wlPair">${WL_PAIRS.map(p => `<option${p===x.pair ? ' selected' : ''}>${p}</option>`).join('')}</select></label>
         <label><span class="lbl">Orientation</span><div class="seg bt-ch" role="group"><button type="button" data-wdir="Long" aria-pressed="${dir==='Long'}">▲ Long</button><button type="button" data-wdir="Short" aria-pressed="${dir==='Short'}">▼ Short</button></div></label></div>
+      <label><span class="lbl">Timeframe of the plan</span><div class="seg bt-ch" role="group">${WL_TFS.map(t => `<button type="button" data-wtf="${t}" aria-pressed="${tf===t}">${t==='W' ? 'Weekly' : t==='D' ? 'Daily' : t}</button>`).join('')}</div></label>
       <label><span class="lbl">Trend</span><div class="seg bt-ch" role="group"><button type="button" data-wtr="pro" aria-pressed="${trend==='pro'}">↗ Pro-trend</button><button type="button" data-wtr="counter" aria-pressed="${trend==='counter'}">↩ Counter-trend</button></div></label>
       <label><span class="lbl">Setup for (trading day)</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="inp" type="date" id="wlDay" value="${wlDay(x)}" style="width:auto">
         <div class="seg bt-ch" role="group"><button type="button" data-wday="${iso(new Date())}">Today</button><button type="button" data-wday="${wlNextTD(iso(new Date()))}">Next trading day</button></div></div></label>
@@ -6279,6 +6284,7 @@ function openWatch(key, pair, day, preset){
   const prev = () => { const u = tvImg(dlg.querySelector('#wlImg').value.trim()); dlg.querySelector('#wlPrev').innerHTML = u ? `<img class="wl-img" src="${esc(u)}" alt="Snapshot preview">` : ''; };
   prev(); dlg.querySelector('#wlImg').oninput = prev;
   dlg.querySelectorAll('[data-wdir]').forEach(b => b.onclick = () => { dir = b.dataset.wdir; dlg.querySelectorAll('[data-wdir]').forEach(o => o.setAttribute('aria-pressed', String(o===b))); });
+  dlg.querySelectorAll('[data-wtf]').forEach(b => b.onclick = () => { tf = tf===b.dataset.wtf ? '' : b.dataset.wtf; dlg.querySelectorAll('[data-wtf]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.wtf===tf))); });
   dlg.querySelectorAll('[data-wtr]').forEach(b => b.onclick = () => { trend = trend===b.dataset.wtr ? '' : b.dataset.wtr; dlg.querySelectorAll('[data-wtr]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.wtr===trend))); });
   const dSync = () => dlg.querySelectorAll('[data-wday]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wday===dlg.querySelector('#wlDay').value)));
   dlg.querySelectorAll('[data-wday]').forEach(b => b.onclick = () => { dlg.querySelector('#wlDay').value = b.dataset.wday; dSync(); }); dlg.querySelector('#wlDay').oninput = dSync; dSync();
@@ -6289,7 +6295,7 @@ function openWatch(key, pair, day, preset){
   dlg.querySelector('#wlForm').onsubmit = async ev => { ev.preventDefault();
     const img = dlg.querySelector('#wlImg').value.trim();
     if(img && !/^https?:\/\//i.test(img)) return toast('The chart link must start with https://');
-    const v = { ...x, pair:dlg.querySelector('#wlPair').value, dir, trend:trend || null, img, text:dlg.querySelector('#wlText').value.trim(), valid:dlg.querySelector('#wlValid').value.trim(), invalid:dlg.querySelector('#wlInv').value.trim(), for_day:dlg.querySelector('#wlDay').value || wlDefDay(),
+    const v = { ...x, pair:dlg.querySelector('#wlPair').value, dir, tf:tf || null, trend:trend || null, img, text:dlg.querySelector('#wlText').value.trim(), valid:dlg.querySelector('#wlValid').value.trim(), invalid:dlg.querySelector('#wlInv').value.trim(), for_day:dlg.querySelector('#wlDay').value || wlDefDay(),
       status:x.status || 'active', created:x.created || new Date().toISOString() };
     const k = key || preset?.key || `wl:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     await saveSettingKey(k, v); ls.set('do_wl_lastpair', v.pair); dlg.close(); toast('Setup saved'); if(S.view==='watch') renderWatch(); };
