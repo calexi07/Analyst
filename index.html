@@ -919,9 +919,10 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .tf-tabs{ max-width:100%; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; } .tf-tabs button{ white-space:nowrap; }
   .wkplan{ border-left:3px solid var(--accent); padding:10px 12px; background:var(--surface-2); border-radius:10px; margin:8px 0; } .wkplan p{ margin:4px 0 0; white-space:pre-line; font-size:13.5px; }
   .wh-t{ white-space:pre-line; }
-  .tg-list{ display:grid; gap:6px; margin-top:6px; } .tg-row{ display:flex; gap:6px; align-items:center; } .tg-row .inp{ flex:1; min-width:0; }
+  .tg-list{ display:grid; gap:6px; margin-top:6px; } .tg-row{ display:grid; gap:6px; padding:8px; border:1px solid var(--line); border-radius:10px; } .tg-f{ display:grid; grid-template-columns:110px 1fr; gap:6px; } .tg-f .tg-note{ grid-column:1 / -1; resize:none; } .tg-f .inp{ min-width:0; }
+  .tg-act{ display:flex; gap:6px; align-items:center; justify-content:flex-end; } .tg-main b{ font-weight:800; } .tg-nt{ flex-basis:100%; margin:2px 0 0; font-size:12.5px; color:var(--muted); white-space:pre-line; }
   .tg-row.hit .inp, .tg-row.invalid .inp{ opacity:.6; } .tg-ok{ color:#22AB94; font-weight:800; } .tg-no{ color:#F23645; font-weight:800; } .tg-since{ font-size:11.5px; white-space:nowrap; }
-  .tg-v{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13.5px; margin-top:4px; } .tg-v.hit span:first-child{ text-decoration:line-through; opacity:.7; } .tg-v.invalid span:first-child{ text-decoration:line-through; opacity:.5; } .wl-tag.wl-tf{ background:color-mix(in srgb,#2962FF 16%,transparent); color:#5B8DEF; } .tv-prev .snap{ display:block; margin-top:8px; } .tv-prev img{ max-width:100%; border-radius:10px; display:block; }
+  .tg-v{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13.5px; margin-top:4px; } .tg-v.hit .tg-main{ text-decoration:line-through; opacity:.7; } .tg-v.invalid .tg-main{ text-decoration:line-through; opacity:.5; } .wl-tag.wl-tf{ background:color-mix(in srgb,#2962FF 16%,transparent); color:#5B8DEF; } .tv-prev .snap{ display:block; margin-top:8px; } .tv-prev img{ max-width:100%; border-radius:10px; display:block; }
   .tf-htf{ display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:14px; align-items:start; } .tf-htf[hidden]{ display:none; } .tf-htf-in{ display:grid; gap:10px; }
   .tf-prev img{ width:100%; border-radius:10px; display:block; border:1px solid var(--line); }
   .tf-checks{ display:flex; flex-wrap:wrap; gap:8px 22px; }
@@ -3459,14 +3460,19 @@ const tgFor = (p, tf, ds) => tgAll().filter(x => x.pair===p && x.tf===tf && x.fr
   .sort((a, b) => a.from.localeCompare(b.from) || String(a.created).localeCompare(String(b.created)));
 const TG_ST = { open:['Open','var(--muted)'], hit:['✓ Hit','#22AB94'], invalid:['✗ Invalid','#F23645'] };
 function tgRowEdit(x, ds, canDel = x.from===ds){ const st = TG_ST[x.status] || TG_ST.open, closedHere = x.status!=='open';
-  return `<div class="tg-row ${x.status}" data-tg="${esc(x.key)}">
-    <input class="inp" data-tgtx value="${esc(x.text || '')}" placeholder="e.g. 1.0950 · previous day low" aria-label="Target">
-    ${closedHere ? `<span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]} ${x.closed ? esc(fmtDayShort(x.closed)) : ''}</span><button type="button" class="bt" data-tgset="open" title="Reopen">↺</button>`
+  return `<div class="tg-row ${x.status}" data-tg="${esc(x.key)}"><div class="tg-f">
+    <input class="inp num tg-px" data-tgf="price" inputmode="decimal" value="${esc(x.price ?? '')}" placeholder="Price" aria-label="Target price">
+    <input class="inp" data-tgf="name" value="${esc(x.name ?? x.text ?? '')}" placeholder="Name · e.g. PDL, 4H swing low" aria-label="Target name">
+    <textarea class="inp tg-note" data-tgf="note" rows="1" placeholder="Validation / invalidation" aria-label="Validation / invalidation">${esc(x.note || '')}</textarea></div>
+    <div class="tg-act">${closedHere ? `<span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]} ${x.closed ? esc(fmtDayShort(x.closed)) : ''}</span><button type="button" class="bt" data-tgset="open" title="Reopen">↺</button>`
       : `<button type="button" class="bt tg-ok" data-tgset="hit" title="Target reached / validated">✓</button><button type="button" class="bt tg-no" data-tgset="invalid" title="Invalidated">✗</button>`}
-    ${canDel ? `<button type="button" class="rm" data-tgdel aria-label="Delete target">×</button>` : `<span class="muted tg-since" title="Carried over">since ${esc(fmtDayShort(x.from))}</span>`}</div>`; }
+    ${canDel ? `<button type="button" class="rm" data-tgdel aria-label="Delete target">×</button>` : `<span class="muted tg-since" title="Carried over">since ${esc(fmtDayShort(x.from))}</span>`}</div></div>`; }
+/* target read-only line: price · name, then validation / invalidation */
+function tgLine(x, extra){ const st = TG_ST[x.status] || TG_ST.open, nm = x.name ?? x.text ?? '';
+  return `<div class="tg-v ${x.status}"><span class="tg-main">${x.price!=null && x.price!=='' ? `<b class="num">${esc(String(x.price))}</b>` : ''}${nm ? `${x.price!=null && x.price!=='' ? ' · ' : ''}${esc(nm)}` : (x.price!=null && x.price!=='' ? '' : '—')}</span><span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}${x.status!=='open' && x.closed ? ' ' + esc(fmtDayShort(x.closed)) : ''}</span>${extra || ''}${x.note ? `<p class="tg-nt">${esc(x.note)}</p>` : ''}</div>`; }
 function tgView(p, tf, ds){ const a = tgFor(p, tf, ds); if(!a.length) return '';
   return `<div class="td-row"><span class="kick">Targets</span>${a.map(x => { const st = TG_ST[x.status] || TG_ST.open;
-    return `<div class="tg-v ${x.status}"><span>${esc(x.text || '—')}</span><span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}${x.status!=='open' && x.closed ? ' ' + esc(fmtDayShort(x.closed)) : ''}</span>${x.from < ds ? `<span class="muted tg-since">since ${esc(fmtDayShort(x.from))}</span>` : ''}</div>`; }).join('')}</div>`; }
+    return tgLine(x, x.from < ds ? `<span class="muted tg-since">since ${esc(fmtDayShort(x.from))}</span>` : ''); }).join('')}</div>`; }
 async function tgDel(k){ delete S.settings[k]; try{ await sb.from('do_settings').delete().eq('key', k); }catch(e){ console.warn(e); } }
 /* targets active at any point between two days (week view) */
 const tgRange = (p, tf, a, b) => tgAll().filter(x => x.pair===p && x.tf===tf && x.from <= b && (x.status==='open' || (x.closed || '') >= a))
@@ -3476,13 +3482,15 @@ function bindTargets(panel, p, ds, listFn = tf => tgFor(p, tf, ds), canDel = x =
   const redraw = tf => { const box = panel.querySelector(`[data-tglist="${tf}"]`); if(!box) return; box.innerHTML = listFn(tf).map(x => tgRowEdit(x, ds, canDel(x))).join(''); wireRows(box, tf);
     const dot = panel.querySelector(`[data-dot="${tf}"]`); if(dot && box.children.length) dot.classList.add('on'); };
   const wireRows = (box, tf) => box.querySelectorAll('[data-tg]').forEach(r => { const k = r.dataset.tg;
-    r.querySelector('[data-tgtx]').addEventListener('input', ev => { clearTimeout(timers[k]); timers[k] = setTimeout(() => saveSettingKey(k, { ...S.settings[k], text:ev.target.value.trim() }), 500); });
+    const vals = () => { const o = {}; r.querySelectorAll('[data-tgf]').forEach(el => o[el.dataset.tgf] = el.value.trim()); o.price = o.price==='' ? null : (isNaN(+o.price.replace(',', '.')) ? o.price : +o.price.replace(',', '.')); return o; };
+    r.querySelectorAll('[data-tgf]').forEach(el => { if(el.tagName==='TEXTAREA'){ autosize(el); el.addEventListener('input', () => autosize(el)); }
+      el.addEventListener('input', () => { clearTimeout(timers[k]); timers[k] = setTimeout(() => { const o = { ...S.settings[k], ...vals() }; delete o.text; saveSettingKey(k, o); }, 500); }); });
     r.querySelectorAll('[data-tgset]').forEach(b => b.onclick = async () => { const st = b.dataset.tgset; clearTimeout(timers[k]);
-      await saveSettingKey(k, { ...S.settings[k], text:r.querySelector('[data-tgtx]').value.trim(), status:st, closed: st==='open' ? null : ds }); redraw(tf); });
+      const o = { ...S.settings[k], ...vals(), status:st, closed: st==='open' ? null : ds }; delete o.text; await saveSettingKey(k, o); redraw(tf); });
     r.querySelector('[data-tgdel]')?.addEventListener('click', async () => { await tgDel(k); redraw(tf); }); });
   panel.querySelectorAll('[data-tgadd]').forEach(b => b.onclick = async () => { const tf = b.dataset.tgadd, k = `tg:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-    await saveSettingKey(k, { pair:p, tf, text:'', from:ds, status:'open', closed:null, created:new Date().toISOString() }); redraw(tf);
-    panel.querySelector(`[data-tg="${k}"] [data-tgtx]`)?.focus(); });
+    await saveSettingKey(k, { pair:p, tf, price:null, name:'', note:'', from:ds, status:'open', closed:null, created:new Date().toISOString() }); redraw(tf);
+    panel.querySelector(`[data-tg="${k}"] [data-tgf="price"]`)?.focus(); });
   panel.querySelectorAll('[data-tglist]').forEach(box => wireRows(box, box.dataset.tglist));
 }
 /* weekly top-down + plan, kept in do_weekly.details (wta_w / wta_d / wta_4h, wtv_w / wtv_d / wtv_4h, wplan) */
@@ -3835,7 +3843,7 @@ function weekView(panel){
         ${mini.map(([l,v]) => `<div class="mini ${l==='Horizon' ? '' : 'wide'}"><span class="kick">${l}</span><p>${esc(v)}</p></div>`).join('')}
       </div></div>` : ''}
       ${weekTaView(d, 'Weekly analysis', 'vsec', tf => { const a = iso(days[0]), b = iso(days[4]), xs = tgRange(p, tf, a, b); if(!xs.length) return '';
-        return `<div class="td-row"><span class="kick">Targets</span>${xs.map(x => { const st = TG_ST[x.status] || TG_ST.open; return `<div class="tg-v ${x.status}"><span>${esc(x.text || '—')}</span><span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}${x.status!=='open' && x.closed ? ' ' + esc(fmtDayShort(x.closed)) : ''}</span><span class="muted tg-since">from ${esc(fmtDayShort(x.from))}</span></div>`; }).join('')}</div>`; })}
+        return `<div class="td-row"><span class="kick">Targets</span>${xs.map(x => tgLine(x, `<span class="muted tg-since">from ${esc(fmtDayShort(x.from))}</span>`)).join('')}</div>`; })}
       ${d.changed ? `<div class="vsec"><h4>Ce s-a schimbat</h4><p style="white-space:pre-line">${esc(d.changed)}</p></div>` : ''}`}
     ${btWeekHtml(p, days)}
     ${fcWeekHtml(p, y, w, days)}
