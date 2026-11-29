@@ -2606,7 +2606,8 @@ const FUT = {
   '6A':{ ccy:'AUD', fx:'AUDUSD', inv:false, tick:0.00005, tv:5, name:'Australian Dollar' },
   '6C':{ ccy:'CAD', fx:'USDCAD', inv:true, tick:0.00005, tv:5, name:'Canadian Dollar' },
   '6S':{ ccy:'CHF', fx:'USDCHF', inv:true, tick:0.00005, tv:6.25, name:'Swiss Franc' },
-  '6N':{ ccy:'NZD', fx:'NZDUSD', inv:false, tick:0.00005, tv:5, name:'New Zealand Dollar' } };
+  '6N':{ ccy:'NZD', fx:'NZDUSD', inv:false, tick:0.00005, tv:5, name:'New Zealand Dollar' },
+  'DX':{ ccy:'USD', fx:null, usd:true, tick:0.005, tv:5, name:'US Dollar Index' } };
 const FUTS = Object.keys(FUT);
 const isFutM = () => S.mkt==='fut';
 const inMkt = p => isFutM() ? !!FUT[p] : !FUT[p];
@@ -2615,7 +2616,16 @@ const unitLbl = p => FUT[p] ? 'ticks' : 'pips';
 function futSync(){
   const flip = b => b==='bullish' ? 'bearish' : b==='bearish' ? 'bullish' : b;
   for(const [k, r] of [...S.weekly]) if(r?._virt) S.weekly.delete(k);
-  for(const r of [...S.weekly.values()]){ for(const f of FUTS){ const m = FUT[f]; if(r.pair!==m.fx) continue;
+  /* DX: the dollar itself — bias from the USD score of the week (EURUSD first, else any USD pair): ≥ +3 bullish, ≤ −3 bearish */
+  const wkUsd = new Map();
+  for(const r of S.weekly.values()){ if(r._virt || !/USD/.test(r.pair || '') || r.pair==='XAUUSD') continue; const k = `${r.year}|${r.week}`, d = r.details || {};
+    const sc = r.pair.startsWith('USD') ? d.base_score : d.quote_score, st = r.pair.startsWith('USD') ? d.base_state : d.quote_state;
+    if(sc==null) continue; if(!wkUsd.has(k) || r.pair==='EURUSD') wkUsd.set(k, { y:r.year, w:r.week, sc, st, cat:d.catalysts, from:r.pair }); }
+  for(const [k, u] of wkUsd){ const key = `DX|${k}`; if(S.weekly.has(key)) continue; const bias = u.sc >= 3 ? 'bullish' : u.sc <= -3 ? 'bearish' : 'neutral';
+    S.weekly.set(key, { _virt:true, id:'virt-' + key, pair:'DX', year:u.y, week:u.w, bias, conviction:null,
+      fundamentals:`${BIAS_LBL[bias]} (USD ${scoreTxt(u.sc)}) · from the USD score`, review:null,
+      details:{ base_state:u.st, base_score:u.sc, main_driver:`USD score ${scoreTxt(u.sc)} (${u.st || '—'}) in the weekly fundamentals`, catalysts:(u.cat || []).filter(c => /US|Fed|FOMC|payroll|ISM|CPI|PCE|JOLTS|ADP/i.test(c.event || '')), from_fx:'USD score' } }); }
+  for(const r of [...S.weekly.values()]){ for(const f of FUTS){ const m = FUT[f]; if(!m.fx || r.pair!==m.fx) continue;
     const key = `${f}|${r.year}|${r.week}`; if(S.weekly.has(key)) continue;
     const d = { ...(r.details || {}) }; ['wta_d','wta_4h','wta_1h','wtv_d','wtv_4h','wtv_1h','wplan','wta_w','wtv_w'].forEach(x => delete d[x]);
     if(m.inv){ [d.base_state, d.quote_state, d.base_score, d.quote_score] = [d.quote_state, d.base_state, d.quote_score, d.base_score]; delete d.story; if(d.alignment) delete d.alignment; }
@@ -2629,9 +2639,10 @@ async function setMkt(m){ if(S.mkt===m) return; await flushSave();
   const cur = S.bt.rows; if(S.btAll){ for(const [k, v] of [...S.btAll]) if(inMkt(v.pair || '') && !cur.has(k)) S.btAll.delete(k); for(const [k, v] of cur) S.btAll.set(k, v); }
   S.mkt = m; ls.set('do_mkt', m); mktBt();
   if(!allPairs().includes(S.pair)){ S.pair = allPairs()[0]; ls.set('do_pair', S.pair); }
-  S.sel = null; render(); toast(m==='fut' ? 'Futures workspace' : 'CFD workspace'); }
+  { const wp = ls.get('do_wl_p', 'All'); if(wp!=='All' && !wlPairs().includes(wp)) ls.set('do_wl_p', 'All'); }
+  render(); toast(m==='fut' ? 'Futures workspace' : 'CFD workspace'); }
 const allPairs = () => isFutM() ? [...FUTS] : [...PAIRS, ...S.extra.filter(p => !PAIRS.includes(p))];
-const base = p => FUT[p] ? FUT[p].ccy : p.slice(0,3), quote = p => FUT[p] ? 'USD' : p.slice(3,6);
+const base = p => FUT[p] ? FUT[p].ccy : p.slice(0,3), quote = p => FUT[p] ? (FUT[p].usd ? 'DXY' : 'USD') : p.slice(3,6);
 const dk = (p,d) => `${p}|${d}`, wk = (p,y,w) => `${p}|${y}|${w}`, nk = (c,d) => `${c}|${d}`;
 
 /* ---------- helpers ---------- */
@@ -3150,9 +3161,9 @@ function renderJournal(){
       <section>
         <div class="flex flex-wrap items-end gap-x-5 gap-y-3 mb-4">
           <div><div class="ptitle-row"><button class="ib" id="pPrev" aria-label="Previous pair" title="Previous pair">‹</button>
-              <button class="pairtitle ptitle-btn" id="pairPick" title="Switch pair (P)" style="--pc:${ccyCol(base(p))}">${base(p)}<em>${quote(p)}</em><span class="ptitle-c">▾</span></button>
+              <button class="pairtitle ptitle-btn" id="pairPick" title="Switch pair (P)" style="--pc:${ccyCol(base(p))}">${FUT[p] ? `${p}<em> ${FUT[p].ccy}</em>` : `${base(p)}<em>${quote(p)}</em>`}<span class="ptitle-c">▾</span></button>
               <button class="ib" id="pNext" aria-label="Next pair" title="Next pair">›</button></div>
-            <div class="muted mt-1" style="font-weight:600">${(CCY[base(p)]||[base(p)])[0]} / ${(CCY[quote(p)]||[quote(p)])[0]} · <span id="mStats"></span></div></div>
+            <div class="muted mt-1" style="font-weight:600">${FUT[p] ? `${esc(FUT[p].name)} futures · tick ${FUT[p].tick} = $${FUT[p].tv}` : `${(CCY[base(p)]||[base(p)])[0]} / ${(CCY[quote(p)]||[quote(p)])[0]}`} · <span id="mStats"></span></div></div>
           <div class="flex items-center gap-2 ml-auto">
             <div class="monthnav">
               <button class="ib" id="mPrev" aria-label="Previous month">‹</button>
@@ -6510,7 +6521,7 @@ function bindMtfCards(root, after){
 }
 function renderWatch(){
   if(mtfStale()) mtfLoad().then(() => { if(S.view==='watch') renderWatch(); });
-  const m = document.getElementById('main'), all = wlAll(), flt = ls.get('do_wl_f', 'active'), pf = ls.get('do_wl_p', 'All');
+  const m = document.getElementById('main'), all = wlAll(), flt = ls.get('do_wl_f', 'active'), pf = ((v) => v==='All' || wlPairs().includes(v) ? v : 'All')(ls.get('do_wl_p', 'All'));
   const tgs = tgAll(), TGF = { active:'open', taken:'hit', invalid:'invalid' };
   const cnt = p => all.filter(x => x.status==='active' && (p==='All' || x.pair===p)).length + tgs.filter(x => x.status==='open' && (p==='All' || x.pair===p)).length + mtfProposals(p).length;
   const list = flt==='proposed' ? [] : all.filter(x => (flt==='all' || x.status===flt) && (pf==='All' || x.pair===pf));
