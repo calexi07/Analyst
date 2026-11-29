@@ -928,6 +928,9 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .tg-f .tg-img, .tg-f .tv-prev, .tg-f .tg-ctx{ grid-column:1 / -1; } .tg-f .tg-ctx{ resize:none; } .tg-cx{ color:var(--ink) !important; } .tg-pic{ flex-basis:100%; } .tg-pic img{ max-width:100%; border-radius:10px; display:block; margin-top:6px; }
   .tg-ih{ border:1px dashed var(--line); border-radius:10px; padding:8px; display:grid; gap:6px; margin-bottom:6px; } .tg-ih.tg-bull{ border-left:3px solid #22AB94; } .tg-ih.tg-bear{ border-left:3px solid #F23645; }
   .tg-ih-h{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:13.5px; } .tg-ih.hit, .tg-ih.invalid{ opacity:.6; } .tg-ih .tg-nt{ margin:0; }
+  .tg-node{ display:flex; gap:4px; align-items:flex-start; } .tg-node .tg-v{ flex:1; } .tg-br{ color:var(--muted); font-weight:800; margin-top:4px; }
+  .tg-kids{ display:grid; gap:6px; margin-left:12px; padding-left:8px; border-left:2px solid var(--line); } .tg-kids:empty{ display:none; }
+  .tg-wkids{ display:grid; gap:4px; border-top:1px solid var(--line); padding-top:6px; } .tg-wk{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:13px; } .tg-wkt{ flex:1; min-width:0; }
   .tg-act{ display:flex; gap:6px; align-items:center; justify-content:flex-end; } .tg-main b{ font-weight:800; } .tg-nt{ flex-basis:100%; margin:2px 0 0; font-size:12.5px; color:var(--muted); white-space:pre-line; }
   .tg-row.hit .inp, .tg-row.invalid .inp{ opacity:.6; } .tg-ok{ color:#22AB94; font-weight:800; } .tg-no{ color:#F23645; font-weight:800; } .tg-since{ font-size:11.5px; white-space:nowrap; }
   .tg-v{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13.5px; margin-top:4px; } .tg-v.hit .tg-main{ text-decoration:line-through; opacity:.7; } .tg-v.invalid .tg-main{ text-decoration:line-through; opacity:.5; } .wl-tag.wl-tf{ background:color-mix(in srgb,#2962FF 16%,transparent); color:#5B8DEF; } .tv-prev .snap{ display:block; margin-top:8px; } .tv-prev img{ max-width:100%; border-radius:10px; display:block; }
@@ -3483,10 +3486,25 @@ function tgRowEdit(x, ds, canDel = x.from===ds){ const st = TG_ST[x.status] || T
 const tgConf = x => x.conf ?? !!(x.note || '').trim();   /* needs confirmation (older targets: a note means yes) */
 /* target read-only line: price · name, then what must confirm it (only when it needs confirmation) */
 function tgLine(x, extra){ const st = TG_ST[x.status] || TG_ST.open, nm = x.name ?? x.text ?? '';
-  return `<div class="tg-v ${x.status}">${x.dir ? `<span class="wl-tag" style="background:${x.dir==='bull' ? '#22AB94' : '#F23645'};color:#fff">${x.dir==='bull' ? '▲ Bullish' : '▼ Bearish'}</span>` : ''}<span class="tg-main">${x.price!=null && x.price!=='' ? `<b class="num">${esc(String(x.price))}</b>` : ''}${nm ? `${x.price!=null && x.price!=='' ? ' · ' : ''}${esc(nm)}` : (x.price!=null && x.price!=='' ? '' : '—')}</span><span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}${x.status!=='open' && x.closed ? ' ' + esc(fmtDayShort(x.closed)) : ''}</span>${extra || ''}${x.ctx ? `<p class="tg-nt tg-cx">${esc(x.ctx)}</p>` : ''}${tgSubCtx(x)}${tgConf(x) ? `<p class="tg-nt">⏳ Needs confirmation${x.note ? ': ' + esc(x.note) : ''}</p>` : ''}${x.img ? `<div class="tg-pic">${tvPrevHtml(x.img) || `<a class="tvlink" href="${esc(x.img)}" target="_blank" rel="noopener">Open on TradingView ↗</a>`}</div>` : ''}</div>`; }
-function tgView(p, tf, ds){ const a = tgFor(p, tf, ds); if(!a.length) return '';
-  return `<div class="td-row"><span class="kick">Target / plan</span>${a.map(x => { const st = TG_ST[x.status] || TG_ST.open;
-    return tgLine(x, x.from < ds ? `<span class="muted tg-since">since ${esc(fmtDayShort(x.from))}</span>` : ''); }).join('')}</div>`; }
+  return `<div class="tg-v ${x.status}">${x.dir ? `<span class="wl-tag" style="background:${x.dir==='bull' ? '#22AB94' : '#F23645'};color:#fff">${x.dir==='bull' ? '▲ Bullish' : '▼ Bearish'}</span>` : ''}<span class="tg-main">${x.price!=null && x.price!=='' ? `<b class="num">${esc(String(x.price))}</b>` : ''}${nm ? `${x.price!=null && x.price!=='' ? ' · ' : ''}${esc(nm)}` : (x.price!=null && x.price!=='' ? '' : '—')}</span><span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}${x.status!=='open' && x.closed ? ' ' + esc(fmtDayShort(x.closed)) : ''}${x.auto ? ' · with its plan' : ''}</span>${extra || ''}${x.ctx ? `<p class="tg-nt tg-cx">${esc(x.ctx)}</p>` : ''}${tgSubCtx(x)}${tgConf(x) ? `<p class="tg-nt">⏳ Needs confirmation${x.note ? ': ' + esc(x.note) : ''}</p>` : ''}${x.img ? `<div class="tg-pic">${tvPrevHtml(x.img) || `<a class="tvlink" href="${esc(x.img)}" target="_blank" rel="noopener">Open on TradingView ↗</a>`}</div>` : ''}</div>`; }
+function tgView(p, tf, ds){ const vis = tgVisDay(ds);
+  return tgTreeView(tgRoots(tgFor(p, tf, ds), vis), vis, x => x.from < ds ? `<span class="muted tg-since">since ${esc(fmtDayShort(x.from))}</span>` : ''); }
+/* parent / child plans: a lower-timeframe target can belong to a higher-timeframe plan (x.parent = its key) */
+const tgKids = k => tgAll().filter(x => x.parent===k).sort((a, b) => ['daily','4h','1h'].indexOf(a.tf) - ['daily','4h','1h'].indexOf(b.tf) || a.from.localeCompare(b.from));
+const tgVisDay = ds => x => x.from <= ds && (x.status==='open' || (x.closed || '') >= ds);
+const tgVisRange = (a, b) => x => x.from <= b && (x.status==='open' || (x.closed || '') >= a);
+/* roots of one timeframe: plans without a parent, or whose parent is not visible here */
+const tgRoots = (xs, vis) => xs.filter(x => !x.parent || !S.settings[x.parent] || !vis({ key:x.parent, ...S.settings[x.parent] }));
+function tgTree(x, vis, extra, depth = 0){
+  return `<div class="tg-node" style="margin-left:${depth * 14}px">${depth ? '<span class="tg-br">↳</span>' : ''}${tgLine(x, extra(x))}</div>` + tgKids(x.key).filter(vis).map(c => tgTree(c, vis, extra, depth + 1)).join(''); }
+function tgTreeView(roots, vis, extra){ if(!roots.length) return '';
+  return `<div class="td-row"><span class="kick">Target / plan</span>${roots.map(x => tgTree(x, vis, extra)).join('')}</div>`; }
+/* invalidating a plan invalidates its open children (marked auto); reopening it reopens those */
+async function tgCascade(k, st, day){
+  for(const c of tgKids(k)){
+    if(st==='invalid' && c.status==='open'){ await saveSettingKey(c.key, { ...S.settings[c.key], status:'invalid', closed:day, auto:true }); await tgCascade(c.key, st, day); }
+    else if(st==='open' && c.status==='invalid' && c.auto){ const o = { ...S.settings[c.key], status:'open', closed:null }; delete o.auto; await saveSettingKey(c.key, o); await tgCascade(c.key, st, day); }
+  } }
 async function tgDel(k){ delete S.settings[k]; try{ await sb.from('do_settings').delete().eq('key', k); }catch(e){ console.warn(e); } }
 /* targets active at any point between two days (week view) */
 const tgRange = (p, tf, a, b) => tgAll().filter(x => x.pair===p && x.tf===tf && x.from <= b && (x.status==='open' || (x.closed || '') >= a))
@@ -3500,15 +3518,23 @@ function tgInhRow(x, tf){ const B = x.dir==='bull', nm = x.name ?? x.text ?? '',
       <b>${x.price!=null && x.price!=='' ? esc(String(x.price)) : ''}${nm ? (x.price!=null && x.price!=='' ? ' · ' : '') + esc(nm) : ''}</b>
       <span class="wl-tag" style="margin-left:auto;background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}</span></div>
     ${x.ctx ? `<p class="tg-nt">${esc(x.ctx)}</p>` : ''}
-    <textarea class="inp tg-note" data-tgctx="${tf}" rows="1" placeholder="${TG_TFL[tf]} context for this plan" aria-label="${TG_TFL[tf]} context">${esc(x['ctx_' + tf] || '')}</textarea></div>`; }
+    <textarea class="inp tg-note" data-tgctx="${tf}" rows="1" placeholder="${TG_TFL[tf]} context for this plan" aria-label="${TG_TFL[tf]} context">${esc(x['ctx_' + tf] || '')}</textarea>
+    <div class="tg-kids" data-tgkids="${esc(x.key)}"></div>
+    ${x.status==='open' ? `<button type="button" class="btn tg-cfadd" data-tgchild="${esc(x.key)}">+ ${TG_TFL[tf]} target for this plan</button>` : ''}</div>`; }
 function tgSubCtx(x){ return ['4h','1h'].filter(t => (x['ctx_' + t] || '').trim()).map(t => `<p class="tg-nt tg-cx"><b>${TG_TFL[t]}:</b> ${esc(x['ctx_' + t])}</p>`).join(''); }
 function bindTargets(panel, p, ds, listFn = tf => tgFor(p, tf, ds), canDel = x => x.from===ds){
   const timers = {};
+  const kidsOf = (k, tf) => tgKids(k).filter(c => c.tf===tf && listFn(tf).some(y => y.key===c.key));
+  const ownList = tf => { const par = new Set((TG_PARENTS[tf] || []).flatMap(listFn).map(x => x.key)); return listFn(tf).filter(x => !x.parent || !par.has(x.parent)); };
   const fillInh = () => panel.querySelectorAll('[data-tginhbox]').forEach(box => { const tf = box.dataset.tginhbox, xs = (TG_PARENTS[tf] || []).flatMap(listFn);
     box.innerHTML = xs.length ? `<span class="lbl" style="margin:6px 0 4px">From ${[...new Set(xs.map(x => TG_TFL[x.tf]))].join(' / ')} · add the ${TG_TFL[tf]} context</span>${xs.map(x => tgInhRow(x, tf)).join('')}<span class="lbl" style="margin:10px 0 4px">${TG_TFL[tf]} only</span>` : '';
     box.querySelectorAll('[data-tginh]').forEach(r => { const k = r.dataset.tginh, ta = r.querySelector('[data-tgctx]'); autosize(ta);
-      ta.addEventListener('input', () => { autosize(ta); clearTimeout(timers['i' + k + tf]); timers['i' + k + tf] = setTimeout(() => saveSettingKey(k, { ...S.settings[k], ['ctx_' + tf]:ta.value.trim() }), 500); }); }); });
-  const redraw = tf => { const box = panel.querySelector(`[data-tglist="${tf}"]`); fillInh(); if(!box) return; box.innerHTML = listFn(tf).map(x => tgRowEdit(x, ds, canDel(x))).join(''); wireRows(box, tf);
+      ta.addEventListener('input', () => { autosize(ta); clearTimeout(timers['i' + k + tf]); timers['i' + k + tf] = setTimeout(() => saveSettingKey(k, { ...S.settings[k], ['ctx_' + tf]:ta.value.trim() }), 500); });
+      const kb = r.querySelector(`[data-tgkids="${CSS.escape(k)}"]`); kb.innerHTML = kidsOf(k, tf).map(c => tgRowEdit(c, ds, canDel(c))).join(''); wireRows(kb, tf);
+      r.querySelector('[data-tgchild]')?.addEventListener('click', async () => { const nk = `tg:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+        await saveSettingKey(nk, { pair:p, tf, parent:k, price:null, name:'', note:'', conf:false, from:ds, status:'open', closed:null, created:new Date().toISOString() }); redraw(tf);
+        panel.querySelector(`[data-tg="${nk}"] [data-tgf="price"]`)?.focus(); }); }); });
+  const redraw = tf => { const box = panel.querySelector(`[data-tglist="${tf}"]`); fillInh(); if(!box) return; box.innerHTML = ownList(tf).map(x => tgRowEdit(x, ds, canDel(x))).join(''); wireRows(box, tf);
     const dot = panel.querySelector(`[data-dot="${tf}"]`); if(dot && box.children.length) dot.classList.add('on'); };
   const wireRows = (box, tf) => box.querySelectorAll('[data-tg]').forEach(r => { const k = r.dataset.tg;
     const vals = () => { const o = {}; r.querySelectorAll('[data-tgf]').forEach(el => o[el.dataset.tgf] = el.value.trim()); o.price = !o.price ? null : (isNaN(+o.price.replace(',', '.')) ? o.price : +o.price.replace(',', '.')); return o; };
@@ -3522,13 +3548,15 @@ function bindTargets(panel, p, ds, listFn = tf => tgFor(p, tf, ds), canDel = x =
     r.querySelectorAll('[data-tgf]').forEach(el => { if(el.tagName==='TEXTAREA'){ autosize(el); el.addEventListener('input', () => autosize(el)); }
       el.addEventListener('input', () => { clearTimeout(timers[k]); timers[k] = setTimeout(() => { const o = { ...S.settings[k], ...vals() }; delete o.text; saveSettingKey(k, o); }, 500); }); });
     r.querySelectorAll('[data-tgset]').forEach(b => b.onclick = async () => { const st = b.dataset.tgset; clearTimeout(timers[k]);
-      const o = { ...S.settings[k], ...vals(), status:st, closed: st==='open' ? null : ds }; delete o.text; await saveSettingKey(k, o); redraw(tf); });
-    r.querySelector('[data-tgdel]')?.addEventListener('click', async () => { await tgDel(k); redraw(tf); }); });
+      const o = { ...S.settings[k], ...vals(), status:st, closed: st==='open' ? null : ds }; delete o.text; delete o.auto; await saveSettingKey(k, o); await tgCascade(k, st, ds);
+      ['daily','4h','1h'].forEach(redraw); });
+    r.querySelector('[data-tgdel]')?.addEventListener('click', async () => { if(tgKids(k).length && !confirm('Delete this plan? Its linked lower-timeframe targets stay, without the link.')) return;
+      for(const c of tgKids(k)){ const o = { ...S.settings[c.key] }; delete o.parent; await saveSettingKey(c.key, o); }
+      await tgDel(k); ['daily','4h','1h'].forEach(redraw); }); });
   panel.querySelectorAll('[data-tgadd]').forEach(b => b.onclick = async () => { const tf = b.dataset.tgadd, k = `tg:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     await saveSettingKey(k, { pair:p, tf, price:null, name:'', note:'', conf:false, from:ds, status:'open', closed:null, created:new Date().toISOString() }); redraw(tf);
     panel.querySelector(`[data-tg="${k}"] [data-tgf="price"]`)?.focus(); });
-  panel.querySelectorAll('[data-tglist]').forEach(box => wireRows(box, box.dataset.tglist));
-  fillInh();
+  panel.querySelectorAll('[data-tglist]').forEach(box => redraw(box.dataset.tglist));
 }
 /* weekly top-down + plan, kept in do_weekly.details (wta_w / wta_d / wta_4h, wtv_w / wtv_d / wtv_4h, wplan) */
 const WTFS = [['d','Daily'],['4h','4H'],['1h','1H']];
@@ -3849,7 +3877,7 @@ function tdObj(text, link){ const t = tdParse(String(text || '').replace(TVRX, '
   const o = { swing:t.sw || null, internal:t.in || null, fractal:t.fr || null, notes:t.no || null, tradingview:links };
   return Object.values(o).some(v => Array.isArray(v) ? v.length : v) ? o : null; }
 const tgOut = x => ({ timeframe:{ daily:'Daily', '4h':'4H', '1h':'1H' }[x.tf] || x.tf, type: x.dir==='bull' ? 'bullish' : x.dir==='bear' ? 'bearish' : null, price:x.price ?? null,
-  name:x.name ?? x.text ?? null, context:x.ctx || null, context_4h:x.ctx_4h || null, context_1h:x.ctx_1h || null, needs_confirmation: tgConf(x), confirmation: tgConf(x) ? (x.note || null) : null, status:x.status, since:x.from, closed:x.closed || null, chart:x.img || null });
+  name:x.name ?? x.text ?? null, part_of:(q => q ? [TG_TFL[q.tf], q.price, q.name ?? q.text].filter(v => v!=null && v!=='').join(' · ') : null)(x.parent && S.settings[x.parent]), context:x.ctx || null, context_4h:x.ctx_4h || null, context_1h:x.ctx_1h || null, needs_confirmation: tgConf(x), confirmation: tgConf(x) ? (x.note || null) : null, status:x.status, since:x.from, closed:x.closed || null, chart:x.img || null });
 const wlOut = x => ({ timeframe: wlTf(x) || null, direction:x.dir, trend:x.trend || null, for_day:wlDay(x), status:x.status, motivation:x.text || null, validation:x.valid || null, invalidation:x.invalid || null, chart:x.img || null });
 function tvPack(p, days){
   const d0 = days[0], k = isoWeek(parseISO(d0)), wr = S.weekly.get(wk(p, k.year, k.week)) || {}, d = det(wr), b = base(p), q = quote(p);
@@ -3885,8 +3913,8 @@ function weekView(panel){
         <button type="button" data-wkt="tech" aria-pressed="${(S.wkTab || 'tech')==='tech'}">📐 Technical</button>
         <button type="button" data-wkt="fund" aria-pressed="${S.wkTab==='fund'}">🌍 Fundamental${r.bias ? ` <span class="wk-bchip ${r.bias}">${esc(BIAS_LBL[r.bias])}</span>` : ''}</button></div>
       <div data-wkp="tech" ${S.wkTab==='fund' ? 'hidden' : ''}>
-        ${weekTaView(d, 'Weekly analysis', 'vsec', tf => { const a = iso(days[0]), b = iso(days[4]), xs = tgRange(p, tf, a, b); if(!xs.length) return '';
-        return `<div class="td-row"><span class="kick">Target / plan</span>${xs.map(x => tgLine(x, `<span class="muted tg-since">from ${esc(fmtDayShort(x.from))}</span>`)).join('')}</div>`; }) || '<p class="muted" style="font-size:13px">No weekly technical analysis yet — Edit → Weekly analysis.</p>'}
+        ${weekTaView(d, 'Weekly analysis', 'vsec', tf => { const a = iso(days[0]), b = iso(days[4]), vis = tgVisRange(a, b);
+        return tgTreeView(tgRoots(tgRange(p, tf, a, b), vis), vis, x => `<span class="muted tg-since">from ${esc(fmtDayShort(x.from))}</span>`); }) || '<p class="muted" style="font-size:13px">No weekly technical analysis yet — Edit → Weekly analysis.</p>'}
       </div>
       <div data-wkp="fund" ${S.wkTab==='fund' ? '' : 'hidden'}>
       <div class="wkhero">
@@ -6341,7 +6369,9 @@ function renderWatch(){
   const tgs = tgAll(), TGF = { active:'open', taken:'hit', invalid:'invalid' };
   const cnt = p => all.filter(x => x.status==='active' && (p==='All' || x.pair===p)).length + tgs.filter(x => x.status==='open' && (p==='All' || x.pair===p)).length + mtfProposals(p).length;
   const list = flt==='proposed' ? [] : all.filter(x => (flt==='all' || x.status===flt) && (pf==='All' || x.pair===pf));
-  const tgList = (flt==='all' || TGF[flt]) ? tgs.filter(x => (flt==='all' || x.status===TGF[flt]) && (pf==='All' || x.pair===pf))
+  const tgShown = (flt==='all' || TGF[flt]) ? tgs.filter(x => (flt==='all' || x.status===TGF[flt]) && (pf==='All' || x.pair===pf)) : [], tgShK = new Set(tgShown.map(x => x.key));
+  const tgAnc = x => { let q = x.parent, n = 0; while(q && S.settings[q] && n++ < 10){ if(tgShK.has(q)) return true; q = S.settings[q].parent; } return false; };
+  const tgList = (flt==='all' || TGF[flt]) ? tgShown.filter(x => !tgAnc(x))
     .sort((a, b) => a.pair.localeCompare(b.pair) || ['daily','4h','1h'].indexOf(a.tf) - ['daily','4h','1h'].indexOf(b.tf) || a.from.localeCompare(b.from)) : [];
   const tgCard = x => { const st = TG_ST[x.status] || TG_ST.open, B = x.dir==='bull', nm = x.name ?? x.text ?? '', img = tvImg(x.img || ''), tfl = { daily:'Daily', '4h':'4H', '1h':'1H' }[x.tf] || x.tf;
     return `<article class="wl-card tg-card ${x.status==='open' ? '' : 'off'}" data-tgw="${esc(x.key)}">
@@ -6352,6 +6382,11 @@ function renderWatch(){
       ${x.ctx ? `<div style="font-size:13.5px;white-space:pre-wrap">${esc(x.ctx)}</div>` : ''}${tgSubCtx(x)}
       ${tgConf(x) ? `<div class="wl-box wl-v"><b>⏳ Needs confirmation</b>\n${esc(x.note || '')}</div>` : ''}
       ${img ? `<img class="wl-img" src="${esc(img)}" alt="TradingView chart for ${esc(x.pair)}" loading="lazy" data-wlimg="${esc(x.img)}">` : x.img ? `<a href="${esc(x.img)}" target="_blank" rel="noopener" class="muted" style="font-size:12.5px">Open the chart ↗</a>` : ''}
+      ${(kids => kids.length ? `<div class="tg-wkids">${kids.map(c => { const cs = TG_ST[c.status] || TG_ST.open, cB = c.dir==='bull', cn = c.name ?? c.text ?? '';
+        return `<div class="tg-wk" data-tgwk="${esc(c.key)}" style="margin-left:${(c.depth || 0) * 12}px"><span class="tg-br">↳</span><span class="wl-tag wl-tf">${TG_TFL[c.tf]}</span>${c.dir ? `<span class="wl-tag" style="background:${cB ? '#22AB94' : '#F23645'};color:#fff">${cB ? '▲' : '▼'}</span>` : ''}
+          <span class="tg-wkt">${c.price!=null && c.price!=='' ? `<b class="num">${esc(String(c.price))}</b>` : ''}${cn ? (c.price!=null && c.price!=='' ? ' · ' : '') + esc(cn) : ''}${tgConf(c) ? ' · ⏳' : ''}</span>
+          <span class="wl-tag" style="background:color-mix(in srgb,${cs[1]} 16%,transparent);color:${cs[1]}">${cs[0]}</span>
+          ${c.status==='open' ? `<button type="button" class="bt tg-ok" data-tgwkset="hit" title="Hit">✓</button><button type="button" class="bt tg-no" data-tgwkset="invalid" title="Invalid">✗</button>` : `<button type="button" class="bt" data-tgwkset="open" title="Reopen">↺</button>`}</div>`; }).join('')}</div>` : '')((function walk(k, d){ return tgKids(k).flatMap(c => [{ ...c, depth:d }, ...walk(c.key, d + 1)]); })(x.key, 0))}
       <div class="wl-foot"><span class="sp">Edit it on the day or week page</span>
         ${x.status==='open' ? `<button type="button" class="btn" data-tgwset="hit" style="color:#22AB94">✓ Hit</button><button type="button" class="btn" data-tgwset="invalid" style="color:#F23645">✗ Invalid</button><button type="button" class="btn btn-primary" data-tgwtake>Take trade</button>`
           : `<button type="button" class="btn" data-tgwset="open">↺ Reopen</button>`}</div>
@@ -6394,8 +6429,10 @@ function renderWatch(){
   m.querySelector('#wlAdd').onclick = () => openWatch(null, pf==='All' ? null : pf);
   m.querySelectorAll('.tg-card').forEach(c => { const k = c.dataset.tgw, x = S.settings[k];
     c.querySelector('[data-wlimg]')?.addEventListener('click', e => window.open(e.target.dataset.wlimg, '_blank', 'noopener'));
-    c.querySelectorAll('[data-tgwset]').forEach(b => b.onclick = async () => { const st = b.dataset.tgwset;
-      await saveSettingKey(k, { ...S.settings[k], status:st, closed: st==='open' ? null : iso(new Date()) }); renderWatch(); });
+    c.querySelectorAll('[data-tgwset]').forEach(b => b.onclick = async () => { const st = b.dataset.tgwset, o = { ...S.settings[k], status:st, closed: st==='open' ? null : iso(new Date()) }; delete o.auto;
+      await saveSettingKey(k, o); await tgCascade(k, st, iso(new Date())); renderWatch(); });
+    c.querySelectorAll('[data-tgwk]').forEach(row => { const ck = row.dataset.tgwk; row.querySelectorAll('[data-tgwkset]').forEach(b => b.onclick = async () => { const st = b.dataset.tgwkset, o = { ...S.settings[ck], status:st, closed: st==='open' ? null : iso(new Date()) }; delete o.auto;
+      await saveSettingKey(ck, o); await tgCascade(ck, st, iso(new Date())); renderWatch(); }); });
     c.querySelector('[data-tgwtake]')?.addEventListener('click', () => openBacktest(null, { pair:x.pair, kind:'live', direction: x.dir==='bear' ? 'Short' : 'Long', result:'O', day:iso(new Date()), chart_url:x.img || '',
       notes:[[x.price, x.name ?? x.text].filter(v => v!=null && v!=='').join(' · '), x.ctx, tgConf(x) && x.note ? 'Confirmation: ' + x.note : ''].filter(Boolean).join('\n'),
       onSaved: async t => { await saveSettingKey(k, { ...S.settings[k], trade_id:t.id }); toast('Trade saved'); if(S.view==='watch') renderWatch(); } }));
