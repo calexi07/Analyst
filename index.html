@@ -3495,7 +3495,7 @@ const tgUps = (x, upto) => (Array.isArray(x.updates) ? x.updates : []).filter(u 
 const tgAnaDay = x => x.analysed || (x.created ? iso(new Date(x.created)) : x.from);
 function tgUpdHtml(x, upto){ const us = tgUps(x, upto), an = tgAnaDay(x);
   return `<div class="tg-log"><span class="muted">🗓 Analysed ${esc(fmtDayShort(an))}${an!==x.from ? ` · active from ${esc(fmtDayShort(x.from))}` : ''}</span>${us.map(u => `<div class="tg-u"><b>${esc(fmtDayShort(u.day))}</b>${u.kind ? `<span class="wl-tag" style="background:var(--surface-2);color:var(--ink)">${esc(u.kind)}</span>` : ''}${u.text ? ` ${esc(u.text)}` : ''}</div>`).join('')}</div>`; }
-function tgUpdEdit(x, ds){ if(x.status!=='open' || !(ds > x.from)) return '';
+function tgUpdEdit(x, ds){ if(x.status!=='open' || !(ds > tgAnaDay(x)) || ds < x.from) return '';
   const u = tgUps(x).find(v => v.day===ds);
   return `<div class="tg-ue" data-tgue>${u ? '' : `<button type="button" class="btn tg-cfadd" data-tguopen>✎ Update for ${esc(fmtDayShort(ds))}</button>`}
     <div data-tgubox ${u ? '' : 'hidden'}><span class="lbl" style="margin:0 0 4px">Update · ${esc(fmtDayShort(ds))}</span>
@@ -3560,7 +3560,7 @@ function openTgDlg(k, mode = 'view', onDone){
       <label><span class="lbl">Context</span><textarea class="inp" id="tgCx" rows="2" placeholder="Why this level matters">${esc(x.ctx || '')}</textarea></label>
       ${subs.map(t => `<label><span class="lbl">${TG_TFL[t]} context</span><textarea class="inp" data-tgsub="${t}" rows="2">${esc(x['ctx_' + t] || '')}</textarea></label>
         <label><span class="lbl">${TG_TFL[t]} TradingView link</span><input class="inp tv-in" data-tgsubimg="${t}" type="url" value="${esc(x['img_' + t] || '')}" placeholder="https://www.tradingview.com/x/…"></label>`).join('')}
-      ${x.status==='open' && today > x.from ? `<label><span class="lbl">Update · ${esc(fmtDayShort(today))}</span><div class="chips" style="margin-bottom:6px">${TG_UK.map(kd => `<button type="button" class="ch" data-tgdk="${esc(kd)}" aria-pressed="${(tgUps(x).find(v => v.day===today) || {}).kind===kd}">${esc(kd)}</button>`).join('')}</div>
+      ${x.status==='open' && today > tgAnaDay(x) && today >= x.from ? `<label><span class="lbl">Update · ${esc(fmtDayShort(today))}</span><div class="chips" style="margin-bottom:6px">${TG_UK.map(kd => `<button type="button" class="ch" data-tgdk="${esc(kd)}" aria-pressed="${(tgUps(x).find(v => v.day===today) || {}).kind===kd}">${esc(kd)}</button>`).join('')}</div>
         <textarea class="inp" id="tgUpd" rows="2" placeholder="What changed today for this plan">${esc((tgUps(x).find(v => v.day===today) || {}).text || '')}</textarea></label>` : ''}
       <label><span class="lbl">Confirmation</span><div class="seg" role="group"><button type="button" data-tgcf="0" aria-pressed="${!conf}">Already confirmed</button><button type="button" data-tgcf="1" aria-pressed="${conf}">⏳ Needs confirmation</button></div></label>
       <label id="tgNoteL" ${conf ? '' : 'hidden'}><span class="lbl">What must happen to confirm it</span><textarea class="inp" id="tgNote" rows="2">${esc(x.note || '')}</textarea></label>
