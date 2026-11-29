@@ -923,6 +923,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .tg-dir{ justify-self:start; } .tg-dir button{ font-size:12px; padding:4px 10px; } .tg-row.tg-bull{ border-left:3px solid #22AB94; } .tg-row.tg-bear{ border-left:3px solid #F23645; }
   .tg-dir button[data-tgdir="bull"][aria-pressed="true"]{ background:#22AB94; color:#fff; } .tg-dir button[data-tgdir="bear"][aria-pressed="true"]{ background:#F23645; color:#fff; }
   .tg-cf .tg-note{ grid-column:auto; } .tg-cf{ grid-column:1 / -1; display:grid; grid-template-columns:1fr auto; gap:4px 6px; align-items:start; } .tg-cf .lbl{ grid-column:1 / -1; font-size:12px; } .tg-cfadd{ grid-column:1 / -1; justify-self:start; font-size:12.5px; padding:4px 10px; }
+  .tg-f .tg-img, .tg-f .tv-prev{ grid-column:1 / -1; } .tg-pic{ flex-basis:100%; } .tg-pic img{ max-width:100%; border-radius:10px; display:block; margin-top:6px; }
   .tg-act{ display:flex; gap:6px; align-items:center; justify-content:flex-end; } .tg-main b{ font-weight:800; } .tg-nt{ flex-basis:100%; margin:2px 0 0; font-size:12.5px; color:var(--muted); white-space:pre-line; }
   .tg-row.hit .inp, .tg-row.invalid .inp{ opacity:.6; } .tg-ok{ color:#22AB94; font-weight:800; } .tg-no{ color:#F23645; font-weight:800; } .tg-since{ font-size:11.5px; white-space:nowrap; }
   .tg-v{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13.5px; margin-top:4px; } .tg-v.hit .tg-main{ text-decoration:line-through; opacity:.7; } .tg-v.invalid .tg-main{ text-decoration:line-through; opacity:.5; } .wl-tag.wl-tf{ background:color-mix(in srgb,#2962FF 16%,transparent); color:#5B8DEF; } .tv-prev .snap{ display:block; margin-top:8px; } .tv-prev img{ max-width:100%; border-radius:10px; display:block; }
@@ -3467,6 +3468,7 @@ function tgRowEdit(x, ds, canDel = x.from===ds){ const st = TG_ST[x.status] || T
   return `<div class="tg-row ${x.status} ${x.dir ? 'tg-' + x.dir : ''}" data-tg="${esc(x.key)}"><div class="seg tg-dir" role="group" aria-label="Target type"><button type="button" data-tgdir="bull" aria-pressed="${x.dir==='bull'}">▲ Bullish target</button><button type="button" data-tgdir="bear" aria-pressed="${x.dir==='bear'}">▼ Bearish target</button></div><div class="tg-f">
     <input class="inp num tg-px" data-tgf="price" inputmode="decimal" value="${esc(x.price ?? '')}" placeholder="Price" aria-label="Target price">
     <input class="inp" data-tgf="name" value="${esc(x.name ?? x.text ?? '')}" placeholder="Name · e.g. PDL, 4H swing low" aria-label="Target name">
+    <input class="inp tv-in tg-img" data-tgf="img" type="url" value="${esc(x.img || '')}" placeholder="📸 TradingView link for this target" aria-label="TradingView link for this target">
     ${tgConf(x) ? `<div class="tg-cf"><span class="lbl" style="margin:0">⏳ Needs confirmation</span><textarea class="inp tg-note" data-tgf="note" rows="1" placeholder="What must happen to confirm it" aria-label="Confirmation needed">${esc(x.note || '')}</textarea><button type="button" class="rm" data-tgconf="0" title="Already confirmed — remove">×</button></div>`
       : `<button type="button" class="btn tg-cfadd" data-tgconf="1">+ Needs confirmation</button>`}</div>
     <div class="tg-act">${closedHere ? `<span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]} ${x.closed ? esc(fmtDayShort(x.closed)) : ''}</span><button type="button" class="bt" data-tgset="open" title="Reopen">↺</button>`
@@ -3475,7 +3477,7 @@ function tgRowEdit(x, ds, canDel = x.from===ds){ const st = TG_ST[x.status] || T
 const tgConf = x => x.conf ?? !!(x.note || '').trim();   /* needs confirmation (older targets: a note means yes) */
 /* target read-only line: price · name, then what must confirm it (only when it needs confirmation) */
 function tgLine(x, extra){ const st = TG_ST[x.status] || TG_ST.open, nm = x.name ?? x.text ?? '';
-  return `<div class="tg-v ${x.status}">${x.dir ? `<span class="wl-tag" style="background:${x.dir==='bull' ? '#22AB94' : '#F23645'};color:#fff">${x.dir==='bull' ? '▲ Bullish' : '▼ Bearish'}</span>` : ''}<span class="tg-main">${x.price!=null && x.price!=='' ? `<b class="num">${esc(String(x.price))}</b>` : ''}${nm ? `${x.price!=null && x.price!=='' ? ' · ' : ''}${esc(nm)}` : (x.price!=null && x.price!=='' ? '' : '—')}</span><span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}${x.status!=='open' && x.closed ? ' ' + esc(fmtDayShort(x.closed)) : ''}</span>${extra || ''}${tgConf(x) ? `<p class="tg-nt">⏳ Needs confirmation${x.note ? ': ' + esc(x.note) : ''}</p>` : ''}</div>`; }
+  return `<div class="tg-v ${x.status}">${x.dir ? `<span class="wl-tag" style="background:${x.dir==='bull' ? '#22AB94' : '#F23645'};color:#fff">${x.dir==='bull' ? '▲ Bullish' : '▼ Bearish'}</span>` : ''}<span class="tg-main">${x.price!=null && x.price!=='' ? `<b class="num">${esc(String(x.price))}</b>` : ''}${nm ? `${x.price!=null && x.price!=='' ? ' · ' : ''}${esc(nm)}` : (x.price!=null && x.price!=='' ? '' : '—')}</span><span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}${x.status!=='open' && x.closed ? ' ' + esc(fmtDayShort(x.closed)) : ''}</span>${extra || ''}${tgConf(x) ? `<p class="tg-nt">⏳ Needs confirmation${x.note ? ': ' + esc(x.note) : ''}</p>` : ''}${x.img ? `<div class="tg-pic">${tvPrevHtml(x.img) || `<a class="tvlink" href="${esc(x.img)}" target="_blank" rel="noopener">Open on TradingView ↗</a>`}</div>` : ''}</div>`; }
 function tgView(p, tf, ds){ const a = tgFor(p, tf, ds); if(!a.length) return '';
   return `<div class="td-row"><span class="kick">Targets</span>${a.map(x => { const st = TG_ST[x.status] || TG_ST.open;
     return tgLine(x, x.from < ds ? `<span class="muted tg-since">since ${esc(fmtDayShort(x.from))}</span>` : ''); }).join('')}</div>`; }
@@ -3489,6 +3491,7 @@ function bindTargets(panel, p, ds, listFn = tf => tgFor(p, tf, ds), canDel = x =
     const dot = panel.querySelector(`[data-dot="${tf}"]`); if(dot && box.children.length) dot.classList.add('on'); };
   const wireRows = (box, tf) => box.querySelectorAll('[data-tg]').forEach(r => { const k = r.dataset.tg;
     const vals = () => { const o = {}; r.querySelectorAll('[data-tgf]').forEach(el => o[el.dataset.tgf] = el.value.trim()); o.price = !o.price ? null : (isNaN(+o.price.replace(',', '.')) ? o.price : +o.price.replace(',', '.')); return o; };
+    bindTvPrev(r);
     r.querySelectorAll('[data-tgconf]').forEach(b => b.onclick = async () => { clearTimeout(timers[k]); const on = b.dataset.tgconf==='1';
       const o = { ...S.settings[k], ...vals(), conf:on }; if(!on) o.note = ''; delete o.text; await saveSettingKey(k, o); redraw(tf);
       if(on) panel.querySelector(`[data-tg="${k}"] [data-tgf="note"]`)?.focus(); });
@@ -3824,7 +3827,7 @@ function tdObj(text, link){ const t = tdParse(String(text || '').replace(TVRX, '
   const o = { swing:t.sw || null, internal:t.in || null, fractal:t.fr || null, notes:t.no || null, tradingview:links };
   return Object.values(o).some(v => Array.isArray(v) ? v.length : v) ? o : null; }
 const tgOut = x => ({ timeframe:{ daily:'Daily', '4h':'4H', '1h':'1H' }[x.tf] || x.tf, type: x.dir==='bull' ? 'bullish' : x.dir==='bear' ? 'bearish' : null, price:x.price ?? null,
-  name:x.name ?? x.text ?? null, needs_confirmation: tgConf(x), confirmation: tgConf(x) ? (x.note || null) : null, status:x.status, since:x.from, closed:x.closed || null });
+  name:x.name ?? x.text ?? null, needs_confirmation: tgConf(x), confirmation: tgConf(x) ? (x.note || null) : null, status:x.status, since:x.from, closed:x.closed || null, chart:x.img || null });
 const wlOut = x => ({ timeframe: wlTf(x) || null, direction:x.dir, trend:x.trend || null, for_day:wlDay(x), status:x.status, motivation:x.text || null, validation:x.valid || null, invalidation:x.invalid || null, chart:x.img || null });
 function tvPack(p, days){
   const d0 = days[0], k = isoWeek(parseISO(d0)), wr = S.weekly.get(wk(p, k.year, k.week)) || {}, d = det(wr), b = base(p), q = quote(p);
