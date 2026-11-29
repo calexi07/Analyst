@@ -3491,8 +3491,10 @@ function tgRowEdit(x, ds, canDel = x.from===ds){ const st = TG_ST[x.status] || T
 /* daily updates of an open plan: [{ day, kind, text, at }] — written on each day the plan carries over to */
 const TG_UK = ['No change','Context added','Setup added','Level moved','Setup removed'];
 const tgUps = (x, upto) => (Array.isArray(x.updates) ? x.updates : []).filter(u => !upto || u.day <= upto).sort((a, b) => a.day.localeCompare(b.day));
-function tgUpdHtml(x, upto){ const us = tgUps(x, upto);
-  return `<div class="tg-log"><span class="muted">🗓 Analysed ${esc(fmtDayShort(x.from))}</span>${us.map(u => `<div class="tg-u"><b>${esc(fmtDayShort(u.day))}</b>${u.kind ? `<span class="wl-tag" style="background:var(--surface-2);color:var(--ink)">${esc(u.kind)}</span>` : ''}${u.text ? ` ${esc(u.text)}` : ''}</div>`).join('')}</div>`; }
+/* the day you actually wrote the plan (a weekly plan made on Sunday is active from Monday, but was analysed on Sunday) */
+const tgAnaDay = x => x.analysed || (x.created ? iso(new Date(x.created)) : x.from);
+function tgUpdHtml(x, upto){ const us = tgUps(x, upto), an = tgAnaDay(x);
+  return `<div class="tg-log"><span class="muted">🗓 Analysed ${esc(fmtDayShort(an))}${an!==x.from ? ` · active from ${esc(fmtDayShort(x.from))}` : ''}</span>${us.map(u => `<div class="tg-u"><b>${esc(fmtDayShort(u.day))}</b>${u.kind ? `<span class="wl-tag" style="background:var(--surface-2);color:var(--ink)">${esc(u.kind)}</span>` : ''}${u.text ? ` ${esc(u.text)}` : ''}</div>`).join('')}</div>`; }
 function tgUpdEdit(x, ds){ if(x.status!=='open' || !(ds > x.from)) return '';
   const u = tgUps(x).find(v => v.day===ds);
   return `<div class="tg-ue" data-tgue>${u ? '' : `<button type="button" class="btn tg-cfadd" data-tguopen>✎ Update for ${esc(fmtDayShort(ds))}</button>`}
@@ -3981,7 +3983,7 @@ function tdObj(text, link){ const t = tdParse(String(text || '').replace(TVRX, '
   const o = { swing:t.sw || null, internal:t.in || null, fractal:t.fr || null, notes:t.no || null, tradingview:links };
   return Object.values(o).some(v => Array.isArray(v) ? v.length : v) ? o : null; }
 const tgOut = x => ({ timeframe:{ daily:'Daily', '4h':'4H', '1h':'1H' }[x.tf] || x.tf, type: x.dir==='bull' ? 'bullish' : x.dir==='bear' ? 'bearish' : null, price:x.price ?? null,
-  name:x.name ?? x.text ?? null, part_of:(q => q ? [TG_TFL[q.tf], q.price, q.name ?? q.text].filter(v => v!=null && v!=='').join(' · ') : null)(x.parent && S.settings[x.parent]), context:x.ctx || null, context_4h:x.ctx_4h || null, chart_4h:x.img_4h || null, context_1h:x.ctx_1h || null, chart_1h:x.img_1h || null, analysed:x.from, role: x.origin==='replace' ? 'replaces the weekly plan' : tgIsMain(x) ? 'weekly setup' : null, updates:tgUps(x), needs_confirmation: tgConf(x), confirmation: tgConf(x) ? (x.note || null) : null, status:x.status, since:x.from, closed:x.closed || null, chart:x.img || null });
+  name:x.name ?? x.text ?? null, part_of:(q => q ? [TG_TFL[q.tf], q.price, q.name ?? q.text].filter(v => v!=null && v!=='').join(' · ') : null)(x.parent && S.settings[x.parent]), context:x.ctx || null, context_4h:x.ctx_4h || null, chart_4h:x.img_4h || null, context_1h:x.ctx_1h || null, chart_1h:x.img_1h || null, analysed:tgAnaDay(x), active_from:x.from, role: x.origin==='replace' ? 'replaces the weekly plan' : tgIsMain(x) ? 'weekly setup' : null, updates:tgUps(x), needs_confirmation: tgConf(x), confirmation: tgConf(x) ? (x.note || null) : null, status:x.status, since:x.from, closed:x.closed || null, chart:x.img || null });
 const wlOut = x => ({ timeframe: wlTf(x) || null, direction:x.dir, trend:x.trend || null, for_day:wlDay(x), status:x.status, motivation:x.text || null, validation:x.valid || null, invalidation:x.invalid || null, chart:x.img || null });
 function tvPack(p, days){
   const d0 = days[0], k = isoWeek(parseISO(d0)), wr = S.weekly.get(wk(p, k.year, k.week)) || {}, d = det(wr), b = base(p), q = quote(p);
