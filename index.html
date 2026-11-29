@@ -933,6 +933,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .tg-wkids{ display:grid; gap:4px; border-top:1px solid var(--line); padding-top:6px; } .tg-wk{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:13px; } .tg-wkt{ flex:1; min-width:0; }
   .tg-log{ flex-basis:100%; display:grid; gap:3px; font-size:12.5px; margin-top:4px; } .tg-u{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; } .tg-ue{ display:grid; gap:4px; }
   .wk-ref{ border:1px solid color-mix(in srgb,#2962FF 30%,var(--line)); background:color-mix(in srgb,#2962FF 6%,transparent); border-radius:10px; padding:8px 10px; margin-bottom:10px; } .wk-ref summary{ font-weight:800; cursor:pointer; font-size:13px; }
+  .tg-sec > summary{ cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px; padding:4px 0; } .tg-sec > summary::-webkit-details-marker{ display:none; } .tg-sec > summary::before{ content:'▸'; color:var(--muted); font-size:12px; transition:transform .15s; } .tg-sec[open] > summary::before{ transform:rotate(90deg); }
   .tg-act{ display:flex; gap:6px; align-items:center; justify-content:flex-end; } .tg-main b{ font-weight:800; } .tg-nt{ flex-basis:100%; margin:2px 0 0; font-size:12.5px; color:var(--muted); white-space:pre-line; }
   .tg-row.hit .inp, .tg-row.invalid .inp{ opacity:.6; } .tg-ok{ color:#22AB94; font-weight:800; } .tg-no{ color:#F23645; font-weight:800; } .tg-since{ font-size:11.5px; white-space:nowrap; }
   .tg-v{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13.5px; margin-top:4px; } .tg-v.hit .tg-main{ text-decoration:line-through; opacity:.7; } .tg-v.invalid .tg-main{ text-decoration:line-through; opacity:.5; } .wl-tag.wl-tf{ background:color-mix(in srgb,#2962FF 16%,transparent); color:#5B8DEF; } .tv-prev .snap{ display:block; margin-top:8px; } .tv-prev img{ max-width:100%; border-radius:10px; display:block; }
@@ -3513,7 +3514,7 @@ const tgRoots = (xs, vis) => xs.filter(x => !x.parent || !S.settings[x.parent] |
 function tgTree(x, vis, extra, depth = 0, upto){
   return `<div class="tg-node" style="margin-left:${depth * 14}px">${depth ? '<span class="tg-br">↳</span>' : ''}${tgLine(x, extra(x), upto)}</div>` + tgKids(x.key).filter(vis).map(c => tgTree(c, vis, extra, depth + 1, upto)).join(''); }
 function tgTreeView(roots, vis, extra, upto){ if(!roots.length) return '';
-  return `<div class="td-row"><span class="kick">Target / plan</span>${roots.map(x => tgTree(x, vis, extra, 0, upto)).join('')}</div>`; }
+  return `<details class="td-row tg-sec" data-tgsec ${S.tgClosed ? '' : 'open'}><summary><span class="kick">🎯 Target / plan · ${roots.filter(x => x.status==='open').length} open</span></summary>${roots.map(x => tgTree(x, vis, extra, 0, upto)).join('')}</details>`; }
 /* invalidating a plan invalidates its open children (marked auto); reopening it reopens those */
 async function tgCascade(k, st, day){
   for(const c of tgKids(k)){
@@ -3586,6 +3587,7 @@ function openTgDlg(k, mode = 'view', onDone){
   }
   if(!dlg.open) dlg.showModal();
 }
+document.addEventListener('toggle', ev => { const d = ev.target; if(d && d.matches && d.matches('[data-tgsec]')) S.tgClosed = !d.open; }, true);
 /* the weekly setup is the main one: plans made on the week page (origin 'week'), older ones dated Monday, and day plans that replace an invalidated weekly setup */
 const tgMon = ds => iso(mondayOf(isoWeek(parseISO(ds)).year, isoWeek(parseISO(ds)).week));
 const tgIsMain = x => !x.parent && (x.origin==='week' || x.origin==='replace' || (!x.origin && x.from===tgMon(x.from)));
@@ -3735,11 +3737,11 @@ function dayEdit(panel, ctx){
         ${TD_SEC.some(([sk]) => wt[sk]) ? `<details class="wk-ref" open><summary>📌 Weekly ${l} analysis</summary>${TD_SEC.filter(([sk]) => wt[sk]).map(([sk, lab]) => `<div class="td-row"><span class="kick">${lab}</span><p class="tfv-t">${esc(wt[sk])}</p></div>`).join('')}</details>` : ''}
         <textarea data-f="${o}" hidden>${v(o)}</textarea>
         ${TD_SEC.map(([sk, lab]) => `<label class="td-lbl"><span class="lbl">${lab}</span><textarea class="inp" data-td="${k}:${sk}" rows="${sk==='no' ? 2 : 1}" aria-label="${l} ${lab}" placeholder="${l} · ${lab.toLowerCase()} · today vs the weekly read">${esc(td[sk])}</textarea></label>`).join('')}
-        <div class="td-lbl"><div class="trs-h"><span class="lbl" style="margin:0">Target / plan <small class="muted">${tgMainsOpen(p, ds).length ? 'the weekly setup leads · write today\'s update on it' : 'open ones carry over · also on the Watchlist'}</small></span>${tgMainsOpen(p, ds).length ? ''
+        <details class="td-lbl tg-sec" data-tgsec ${S.tgClosed ? '' : 'open'}><summary><span class="lbl" style="margin:0">🎯 Target / plan <small class="muted">${tgFor(p, k, ds).filter(x => x.status==='open').length} open · ${tgMainsOpen(p, ds).length ? 'the weekly setup leads · write today\'s update on it' : 'open ones carry over · also on the Watchlist'}</small></span></summary><div class="trs-h">${tgMainsOpen(p, ds).length ? ''
           : tgMainsClosedWeek(p, ds).length ? `<button type="button" class="btn btn-primary" data-tgadd="${k}" data-tgorigin="replace" title="Every weekly plan is closed: this plan replaces the weekly setup">+ New plan · replaces weekly</button>`
           : `<button type="button" class="btn" data-tgadd="${k}" data-tgorigin="replace" title="No weekly plan yet: this plan becomes the main one for the week">+ Target / plan</button>`}</div>
           <div class="tg-inh" data-tginhbox="${k}"></div>
-          <div class="tg-list" data-tglist="${k}">${tgFor(p, k, ds).map(x => tgRowEdit(x, ds)).join('')}</div></div>
+          <div class="tg-list" data-tglist="${k}">${tgFor(p, k, ds).map(x => tgRowEdit(x, ds)).join('')}</div></details>
         <input class="inp tv-in" data-f="${t}" type="url" value="${v(t)}" aria-label="TradingView link ${l}" placeholder="📸 TradingView link (${l})"></div>`; }).join('')}
       <div class="tf-pane" data-tfp="wh" ${tfTab==='wh' ? '' : 'hidden'}><label class="td-lbl"><span class="lbl">What happened today</span>
         <textarea class="inp" id="whTa" data-whta="1" rows="4" aria-label="What happened today" placeholder="End of day: news, the move, sessions, what price did vs your plan">${esc(whGet(p, ds))}</textarea></label></div>
@@ -4102,9 +4104,9 @@ function weekEdit(panel){
       ${WTFS.map(([k,l]) => { const td = tdParse(d['wta_'+k]); return `<div class="tf-pane" data-wtp="${k}" ${(S.wtTab && S.wtTab!=='plan' ? S.wtTab : 'd')===k ? '' : 'hidden'}>
         <textarea data-d="wta_${k}" hidden>${v('wta_'+k)}</textarea>
         ${TD_SEC.map(([sk, lab]) => `<label class="td-lbl"><span class="lbl">${lab}</span><textarea class="inp" data-wtd="${k}:${sk}" rows="${sk==='no' ? 2 : 1}" aria-label="${l} ${lab}" placeholder="${l} · ${lab.toLowerCase()}">${esc(td[sk])}</textarea></label>`).join('')}
-        <div class="td-lbl"><div class="trs-h"><span class="lbl" style="margin:0">Target / plan <small class="muted">shared with the days of the week · also on the Watchlist</small></span><button type="button" class="btn" data-tgadd="${WTG[k]}" data-tgorigin="week">+ Target / plan</button></div>
+        <details class="td-lbl tg-sec" data-tgsec ${S.tgClosed ? '' : 'open'}><summary><span class="lbl" style="margin:0">🎯 Target / plan <small class="muted">shared with the days of the week · also on the Watchlist</small></span></summary><div class="trs-h"><button type="button" class="btn" data-tgadd="${WTG[k]}" data-tgorigin="week">+ Target / plan</button></div>
           <div class="tg-inh" data-tginhbox="${WTG[k]}"></div>
-          <div class="tg-list" data-tglist="${WTG[k]}">${(() => { const { days } = weekHeadInfo(), a = iso(days[0]), b = iso(days[4]), rd = wkRefDay(days); return tgRange(p, WTG[k], a, b).map(x => tgRowEdit(x, rd, x.from >= a && x.from <= b)).join(''); })()}</div></div>
+          <div class="tg-list" data-tglist="${WTG[k]}">${(() => { const { days } = weekHeadInfo(), a = iso(days[0]), b = iso(days[4]), rd = wkRefDay(days); return tgRange(p, WTG[k], a, b).map(x => tgRowEdit(x, rd, x.from >= a && x.from <= b)).join(''); })()}</div></details>
         <input class="inp tv-in" data-d="wtv_${k}" type="url" value="${v('wtv_'+k)}" aria-label="TradingView link ${l}" placeholder="📸 TradingView link (${l})"></div>`; }).join('')}
 </div>
     <div class="sec" data-wkp="fund" ${S.wkTab==='fund' ? '' : 'hidden'}><h4>${b} vs ${q} <small>state & score</small></h4>
