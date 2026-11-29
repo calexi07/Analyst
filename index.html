@@ -2613,26 +2613,39 @@ const isFutM = () => S.mkt==='fut';
 const inMkt = p => isFutM() ? !!FUT[p] : !FUT[p];
 const unitLbl = p => FUT[p] ? 'ticks' : 'pips';
 /* futures take the weekly fundamentals of their FX pair (inverted for USDJPY / USDCAD / USDCHF) until you edit their own week */
+/* futures show ONE currency only (the contract's): its score/state, its driver, its priced line, its invalidation leg, its catalysts */
+const CCY_KW = { USD:/\bUS\b|\bU\.S\.|Fed\b|FOMC|payroll|\bISM\b|JOLTS|\bADP\b|\bPCE\b|Powell|Treasury/, EUR:/euro|\bECB\b|\bEZ\b|German|French|France|Ital|Spain|HICP|Lagarde|PLF|Bund/i,
+  GBP:/\bUK\b|\bBoE\b|\bMPC\b|Brit|gilt|sterling/i, JPY:/Japan|\bBoJ\b|Tokyo|Ueda/i, CHF:/Swiss|\bSNB\b|Switzerland/i, CAD:/Canad|\bBoC\b|OPEC|\boil\b|Macklem|\bLFS\b/i,
+  AUD:/Austral|\bRBA\b|Bullock|China/i, NZD:/\bNZ\b|RBNZ|New Zealand|dairy|\bGDT\b|China/i };
+function legDrv(d, c){ return (d.drivers || []).find(x => String(x).startsWith(c + ' ')) || null; }
+function legPriced(s, c){ return String(s || '').split(/\s+(?=(?:USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|XAU): )/).find(x => x.startsWith(c + ':')) || null; }
+function legInval(s, c){ s = String(s || ''); const m = new RegExp(`\\b${c} (strengthens|weakens) \\(`).exec(s); if(!m) return null;
+  let j = m.index + m[0].length, dep = 1; const i = j; for(; j < s.length && dep; j++){ if(s[j]==='(') dep++; else if(s[j]===')') dep--; }
+  return `${c} ${m[1]} if: ${s.slice(i, j - 1)}`; }
+function legCats(list, c){ const seen = new Set(), kw = CCY_KW[c];
+  return (list || []).filter(x => kw && kw.test(x.event || '') && !seen.has(x.event) && seen.add(x.event)); }
+function futLeg(r, c, y){ const d = r.details || {}, isB = r.pair.startsWith(c);
+  return { sc: isB ? d.base_score : d.quote_score, st: isB ? d.base_state : d.quote_state, drv: legDrv(d, c), priced: legPriced(d.priced, c), inval: legInval(d.invalidation, c), cats: legCats(d.catalysts, c) }; }
 function futSync(){
   const flip = b => b==='bullish' ? 'bearish' : b==='bearish' ? 'bullish' : b;
   for(const [k, r] of [...S.weekly]) if(r?._virt) S.weekly.delete(k);
-  /* DX: the dollar itself — bias from the USD score of the week (EURUSD first, else any USD pair): ≥ +3 bullish, ≤ −3 bearish */
+  const real = [...S.weekly.values()].filter(r => r && !r._virt && r.pair);
+  const mk = (f, r, y, w, bias, conv, lg, gap, fromTxt, extra = {}) => {
+    const c = FUT[f].ccy;
+    S.weekly.set(`${f}|${y}|${w}`, { _virt:true, id:`virt-${f}|${y}|${w}`, pair:f, year:y, week:w, bias, conviction:conv,
+      fundamentals: `${BIAS_LBL[bias] || bias || '—'} · ${c} ${scoreTxt(lg.sc) || '?'}${lg.st ? ` (${lg.st})` : ''}${FUT[f].usd ? '' : ` · gap vs USD ${scoreTxt(gap) || '?'}`}`, review:null,
+      details:{ base_state:lg.st, base_score:lg.sc, gap, main_driver:lg.drv, drivers:[], catalysts:lg.cats, priced:lg.priced, invalidation:lg.inval, from_fx:fromTxt, ...extra } }); };
+  /* DX: the dollar itself — bias from the USD score (≥ +3 bullish, ≤ −3 bearish); USD leg taken from EURUSD, catalysts from every USD pair */
   const wkUsd = new Map();
-  for(const r of S.weekly.values()){ if(r._virt || !/USD/.test(r.pair || '') || r.pair==='XAUUSD') continue; const k = `${r.year}|${r.week}`, d = r.details || {};
-    const sc = r.pair.startsWith('USD') ? d.base_score : d.quote_score, st = r.pair.startsWith('USD') ? d.base_state : d.quote_state;
-    if(sc==null) continue; if(!wkUsd.has(k) || r.pair==='EURUSD') wkUsd.set(k, { y:r.year, w:r.week, sc, st, cat:d.catalysts, from:r.pair }); }
-  for(const [k, u] of wkUsd){ const key = `DX|${k}`; if(S.weekly.has(key)) continue; const bias = u.sc >= 3 ? 'bullish' : u.sc <= -3 ? 'bearish' : 'neutral';
-    S.weekly.set(key, { _virt:true, id:'virt-' + key, pair:'DX', year:u.y, week:u.w, bias, conviction:null,
-      fundamentals:`${BIAS_LBL[bias]} (USD ${scoreTxt(u.sc)}) · from the USD score`, review:null,
-      details:{ base_state:u.st, base_score:u.sc, main_driver:`USD score ${scoreTxt(u.sc)} (${u.st || '—'}) in the weekly fundamentals`, catalysts:(u.cat || []).filter(c => /US|Fed|FOMC|payroll|ISM|CPI|PCE|JOLTS|ADP/i.test(c.event || '')), from_fx:'USD score' } }); }
-  for(const r of [...S.weekly.values()]){ for(const f of FUTS){ const m = FUT[f]; if(!m.fx || r.pair!==m.fx) continue;
-    const key = `${f}|${r.year}|${r.week}`; if(S.weekly.has(key)) continue;
-    const d = { ...(r.details || {}) }; ['wta_d','wta_4h','wta_1h','wtv_d','wtv_4h','wtv_1h','wplan','wta_w','wtv_w'].forEach(x => delete d[x]);
-    if(m.inv){ [d.base_state, d.quote_state, d.base_score, d.quote_score] = [d.quote_state, d.base_state, d.quote_score, d.base_score]; delete d.story; if(d.alignment) delete d.alignment; }
-    d.from_fx = m.fx + (m.inv ? ' (inverted)' : '');
-    const bias = m.inv ? flip(r.bias) : r.bias;
-    S.weekly.set(key, { _virt:true, id:'virt-' + key, pair:f, year:r.year, week:r.week, bias, conviction:r.conviction,
-      fundamentals: bias ? `${BIAS_LBL[bias] || bias} (${m.ccy} ${scoreTxt(d.base_score) || '?'} vs USD ${scoreTxt(d.quote_score) || '?'}) · from ${m.fx}` : null, review:null, details:d }); } } }
+  for(const r of real){ if(!/USD/.test(r.pair) || r.pair==='XAUUSD') continue; const k = `${r.year}|${r.week}`, lg = futLeg(r, 'USD');
+    if(lg.sc==null) continue; const cur = wkUsd.get(k);
+    if(!cur || r.pair==='EURUSD') wkUsd.set(k, { r, lg, cats:[...(cur?.cats || []), ...lg.cats] }); else cur.cats.push(...lg.cats); }
+  for(const [k, u] of wkUsd){ const { r, lg } = u, bias = lg.sc >= 3 ? 'bullish' : lg.sc <= -3 ? 'bearish' : 'neutral';
+    lg.cats = legCats(u.cats, 'USD'); mk('DX', r, r.year, r.week, bias, null, lg, Number(lg.sc), 'USD score'); }
+  for(const r of real){ for(const f of FUTS){ const m = FUT[f]; if(!m.fx || r.pair!==m.fx) continue;
+    const lg = futLeg(r, m.ccy), d = r.details || {}, g0 = d.base_score!=null && d.quote_score!=null ? Number(d.base_score) - Number(d.quote_score) : null;
+    mk(f, r, r.year, r.week, m.inv ? flip(r.bias) : r.bias, r.conviction, lg, g0==null ? null : (m.inv ? -g0 : g0), m.fx + (m.inv ? ' (inverted)' : ''),
+      m.inv ? {} : { alignment:d.alignment, alignment_note:d.alignment_note }); } } }
 /* trades (do_backtests) shown for the active market only; the full set is kept in S.btAll */
 const mktBt = () => { S.btAll = S.btAll || new Map(S.bt.rows); S.bt.rows = new Map([...S.btAll].filter(([, v]) => inMkt(v.pair || ''))); };
 async function setMkt(m){ if(S.mkt===m) return; await flushSave();
@@ -3445,7 +3458,7 @@ function tradeTicket(e){
 /* ---- day: view ---- */
 function dayView(panel, ctx){
   const { p, ds, e, b, q } = ctx;
-  const bn = S.news.get(nk(b,ds))?.events, qn = S.news.get(nk(q,ds))?.events;
+  const bn = S.news.get(nk(b,ds))?.events, qn = FUT[p] ? null : S.news.get(nk(q,ds))?.events;
   const wh = whGet(p, ds), held = holdingMap(p)[ds], empty = !e.id && !bn && !qn && !held && !wh && !['daily','4h','1h'].some(k => tgFor(p, k, ds).length) && !dayTrades(p, ds).length && !btDay(p, ds).length && !dayPlans(p, ds).length;
   const TGK = { Daily:'daily', '4H':'4h', '1H':'1h' };
   const tfs = [['Daily','daily_obs','tv_daily'],['4H','h4_obs','tv_4h'],['1H','h1_obs','tv_1h']].filter(([l,o,t]) => e[o] || e[t] || tgFor(p, TGK[l], ds).length);
@@ -3456,7 +3469,7 @@ function dayView(panel, ctx){
     <div class="vw">
      <aside class="vw-side">
       ${fundBox(ctx, wkBanner(ctx) + fcDayHtml(p, ds) + (bn || qn ? `<div class="vsec"><h4>News</h4><div class="news2">
-        ${[[b,bn],[q,qn]].map(([c,t]) => `<div><span class="ncur">${c}</span>${t ? `<ul class="nl">${newsList(t)}</ul>` : '<p class="muted" style="font-size:13px">—</p>'}</div>`).join('')}
+        ${(FUT[p] ? [[b,bn]] : [[b,bn],[q,qn]]).map(([c,t]) => `<div><span class="ncur">${c}</span>${t ? `<ul class="nl">${newsList(t)}</ul>` : '<p class="muted" style="font-size:13px">—</p>'}</div>`).join('')}
       </div></div>` : ''))}
       <div class="hero">
         <div class="hero-row">
@@ -4081,7 +4094,7 @@ function weekView(panel){
         </div>
         ${r.fundamentals ? `<p class="quote" style="margin-top:14px">${esc(r.fundamentals)}</p>` : ''}
       </div>
-      ${d.base_state || d.quote_state || d.base_score!=null || d.quote_score!=null ? `<div class="vsec"><h4>${b} vs ${q}</h4>
+      ${FUT[p] ? `<div class="vsec"><h4>${b}${FUT[p].usd ? '' : ' · contract vs USD'}</h4><div class="vs"><div class="vs-side"><span class="ncur">${b}</span><b class="${stateCls(d.base_state)}">${esc(d.base_state || '—')}</b><span class="vs-score ${sgn(d.base_score)}">${scoreTxt(d.base_score)}</span></div>${!FUT[p].usd && d.gap!=null ? `<div class="vs-mid"><span class="kick">Gap vs USD</span><b>${scoreTxt(d.gap)}</b></div>` : ''}</div><p class="hint" style="margin:6px 0 0">From ${esc(d.from_fx || '')} — only the ${b} side is shown.</p></div>` : d.base_state || d.quote_state || d.base_score!=null || d.quote_score!=null ? `<div class="vsec"><h4>${b} vs ${q}</h4>
         <div class="vs">
           <div class="vs-side"><span class="ncur">${b}</span><b class="${stateCls(d.base_state)}">${esc(d.base_state || '—')}</b><span class="vs-score ${sgn(d.base_score)}">${scoreTxt(d.base_score)}</span></div>
           <div class="vs-mid">${div!=null ? `<span class="kick">Divergence</span><b>${div}</b>` : 'vs'}</div>
@@ -5559,7 +5572,7 @@ function histWeeks(n){ const cur = isoWeek(new Date()), out = []; for(let i = n-
 /* signed score from the pair's point of view: >0 = bullish pair, <0 = bearish pair */
 function pairPoint(p, y, w, flip){
   const r = S.weekly.get(wk(p, y, w)); if(!r) return null;
-  const d = det(r); let s = d.base_score!=null && d.quote_score!=null ? Number(d.base_score) - Number(d.quote_score) : null;
+  const d = det(r); let s = d.gap!=null ? Number(d.gap) : d.base_score!=null && d.quote_score!=null ? Number(d.base_score) - Number(d.quote_score) : null;
   let bias = r.bias || null;
   if(flip){ if(s!=null) s = -s; bias = bias==='bullish' ? 'bearish' : bias==='bearish' ? 'bullish' : bias; }
   return { s, bias, conv:r.conviction, summary:r.fundamentals, changed:d.changed, base:d.base_score, quote:d.quote_score };
@@ -5634,7 +5647,7 @@ function btWeekHtml(p, days){ const a = (days||[]).flatMap(d => btDay(p, iso(d))
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-btopen]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); const r = S.bt.rows.get(b.dataset.btopen) || S.bt.rows.get(Number(b.dataset.btopen)); if(r) openBacktest(r); }, true);
 /* story/check blocks inside the journal: day page and week panel */
 function fcClean(t){ return String(t||'').split('\n').filter(l => !/^\$[A-Z]+:/.test(l) && !l.startsWith('📸') && !/^━+$/.test(l.trim()) && !/^\[b\]📍 DAILY CHECK/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim(); }
-function fcDayHtml(p, ds){
+function fcDayHtml(p, ds){ if(FUT[p]) return '';
   const cks = checksOn(ds).map(({ sl, j }) => ({ sl, x:(j.pairs||[]).find(v => normPair(v.pair)===(FUT[p]?.fx || p)) })).filter(c => c.x);
   const k = isoWeek(parseISO(ds)), st = det(S.weekly.get(wk(p, k.year, k.week))).story;
   if(!cks.length && !st?.text) return '';
@@ -5645,7 +5658,7 @@ function fcDayHtml(p, ds){
       <div class="fc-post">${bb2html(fcClean(x.note))}</div></article>`).join('')
       : `<p class="muted" style="font-size:13px;margin:0 0 12px">No daily check imported for this day.</p>`}</div>`;
 }
-function fcWeekHtml(p, y, w, days){
+function fcWeekHtml(p, y, w, days){ if(FUT[p]) return '';
   const st = det(S.weekly.get(wk(p, y, w))).story;
   const cks = (days||[]).flatMap(dd => { const ds = iso(dd); return checksOn(ds).map(({ sl, j }) => ({ ds, sl, x:(j.pairs||[]).find(v => normPair(v.pair)===p) })).filter(c => c.x); });
   if(!st?.text && !cks.length) return '';
@@ -5719,7 +5732,7 @@ const BIAS_TAG = b => b==='bullish' ? ['▲ Bullish','bullish'] : b==='bearish' 
 S.fc = { y:null, w:null, ccy: ls.get('do_fc_ccy','ALL'), day:null };
 function fcCcyChips(){ return `<div class="chips">${['ALL', ...CCYS].map(c => `<button class="ch" data-fcc="${c}" aria-pressed="${S.fc.ccy===c}">${c==='ALL' ? 'All' : c}</button>`).join('')}</div>`; }
 function fcBindCcy(){ document.querySelectorAll('[data-fcc]').forEach(b => b.onclick = () => { S.fc.ccy = b.dataset.fcc; ls.set('do_fc_ccy', S.fc.ccy); renderMain(); }); }
-const fcPairOk = p => S.fc.ccy==='ALL' || base(p)===S.fc.ccy || quote(p)===S.fc.ccy;
+const fcPairOk = p => S.fc.ccy==='ALL' || (FUT[p] ? FUT[p].ccy===S.fc.ccy : base(p)===S.fc.ccy || quote(p)===S.fc.ccy);
 function storyWeeks(){ const set = new Map(); for(const r of S.weekly.values()) if(det(r).story?.text) set.set(r.year*100 + r.week, { year:r.year, week:r.week }); return [...set.values()].sort((a,b) => (a.year*100+a.week) - (b.year*100+b.week)); }
 /* ===== Scorecard (Nov 2026): weekly bias vs the real week, from the daily closes logged in Daily Observer ===== */
 const SC_FLAT = 0.10;   /* % — a week inside ±0.10% counts as flat (same fixed band as the engine's v1 thresholds, labelled uncalibrated) */
@@ -6924,10 +6937,10 @@ function openCheckImport(j){
 }
 function renderHistory(){
   const H = S.hist, weeks = histWeeks(H.n), cur = weeks.at(-1);
-  const filt = H.ccy==='ALL' ? allPairs() : allPairs().filter(p => base(p)===H.ccy || quote(p)===H.ccy);
+  const filt = H.ccy==='ALL' ? allPairs() : allPairs().filter(p => FUT[p] ? FUT[p].ccy===H.ccy : base(p)===H.ccy || quote(p)===H.ccy);
   let rows = [];
   if(H.mode==='pairs'){
-    rows = filt.map(p => { const flip = H.ccy!=='ALL' && quote(p)===H.ccy;
+    rows = filt.map(p => { const flip = H.ccy!=='ALL' && !FUT[p] && quote(p)===H.ccy;
       const pts = weeks.map(k => pairPoint(p, k.year, k.week, flip)), vals = pts.map(x => x?.s ?? null);
       const lastI = vals.map((v,i) => v!=null ? i : -1).filter(i => i>=0), li = lastI.at(-1), pi = lastI.at(-2);
       const lastPt = [...pts].reverse().find(Boolean);
@@ -6955,7 +6968,7 @@ function renderHistory(){
       <div class="hf"><span class="lbl" style="margin:0">Currency</span><div class="chips">${['ALL', ...CCYS].map(c => `<button class="ch hc" data-hc="${c}" aria-pressed="${H.ccy===c}">${c==='ALL' ? 'All pairs' : c}</button>`).join('')}</div></div>
       <div class="hf"><span class="lbl" style="margin:0">Latest bias</span><div class="chips">${[['all','All'],['bullish','▲ Bullish'],['bearish','▼ Bearish'],['neutral','◆ Neutral']].map(([k,l]) => `<button class="ch" data-hb="${k}" aria-pressed="${H.bias===k}">${l}</button>`).join('')}</div>
         <span class="lbl" style="margin:0 0 0 auto">Sort</span><select class="inp" id="hSort" style="width:auto">${[['score','Score (bullish → bearish)'],['abs','Strongest divergence'],['move','Biggest weekly change'],['az','A → Z']].map(([k,l]) => `<option value="${k}" ${H.sort===k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      ${H.ccy!=='ALL' ? `<p class="hint" style="margin:0">Pairs are shown from <b>${H.ccy}</b>'s point of view (e.g. ${H.ccy==='USD' ? 'EURUSD becomes USDEUR' : `USD${H.ccy} becomes ${H.ccy}USD`}), so green always means ${H.ccy} stronger.</p>` : ''}
+      ${H.ccy!=='ALL' && !isFutM() ? `<p class="hint" style="margin:0">Pairs are shown from <b>${H.ccy}</b>'s point of view (e.g. ${H.ccy==='USD' ? 'EURUSD becomes USDEUR' : `USD${H.ccy} becomes ${H.ccy}USD`}), so green always means ${H.ccy} stronger.</p>` : ''}
     </div>` : `<div class="hfilters card"><div class="hf"><span class="lbl" style="margin:0">Sort</span><select class="inp" id="hSort" style="width:auto">${[['score','Strongest → weakest'],['move','Biggest weekly change'],['az','A → Z']].map(([k,l]) => `<option value="${k}" ${H.sort===k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span class="hint" style="margin:0 0 0 8px">Currency scores from your imported scorecards.</span></div></div>`}
     ${movers.length || flips.length ? `<div class="hmovers">${flips.map(r => `<button class="hmv flip" data-ho="${r.key}"><span class="kick">Flipped</span><b>${r.label}</b><span class="${r.last>0 ? 'pos' : 'neg'}">${r.last>0 ? '▲ now bullish' : '▼ now bearish'} (${r.prev>0?'+':''}${r.prev} → ${r.last>0?'+':''}${r.last})</span></button>`).join('')}
