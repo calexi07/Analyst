@@ -918,7 +918,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .tf-tabs{ justify-self:start; } .tf-tabs button{ display:inline-flex; align-items:center; gap:7px; min-height:36px; }
   .tf-tabs{ max-width:100%; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; } .tf-tabs button{ white-space:nowrap; }
   .wkplan{ border-left:3px solid var(--accent); padding:10px 12px; background:var(--surface-2); border-radius:10px; margin:8px 0; } .wkplan p{ margin:4px 0 0; white-space:pre-line; font-size:13.5px; }
-  .wh-t{ white-space:pre-line; }
+  .wh-t{ white-space:pre-line; } .tv-prev .snap{ display:block; margin-top:8px; } .tv-prev img{ max-width:100%; border-radius:10px; display:block; }
   .tf-htf{ display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:14px; align-items:start; } .tf-htf[hidden]{ display:none; } .tf-htf-in{ display:grid; gap:10px; }
   .tf-prev img{ width:100%; border-radius:10px; display:block; border:1px solid var(--line); }
   .tf-checks{ display:flex; flex-wrap:wrap; gap:8px 22px; }
@@ -3380,7 +3380,7 @@ function dayView(panel, ctx){
   const trs = dayTrades(p, ds);
   panel.innerHTML = `<div class="ps">
     ${panelHead(dayTitle(ctx), `${p} · ${ctx.dt.getFullYear()}`)}
-    ${empty ? `${wkBanner(ctx)}${weekPlanHtml(p, ds)}${fcDayHtml(p, ds)}${btDayHtml(p, ds)}${plansHtml(p, ds, false)}<div class="empty"><div class="orb" aria-hidden="true"></div><p>No observations for this day yet.</p><button class="btn btn-primary" id="startEdit">Start observing</button></div>` : `
+    ${empty ? `${wkBanner(ctx)}${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`) || weekPlanHtml(p, ds)}${fcDayHtml(p, ds)}${btDayHtml(p, ds)}${plansHtml(p, ds, false)}<div class="empty"><div class="orb" aria-hidden="true"></div><p>No observations for this day yet.</p><button class="btn btn-primary" id="startEdit">Start observing</button></div>` : `
     <div class="vw">
      <aside class="vw-side">
       ${wkBanner(ctx)}
@@ -3391,7 +3391,6 @@ function dayView(panel, ctx){
         </div>
         ${tagPills(e.tags)}
       </div>
-      ${weekPlanHtml(p, ds)}
       ${plansHtml(p, ds, false)}
       ${held ? `<button class="holdcard ${held.t.direction.toLowerCase()}" id="goEntry"><span class="kick">${held.exit ? 'Trade closed today' : 'Open trade'}</span>
         <b>${held.t.direction==='Long' ? '▲' : '▼'} ${held.t.direction}${held.t.setup_tf ? ' · '+esc(held.t.setup_tf)+' setup' : ''}</b>
@@ -3404,7 +3403,8 @@ function dayView(panel, ctx){
      </aside>
      <section class="vw-main">
       ${fcDayHtml(p, ds)}
-      <div class="vw-mh"><h4>Top-down</h4>${tfs.length > 1 ? `<div class="vw-jump">${tfs.map(([l]) => `<button data-jump="${l}">${l}</button>`).join('')}</div>` : ''}</div>
+      ${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`, 'vsec wk-ta')}
+      <div class="vw-mh"><h4>Top-down · today</h4>${tfs.length > 1 ? `<div class="vw-jump">${tfs.map(([l]) => `<button data-jump="${l}">${l}</button>`).join('')}</div>` : ''}</div>
         ${tfs.length ? tfs.map(([l,o,t]) => {
           const links = [...new Set([e[t], ...((e[o]||'').match(TVRX) || [])].filter(Boolean))];
           const td = tdParse((e[o]||'').replace(TVRX, '').trim());
@@ -3449,8 +3449,13 @@ function whSave(p, ds, text){ clearTimeout(whTimer); whTimer = setTimeout(async 
   else if(S.settings[k]){ delete S.settings[k]; try{ await sb.from('do_settings').delete().eq('key', k); }catch(e){ console.warn(e); } }
   const st = document.getElementById('saveState'); if(st) st.textContent = 'saved ✓'; }, 600); }
 /* weekly top-down + plan, kept in do_weekly.details (wta_w / wta_d / wta_4h, wtv_w / wtv_d / wtv_4h, wplan) */
-const WTFS = [['w','Weekly'],['d','Daily'],['4h','4H']];
-const WK_TA_KEYS = ['wta_w','wta_d','wta_4h','wtv_w','wtv_d','wtv_4h','wplan'];
+const WTFS = [['d','Daily'],['4h','4H'],['1h','1H']];
+const WK_TA_KEYS = ['wta_d','wta_4h','wta_1h','wtv_d','wtv_4h','wtv_1h','wplan'];
+/* live preview of a TradingView snapshot link under its input */
+const tvPrevHtml = u => { const sn = tvSnap(u || ''); return sn ? `<a class="snap" href="${esc(u)}" target="_blank" rel="noopener"><img src="${sn}" alt="Chart preview" loading="lazy"></a>` : ''; };
+function bindTvPrev(root){ root.querySelectorAll('.tv-in').forEach(li => { let box = li.nextElementSibling;
+  if(!box || !box.classList.contains('tv-prev')){ box = document.createElement('div'); box.className = 'tv-prev'; li.after(box); }
+  const up = () => { box.innerHTML = tvPrevHtml(li.value.trim()); }; up(); li.addEventListener('input', up); }); }
 function weekOfDay(p, ds){ const w = isoWeek(parseISO(ds)); return { ...w, r: S.weekly.get(wk(p, w.year, w.week)) }; }
 function weekPlanHtml(p, ds){ const { r, week } = weekOfDay(p, ds), t = (det(r).wplan || '').trim();
   return t ? `<div class="wkplan"><span class="kick">Week ${week} plan</span><p>${esc(t)}</p></div>` : ''; }
@@ -3532,6 +3537,7 @@ function dayEdit(panel, ctx){
   </div>`;
 
   panel.querySelectorAll('textarea').forEach(t => { autosize(t); t.addEventListener('input', () => autosize(t)); });
+  bindTvPrev(panel);
   TFS.forEach(([k,,o,t]) => {
     const ta = panel.querySelector(`[data-f="${o}"]`), li = panel.querySelector(`[data-f="${t}"]`), dot = panel.querySelector(`[data-dot="${k}"]`);
     const parts = [...panel.querySelectorAll(`[data-td^="${k}:"]`)];
@@ -3797,10 +3803,10 @@ function weekView(panel){
   panel.querySelector('#startEdit')?.addEventListener('click', () => setMode('edit'));
 }
 
-function weekTaView(d){
+function weekTaView(d, title = 'Weekly analysis', cls = 'vsec'){
   const tfs = WTFS.filter(([k]) => d['wta_'+k] || d['wtv_'+k]);
   if(!tfs.length && !d.wplan) return '';
-  return `<div class="vsec"><h4>Weekly analysis</h4>
+  return `<div class="${cls}"><h4>${title}</h4>
     ${d.wplan ? `<div class="wkplan"><span class="kick">Plan</span><p>${esc(d.wplan)}</p></div>` : ''}
     ${tfs.map(([k,l]) => { const td = tdParse(d['wta_'+k]), u = d['wtv_'+k], snap = u ? tvSnap(u) : null;
       return `<article class="tfv"><div class="tfv-h"><span class="tfl">${l}</span>${u ? `<a class="tvlink" href="${esc(u)}" target="_blank" rel="noopener">Open on TradingView ↗</a>` : ''}</div>
@@ -3832,12 +3838,12 @@ function weekEdit(panel){
       <button class="btn" id="wCopy" style="margin-top:10px">Copy everything from last week</button>
     </div>
     <div class="sec"><h4>Weekly analysis <small>structures + plan for the week · the plan shows on every day</small></h4>
-      <div class="seg tf-tabs" role="tablist" aria-label="Week timeframe">${[...WTFS, ['plan','Plan']].map(([k,l]) => `<button type="button" role="tab" data-wtt="${k}" aria-pressed="${(S.wtTab || 'w')===k}">${l}<i class="tf-dot ${k==='plan' ? (d.wplan ? 'on' : '') : (d['wta_'+k] || d['wtv_'+k] ? 'on' : '')}" data-wdot="${k}"></i></button>`).join('')}</div>
-      ${WTFS.map(([k,l]) => { const td = tdParse(d['wta_'+k]); return `<div class="tf-pane" data-wtp="${k}" ${(S.wtTab || 'w')===k ? '' : 'hidden'}>
+      <div class="seg tf-tabs" role="tablist" aria-label="Week timeframe">${[...WTFS, ['plan','Plan']].map(([k,l]) => `<button type="button" role="tab" data-wtt="${k}" aria-pressed="${(S.wtTab || 'd')===k}">${l}<i class="tf-dot ${k==='plan' ? (d.wplan ? 'on' : '') : (d['wta_'+k] || d['wtv_'+k] ? 'on' : '')}" data-wdot="${k}"></i></button>`).join('')}</div>
+      ${WTFS.map(([k,l]) => { const td = tdParse(d['wta_'+k]); return `<div class="tf-pane" data-wtp="${k}" ${(S.wtTab || 'd')===k ? '' : 'hidden'}>
         <textarea data-d="wta_${k}" hidden>${v('wta_'+k)}</textarea>
         ${TD_SEC.map(([sk, lab]) => `<label class="td-lbl"><span class="lbl">${lab}</span><textarea class="inp" data-wtd="${k}:${sk}" rows="${sk==='no' ? 2 : 1}" aria-label="${l} ${lab}" placeholder="${l} · ${lab.toLowerCase()}">${esc(td[sk])}</textarea></label>`).join('')}
         <input class="inp tv-in" data-d="wtv_${k}" type="url" value="${v('wtv_'+k)}" aria-label="TradingView link ${l}" placeholder="📸 TradingView link (${l})"></div>`; }).join('')}
-      <div class="tf-pane" data-wtp="plan" ${(S.wtTab || 'w')==='plan' ? '' : 'hidden'}>
+      <div class="tf-pane" data-wtp="plan" ${(S.wtTab || 'd')==='plan' ? '' : 'hidden'}>
         <label class="td-lbl"><span class="lbl">Plan for the week</span><textarea class="inp" data-d="wplan" rows="3" placeholder="Direction, key zones, what must happen, what invalidates it">${v('wplan')}</textarea></label>
         <div class="trs-h" style="margin-top:10px"><h4 style="margin:0">Watchlist this week <small>${weekWlPlans(p, weekHeadInfo().days).length || 'none yet'}</small></h4><button type="button" class="btn" id="wPlanAdd">+ Add plan</button></div>
         ${weekWlPlans(p, weekHeadInfo().days).map(x => planCard(x, true)).join('')}
@@ -3880,7 +3886,7 @@ function weekEdit(panel){
     root.querySelectorAll('input:not([type=hidden]), textarea, select').forEach(el => el.addEventListener(el.tagName==='SELECT' ? 'change' : 'input', save));
     root.querySelectorAll('.rm').forEach(bn => bn.onclick = () => { bn.closest('.dyn').remove(); save(); });
   };
-  wire(panel); divHint();
+  wire(panel); divHint(); bindTvPrev(panel);
   WTFS.forEach(([k]) => { const hid = panel.querySelector(`[data-d="wta_${k}"]`), li = panel.querySelector(`[data-d="wtv_${k}"]`), dot = panel.querySelector(`[data-wdot="${k}"]`);
     const parts = [...panel.querySelectorAll(`[data-wtd^="${k}:"]`)], upd = () => dot.classList.toggle('on', !!(hid.value.trim() || li.value.trim()));
     parts.forEach(pt => pt.addEventListener('input', () => { hid.value = tdJoin(Object.fromEntries(parts.map(x => [x.dataset.wtd.split(':')[1], x.value]))); hid.dispatchEvent(new Event('input')); upd(); }));
