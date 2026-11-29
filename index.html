@@ -6801,7 +6801,7 @@ function faWeeks(){ const set = new Map(); const add = (y, w) => set.set(y*100 +
   return [...set.values()].sort((a, b) => (a.year*100+a.week) - (b.year*100+b.week)); }
 function faWeekDays(y, w){ const m = mondayOf(y, w); return [0,1,2,3,4,5,6].map(n => { const d = new Date(m); d.setDate(m.getDate()+n); return iso(d); }); }
 function faChecks(p, y, w){ return faWeekDays(y, w).flatMap(ds => checksOn(ds).map(({ sl, j }) => ({ ds, sl, j, x:(j.pairs||[]).find(v => normPair(v.pair)===p) })).filter(c => c.x)); }
-function faGap(p, r, cks){ const d = r ? det(r) : {}; if(d.base_score!=null && d.quote_score!=null) return d.base_score - d.quote_score; const c = cks.at(-1); return c?.x?.published_gap ?? null; }
+function faGap(p, r, cks){ const d = r ? det(r) : {}; if(d.gap!=null) return Number(d.gap); if(d.base_score!=null && d.quote_score!=null) return d.base_score - d.quote_score; const c = cks.at(-1); return c?.x?.published_gap ?? null; }
 S.fa = S.fa || null;
 function renderFA(){
   const all = faWeeks(), cur = isoWeek(new Date());
@@ -6828,21 +6828,31 @@ function renderFA(){
   document.getElementById('faNext').onclick = () => { if(i>=0 && i<all.length-1){ S.fa = { ...all[i+1] }; renderMain(); } };
   document.querySelectorAll('[data-fa]').forEach(b => b.onclick = () => openPairFA(b.dataset.fa, y, w));
 }
+/* futures: the weekly fundamental of the contract's currency only (no pair story) */
+function futFundHtml(p, r){ if(!r) return ''; const d = det(r), c = FUT[p]?.ccy || base(p);
+  const row = (l, v) => v ? `<div class="mini wide"><span class="kick">${l}</span><p>${esc(v)}</p></div>` : '';
+  return `<div class="vs" style="margin-bottom:12px"><div class="vs-side"><span class="ncur">${c}</span><b class="${stateCls(d.base_state)}">${esc(d.base_state || '—')}</b><span class="vs-score ${sgn(d.base_score)}">${scoreTxt(d.base_score)}</span></div>
+      ${!FUT[p]?.usd && d.gap!=null ? `<div class="vs-mid"><span class="kick">Gap vs USD</span><b>${scoreTxt(d.gap)}</b></div>` : ''}</div>
+    <div class="minis">${row('Driver', d.main_driver)}${row('Already priced', d.priced)}${row('Invalidation', d.invalidation)}</div>
+    ${d.catalysts?.length ? `<div class="vsec"><h4>Catalysts</h4><div class="cats">${d.catalysts.map(x => `<div class="cat"><time>${esc(x.date || '—')}</time><span>${esc(x.event || '')}</span>${x.imp ? `<span class="imp ${impCls(x.imp)}">${esc(x.imp)}</span>` : ''}</div>`).join('')}</div></div>` : ''}
+    <p class="hint" style="margin:10px 0 0">From ${esc(d.from_fx || '')} — only the ${c} side is shown.</p>`; }
+function futFundTxt(p, r){ const d = det(r), c = FUT[p]?.ccy || base(p);
+  return [`${p} · ${r.fundamentals || ''}`, d.main_driver, d.priced, d.invalidation, ...(d.catalysts || []).map(x => `${x.date}: ${x.event}${x.imp ? ' [' + x.imp + ']' : ''}`)].filter(Boolean).join('\n'); }
 function openPairFA(p, y, w, tab){
   const d = document.getElementById('storyDlg'), r = S.weekly.get(wk(p, y, w)), st = r ? det(r).story : null, cks = faChecks(p, y, w);
   const g = faGap(p, r, cks), [tl, tc] = BIAS_TAG(r?.bias || cks.at(-1)?.x?.bias);
-  tab = tab || (st?.text ? 'wk' : 'dc'); let sub = 'art', ci = cks.length - 1;
+  tab = tab || (st?.text || FUT[p] ? 'wk' : 'dc'); let sub = 'art', ci = cks.length - 1;
   const paint = () => {
     const c = cks[ci];
     const body = tab==='ta' ? taHtml(p) : tab==='wk'
-      ? (st?.text ? `${st.kit ? `<div class="seg" role="group" style="margin-bottom:10px"><button type="button" data-fsub="art" aria-pressed="${sub==='art'}">📖 Article</button><button type="button" data-fsub="tv" aria-pressed="${sub==='tv'}">📈 TV</button></div>` : ''}
+      ? (FUT[p] ? (r ? futFundHtml(p, r) : `<p class="muted">No fundamentals for ${FUT[p].ccy} in week ${w}.</p>`) : st?.text ? `${st.kit ? `<div class="seg" role="group" style="margin-bottom:10px"><button type="button" data-fsub="art" aria-pressed="${sub==='art'}">📖 Article</button><button type="button" data-fsub="tv" aria-pressed="${sub==='tv'}">📈 TV</button></div>` : ''}
           ${sub==='tv' && st.kit ? kitHtml(st.kit) : `${st.title ? `<p style="font-weight:700;margin:0 0 8px">${esc(st.title)}</p>` : ''}<div class="fc-post">${bb2html(fcClean(st.text))}</div>`}`
         : `<p class="muted">No weekly story imported for this pair in week ${w}.</p>`)
       : (cks.length ? `<div class="fa-days">${cks.map((k, n) => `<button type="button" class="ch" data-fday="${n}" aria-pressed="${n===ci}">${fmtDayShort(k.ds)} ${k.sl==='morning' ? '🌅' : '🌙'}</button>`).join('')}</div>
           <div class="flex items-center gap-2" style="flex-wrap:wrap;margin-bottom:8px"><span class="fc-tag ${stCls(c.x.status)}">${esc(c.x.status||'')}</span>${c.x.read ? `<span class="muted" style="font-size:12.5px;font-weight:600">${esc(c.x.read)}</span>` : ''}${c.x.flag ? `<span class="muted" style="font-size:12.5px">· chart flag ${esc(c.x.flag)}</span>` : ''}</div>
           <div class="fc-post">${bb2html(fcClean(c.x.note||''))}</div>`
         : `<p class="muted">No daily check imported for this pair in week ${w}.</p>`);
-    const copies = tab==='ta' ? [] : tab==='wk' ? (st?.text ? [['Copy title', st.title||p], ['Copy post', st.text]] : []) : (c ? [['Copy note', c.x.note||'']] : []);
+    const copies = tab==='ta' ? [] : tab==='wk' ? (FUT[p] && r ? [['Copy', futFundTxt(p, r)]] : st?.text ? [['Copy title', st.title||p], ['Copy post', st.text]] : []) : (c ? [['Copy note', c.x.note||'']] : []);
     d.innerHTML = `<div class="dlg-head"><div class="flex items-center gap-2" style="flex-wrap:wrap"><h2 style="margin:0">${esc(p)}</h2><span class="fc-tag ${tc}">${tl}${r?.conviction ? ' · ' + esc(r.conviction) : ''}</span>${g!=null ? `<span class="fa-gap ${g>0 ? 'pos' : g<0 ? 'neg' : ''}" style="font-size:15px">gap ${(g>0 ? '+' : '') + g}</span>` : ''}</div>
         <p class="muted" style="margin-top:4px;font-weight:600">Week ${w} · ${wkSpan(y, w)}</p></div>
       <div class="seg" role="tablist" style="margin:0 20px 8px"><button type="button" data-ftab="wk" aria-pressed="${tab==='wk'}">📖 Weekly fundamental</button><button type="button" data-ftab="dc" aria-pressed="${tab==='dc'}">📍 Daily check${cks.length ? ' (' + cks.length + ')' : ''}</button><button type="button" data-ftab="ta" aria-pressed="${tab==='ta'}">🔎 Price</button></div>
