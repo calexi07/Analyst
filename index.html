@@ -919,6 +919,8 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .tf-tabs{ max-width:100%; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; } .tf-tabs button{ white-space:nowrap; }
   .wkplan{ border-left:3px solid var(--accent); padding:10px 12px; background:var(--surface-2); border-radius:10px; margin:8px 0; } .wkplan p{ margin:4px 0 0; white-space:pre-line; font-size:13.5px; }
   .wh-t{ white-space:pre-line; }
+  .fund-box{ border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin:0 0 12px; background:var(--surface); } .fund-box summary{ display:flex; align-items:center; gap:6px; font-weight:800; cursor:pointer; list-style:none; } .fund-box summary::-webkit-details-marker{ display:none; } .fund-box[open] summary .muted{ display:none; } .fund-in{ margin-top:10px; }
+  .wk-tabs{ margin:6px 0 12px; } .wk-bchip{ font-size:11px; padding:1px 7px; border-radius:20px; margin-left:4px; background:var(--surface-2); } .wk-bchip.bullish{ color:#22AB94; } .wk-bchip.bearish{ color:#F23645; }
   .tg-list{ display:grid; gap:6px; margin-top:6px; } .tg-row{ display:grid; gap:6px; padding:8px; border:1px solid var(--line); border-radius:10px; } .tg-f{ display:grid; grid-template-columns:110px 1fr; gap:6px; } .tg-f .tg-note{ grid-column:1 / -1; resize:none; } .tg-f .inp{ min-width:0; }
   .tg-dir{ justify-self:start; } .tg-dir button{ font-size:12px; padding:4px 10px; } .tg-row.tg-bull{ border-left:3px solid #22AB94; } .tg-row.tg-bear{ border-left:3px solid #F23645; }
   .tg-dir button[data-tgdir="bull"][aria-pressed="true"]{ background:#22AB94; color:#fff; } .tg-dir button[data-tgdir="bear"][aria-pressed="true"]{ background:#F23645; color:#fff; }
@@ -3355,6 +3357,9 @@ function renderPanel(){
   if(document.getElementById('tdBoard')) renderTdBoard();
   panel.querySelector('#wkBanner').onclick = () => selectWeek(w.year, w.week);
 }
+/* fundamentals on the day page: folded away, opened on demand */
+function fundBox(ctx, inner){ const wr = ctx.wr; if(!inner.trim()) return '';
+  return `<details class="fund-box"${S.fundOpen ? ' open' : ''}><summary>🌍 Fundamental${wr?.bias ? ` <span class="wk-bchip ${wr.bias}">${esc(BIAS_LBL[wr.bias])}</span>` : ''}<span class="muted" style="margin-left:auto;font-size:12px;font-weight:600">tap to show</span></summary><div class="fund-in">${inner}</div></details>`; }
 function dayTitle(ctx){ return `${WD[ctx.dt.getDay()]}, ${ctx.dt.getDate()} ${MONTHS[ctx.dt.getMonth()]}`; }
 function wkBanner(ctx){
   const wr = ctx.wr;
@@ -3389,10 +3394,12 @@ function dayView(panel, ctx){
   const trs = dayTrades(p, ds);
   panel.innerHTML = `<div class="ps">
     ${panelHead(dayTitle(ctx), `${p} · ${ctx.dt.getFullYear()}`)}
-    ${empty ? `${wkBanner(ctx)}${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`) || weekPlanHtml(p, ds)}${fcDayHtml(p, ds)}${btDayHtml(p, ds)}${plansHtml(p, ds, false)}<div class="empty"><div class="orb" aria-hidden="true"></div><p>No observations for this day yet.</p><button class="btn btn-primary" id="startEdit">Start observing</button><button class="btn" data-tvpack style="margin-top:8px">📋 Copy for TV article</button></div>` : `
+    ${empty ? `${fundBox(ctx, wkBanner(ctx) + fcDayHtml(p, ds))}${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`) || weekPlanHtml(p, ds)}${btDayHtml(p, ds)}${plansHtml(p, ds, false)}<div class="empty"><div class="orb" aria-hidden="true"></div><p>No observations for this day yet.</p><button class="btn btn-primary" id="startEdit">Start observing</button><button class="btn" data-tvpack style="margin-top:8px">📋 Copy for TV article</button></div>` : `
     <div class="vw">
      <aside class="vw-side">
-      ${wkBanner(ctx)}
+      ${fundBox(ctx, wkBanner(ctx) + fcDayHtml(p, ds) + (bn || qn ? `<div class="vsec"><h4>News</h4><div class="news2">
+        ${[[b,bn],[q,qn]].map(([c,t]) => `<div><span class="ncur">${c}</span>${t ? `<ul class="nl">${newsList(t)}</ul>` : '<p class="muted" style="font-size:13px">—</p>'}</div>`).join('')}
+      </div></div>` : ''))}
       <div class="hero">
         <div class="hero-row">
           <div></div>
@@ -3406,12 +3413,8 @@ function dayView(panel, ctx){
         <span class="muted">entered ${fmtDayShort(held.t.day)}${held.exit && held.t.result ? ` · <span class="${held.t.result==='W' ? 'pos' : held.t.result==='L' ? 'neg' : ''}">${held.t.result}</span>` : ''} — view entry ›</span></button>` : ''}
       ${trs.map(tradeTicket).join('')}
       ${btDayHtml(p, ds)}
-      ${bn || qn ? `<div class="vsec"><h4>News</h4><div class="news2">
-        ${[[b,bn],[q,qn]].map(([c,t]) => `<div><span class="ncur">${c}</span>${t ? `<ul class="nl">${newsList(t)}</ul>` : '<p class="muted" style="font-size:13px">—</p>'}</div>`).join('')}
-      </div></div>` : ''}
      </aside>
      <section class="vw-main">
-      ${fcDayHtml(p, ds)}
       ${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`, 'vsec wk-ta')}
       <div class="vw-mh"><h4>Top-down · today</h4><button class="btn" data-tvpack title="Technical + fundamental + daily checks as one JSON file, for a TradingView article">📋 Copy for TV article</button>${tfs.length > 1 ? `<div class="vw-jump">${tfs.map(([l]) => `<button data-jump="${l}">${l}</button>`).join('')}</div>` : ''}</div>
         ${tfs.length ? tfs.map(([l,o,t]) => {
@@ -3435,6 +3438,7 @@ function dayView(panel, ctx){
   panel.querySelector('#startEdit')?.addEventListener('click', () => setMode('edit'));
   panel.querySelector('#goEntry')?.addEventListener('click', () => selectDay(held.t.day));
   bindPlans(panel, p, ds);
+  panel.querySelectorAll('.fund-box').forEach(x => x.addEventListener('toggle', () => { S.fundOpen = x.open; }));
   panel.querySelectorAll('[data-tvpack]').forEach(bt => bt.onclick = () => tvPackDl(p, [ds]));
 }
 /* structured top-down: each timeframe text is stored as labelled sections in the same column (daily_obs / h4_obs / h1_obs) */
@@ -3576,7 +3580,7 @@ function dayEdit(panel, ctx){
   const opts = statusOptions(e.trade_status), custom = new Set(customStatuses());
   panel.innerHTML = `<div class="ps">
     ${panelHead(dayTitle(ctx), `${p} · <span id="saveState" class="save">${e.id ? 'saved ✓' : 'autosaves'}</span>`)}
-    ${wkBanner(ctx)}
+    ${fundBox(ctx, wkBanner(ctx))}
     <input type="hidden" data-f="trade_status" value="${esc(e.trade_status||'')}"><input type="hidden" data-f="action" value="${esc(e.action||'')}">
     <div class="sec">
       <div class="td-close"><h4 style="margin:0">Top-down</h4>
@@ -3860,6 +3864,14 @@ function weekView(panel){
   panel.innerHTML = `<div class="ps">
     ${panelHead(`Week ${w}`, `${p} · ${range}`)}
     ${!r.id ? `<div class="empty"><div class="orb" aria-hidden="true"></div><p>No fundamental analysis for this week yet.</p><button class="btn btn-primary" id="startEdit">Add fundamentals</button></div>` : `
+      <div class="seg wk-tabs" role="tablist" aria-label="Week view">
+        <button type="button" data-wkt="tech" aria-pressed="${(S.wkTab || 'tech')==='tech'}">📐 Technical</button>
+        <button type="button" data-wkt="fund" aria-pressed="${S.wkTab==='fund'}">🌍 Fundamental${r.bias ? ` <span class="wk-bchip ${r.bias}">${esc(BIAS_LBL[r.bias])}</span>` : ''}</button></div>
+      <div data-wkp="tech" ${S.wkTab==='fund' ? 'hidden' : ''}>
+        ${weekTaView(d, 'Weekly analysis', 'vsec', tf => { const a = iso(days[0]), b = iso(days[4]), xs = tgRange(p, tf, a, b); if(!xs.length) return '';
+        return `<div class="td-row"><span class="kick">Targets</span>${xs.map(x => tgLine(x, `<span class="muted tg-since">from ${esc(fmtDayShort(x.from))}</span>`)).join('')}</div>`; }) || '<p class="muted" style="font-size:13px">No weekly technical analysis yet — Edit → Weekly analysis.</p>'}
+      </div>
+      <div data-wkp="fund" ${S.wkTab==='fund' ? '' : 'hidden'}>
       <div class="wkhero">
         <div class="hero-row">
           <div><span class="kick">Bias</span><span class="bigval ${r.bias || ''}">${r.bias ? BIAS_LBL[r.bias] : '—'}</span>
@@ -3886,16 +3898,18 @@ function weekView(panel){
         ${d.alignment ? `<div class="mini wide"><span class="kick">Price vs fundamentals</span><span class="alg alg-${d.alignment.toLowerCase().replace(/\s+/g,'-')}">${esc(d.alignment)}</span>${d.alignment_note ? `<p>${esc(d.alignment_note)}</p>` : ''}</div>` : ''}
         ${mini.map(([l,v]) => `<div class="mini ${l==='Horizon' ? '' : 'wide'}"><span class="kick">${l}</span><p>${esc(v)}</p></div>`).join('')}
       </div></div>` : ''}
-      ${weekTaView(d, 'Weekly analysis', 'vsec', tf => { const a = iso(days[0]), b = iso(days[4]), xs = tgRange(p, tf, a, b); if(!xs.length) return '';
-        return `<div class="td-row"><span class="kick">Targets</span>${xs.map(x => tgLine(x, `<span class="muted tg-since">from ${esc(fmtDayShort(x.from))}</span>`)).join('')}</div>`; })}
-      ${d.changed ? `<div class="vsec"><h4>Ce s-a schimbat</h4><p style="white-space:pre-line">${esc(d.changed)}</p></div>` : ''}`}
+      ${d.changed ? `<div class="vsec"><h4>Ce s-a schimbat</h4><p style="white-space:pre-line">${esc(d.changed)}</p></div>` : ''}        ${fcWeekHtml(p, y, w, days)}
+      </div>`}
     ${btWeekHtml(p, days)}
-    ${fcWeekHtml(p, y, w, days)}
+    ${!r.id ? fcWeekHtml(p, y, w, days) : ''}
     <div class="vsec"><button class="btn" id="wTvPack" title="The whole week: fundamentals, weekly + daily technical, targets, plans, daily checks">📋 Copy for TV article (whole week)</button></div>
     <div class="vsec"><h4>Days of the week ${tr.length ? `<span class="muted" style="font-weight:600;font-size:12px">· ${tr.filter(t=>t.result==='W').length}W / ${tr.filter(t=>t.result==='L').length}L</span>` : ''}</h4>${weekDays(p, days)}</div>
     ${r.review ? `<div class="vsec"><h4>Review</h4><p style="white-space:pre-line">${esc(r.review)}</p></div>` : ''}
   </div>`;
   bindWeekNav(panel, y, w);
+  panel.querySelectorAll('[data-wkt]').forEach(bt => bt.onclick = () => { S.wkTab = bt.dataset.wkt;
+    panel.querySelectorAll('[data-wkt]').forEach(x => x.setAttribute('aria-pressed', String(x===bt)));
+    panel.querySelectorAll('[data-wkp]').forEach(x => x.hidden = x.dataset.wkp!==S.wkTab); });
   panel.querySelector('#wTvPack')?.addEventListener('click', () => tvPackDl(p, days.map(iso)));
   panel.querySelector('#startEdit')?.addEventListener('click', () => setMode('edit'));
 }
@@ -3927,7 +3941,9 @@ function weekEdit(panel){
   const ta = (k, ph, rows=2) => `<textarea class="inp" data-d="${k}" rows="${rows}" placeholder="${ph}">${v(k)}</textarea>`;
   panel.innerHTML = `<div class="ps">
     ${panelHead(`Week ${w}`, `${p} · ${range} · <span id="saveState" class="save">${r.id ? 'saved ✓' : 'autosaves'}</span>`)}
-    <div class="sec" style="border-top:none"><h4>Fundamental bias</h4>
+    <div class="sec" style="border-top:none"><div class="seg wk-tabs" role="tablist" aria-label="Week edit">
+      <button type="button" data-wkt="tech" aria-pressed="${(S.wkTab || 'tech')==='tech'}">📐 Technical</button><button type="button" data-wkt="fund" aria-pressed="${S.wkTab==='fund'}">🌍 Fundamental</button></div></div>
+    <div class="sec" data-wkp="fund" ${S.wkTab==='fund' ? '' : 'hidden'}><h4>Fundamental bias</h4>
       ${hChips('bias', 'data-w', Object.keys(BIAS_LBL), r.bias, o => BIAS_LBL[o], o => 'b-'+o)}
       <span class="lbl" style="margin-top:12px">Conviction</span>
       ${hChips('conviction', 'data-w', ['low','medium','high'], r.conviction, o => ({low:'Low / mild',medium:'Medium',high:'High'}[o]))}
@@ -3935,7 +3951,7 @@ function weekEdit(panel){
       <textarea id="wf" class="inp" data-w="fundamentals" rows="2" placeholder="Bearish (EUR +0 vs USD +9)">${esc(r.fundamentals||'')}</textarea>
       <button class="btn" id="wCopy" style="margin-top:10px">Copy everything from last week</button>
     </div>
-    <div class="sec"><h4>Weekly analysis <small>structures + plan for the week · the plan shows on every day</small></h4>
+    <div class="sec" data-wkp="tech" ${S.wkTab==='fund' ? 'hidden' : ''}><h4>Weekly analysis <small>structures + plan for the week · the plan shows on every day</small></h4>
       <div class="seg tf-tabs" role="tablist" aria-label="Week timeframe">${[...WTFS, ['plan','Plan']].map(([k,l]) => `<button type="button" role="tab" data-wtt="${k}" aria-pressed="${(S.wtTab || 'd')===k}">${l}<i class="tf-dot ${k==='plan' ? (d.wplan ? 'on' : '') : (d['wta_'+k] || d['wtv_'+k] ? 'on' : '')}" data-wdot="${k}"></i></button>`).join('')}</div>
       ${WTFS.map(([k,l]) => { const td = tdParse(d['wta_'+k]); return `<div class="tf-pane" data-wtp="${k}" ${(S.wtTab || 'd')===k ? '' : 'hidden'}>
         <textarea data-d="wta_${k}" hidden>${v('wta_'+k)}</textarea>
@@ -3948,29 +3964,29 @@ function weekEdit(panel){
         <div class="trs-h" style="margin-top:10px"><h4 style="margin:0">Watchlist this week <small>${weekWlPlans(p, weekHeadInfo().days).length || 'none yet'}</small></h4><button type="button" class="btn" id="wPlanAdd">+ Add plan</button></div>
         ${weekWlPlans(p, weekHeadInfo().days).map(x => planCard(x, true)).join('')}
       </div></div>
-    <div class="sec"><h4>${b} vs ${q} <small>state & score</small></h4>
+    <div class="sec" data-wkp="fund" ${S.wkTab==='fund' ? '' : 'hidden'}><h4>${b} vs ${q} <small>state & score</small></h4>
       <div class="g3" style="grid-template-columns:1fr 1fr;gap:14px">
         ${[[b,'base'],[q,'quote']].map(([c,k]) => `<div>
           <span class="lbl">${c} — state</span>${hChips(k+'_state', 'data-d', CCY_STATES, d[k+'_state'])}
           <label class="lbl" style="margin-top:8px" for="sc_${k}">${c} — score</label>
           <input id="sc_${k}" class="inp num" data-d="${k}_score" data-num="1" inputmode="numeric" value="${v(k+'_score')}" placeholder="+9" style="max-width:90px"></div>`).join('')}
       </div><p class="hint" id="divHint"></p></div>
-    <div class="sec"><h4>Drivers</h4>
+    <div class="sec" data-wkp="fund" ${S.wkTab==='fund' ? '' : 'hidden'}><h4>Drivers</h4>
       <label class="lbl">Main driver</label>${ta('main_driver','what is driving the pair this week')}
       <span class="lbl" style="margin-top:10px">Secondary drivers</span>
       <div data-list="drivers" style="display:grid;gap:6px">${(d.drivers?.length ? d.drivers : ['']).map(driverRow).join('')}</div>
       <button type="button" class="btn" data-add="drivers" style="margin-top:8px">+ Add driver</button></div>
-    <div class="sec"><h4>Catalysts</h4>
+    <div class="sec" data-wkp="fund" ${S.wkTab==='fund' ? '' : 'hidden'}><h4>Catalysts</h4>
       <div data-list="catalysts" style="display:grid;gap:6px">${(d.catalysts?.length ? d.catalysts : [null]).map(catRow).join('')}</div>
       <button type="button" class="btn" data-add="catalysts" style="margin-top:8px">+ Add catalyst</button></div>
-    <div class="sec"><h4>Assessment</h4>
+    <div class="sec" data-wkp="fund" ${S.wkTab==='fund' ? '' : 'hidden'}><h4>Assessment</h4>
       <span class="lbl">Price vs fundamentals</span>${hChips('alignment', 'data-d', ALIGNS, d.alignment)}
       <input class="inp" data-d="alignment_note" value="${v('alignment_note')}" placeholder="short explanation" style="margin-top:8px">
       <label class="lbl" style="margin-top:10px">Already priced</label>${ta('priced','what the market has already absorbed')}
       <label class="lbl" style="margin-top:10px">Invalidation</label>${ta('invalidation','what would kill the thesis')}
       <label class="lbl" style="margin-top:10px">Horizon</label><input class="inp" data-d="horizon" value="${v('horizon')}" placeholder="Swing: mild bearish">
     </div>
-    <div class="sec"><h4>What changed vs last week</h4>${ta('changed','upgraded / downgraded / unchanged, and why')}</div>
+    <div class="sec" data-wkp="fund" ${S.wkTab==='fund' ? '' : 'hidden'}><h4>What changed vs last week</h4>${ta('changed','upgraded / downgraded / unchanged, and why')}</div>
     <div class="sec"><h4>Review</h4>
       <textarea class="inp" data-w="review" rows="3" aria-label="Weekly review" placeholder="What happened vs what you expected…">${esc(r.review||'')}</textarea></div>
     <div class="editfoot">
@@ -4016,6 +4032,10 @@ function weekEdit(panel){
     const row = tmp.firstElementChild; list.appendChild(row); wire(row); row.querySelector('input').focus();
   });
   bindWeekNav(panel, y, w);
+  panel.querySelectorAll('[data-wkt]').forEach(bt => bt.onclick = () => { S.wkTab = bt.dataset.wkt;
+    panel.querySelectorAll('[data-wkt]').forEach(x => x.setAttribute('aria-pressed', String(x===bt)));
+    panel.querySelectorAll('[data-wkp]').forEach(x => x.hidden = x.dataset.wkp!==S.wkTab);
+    panel.querySelectorAll(`[data-wkp="${S.wkTab}"] textarea:not([hidden])`).forEach(autosize); });
   panel.querySelector('#doneEdit').onclick = () => setMode('view');
   panel.querySelector('#wCopy').onclick = async () => {
     const pw = prevWeek(y, w), pr = S.weekly.get(wk(p, pw.year, pw.week)); if(!pr) return toast('Last week has no analysis');
