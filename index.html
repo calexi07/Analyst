@@ -3388,7 +3388,7 @@ function dayView(panel, ctx){
   const trs = dayTrades(p, ds);
   panel.innerHTML = `<div class="ps">
     ${panelHead(dayTitle(ctx), `${p} · ${ctx.dt.getFullYear()}`)}
-    ${empty ? `${wkBanner(ctx)}${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`) || weekPlanHtml(p, ds)}${fcDayHtml(p, ds)}${btDayHtml(p, ds)}${plansHtml(p, ds, false)}<div class="empty"><div class="orb" aria-hidden="true"></div><p>No observations for this day yet.</p><button class="btn btn-primary" id="startEdit">Start observing</button><button class="btn" data-tvpack style="margin-top:8px">⬇ JSON for TV article</button></div>` : `
+    ${empty ? `${wkBanner(ctx)}${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`) || weekPlanHtml(p, ds)}${fcDayHtml(p, ds)}${btDayHtml(p, ds)}${plansHtml(p, ds, false)}<div class="empty"><div class="orb" aria-hidden="true"></div><p>No observations for this day yet.</p><button class="btn btn-primary" id="startEdit">Start observing</button><button class="btn" data-tvpack style="margin-top:8px">📋 Copy for TV article</button></div>` : `
     <div class="vw">
      <aside class="vw-side">
       ${wkBanner(ctx)}
@@ -3412,7 +3412,7 @@ function dayView(panel, ctx){
      <section class="vw-main">
       ${fcDayHtml(p, ds)}
       ${weekTaView(det(weekOfDay(p, ds).r), `Week ${weekOfDay(p, ds).week} analysis`, 'vsec wk-ta')}
-      <div class="vw-mh"><h4>Top-down · today</h4><button class="btn" data-tvpack title="Technical + fundamental + daily checks as one JSON file, for a TradingView article">⬇ JSON for TV article</button>${tfs.length > 1 ? `<div class="vw-jump">${tfs.map(([l]) => `<button data-jump="${l}">${l}</button>`).join('')}</div>` : ''}</div>
+      <div class="vw-mh"><h4>Top-down · today</h4><button class="btn" data-tvpack title="Technical + fundamental + daily checks as one JSON file, for a TradingView article">📋 Copy for TV article</button>${tfs.length > 1 ? `<div class="vw-jump">${tfs.map(([l]) => `<button data-jump="${l}">${l}</button>`).join('')}</div>` : ''}</div>
         ${tfs.length ? tfs.map(([l,o,t]) => {
           const links = [...new Set([e[t], ...((e[o]||'').match(TVRX) || [])].filter(Boolean))];
           const td = tdParse((e[o]||'').replace(TVRX, '').trim());
@@ -3846,8 +3846,7 @@ function tvPack(p, days){
       targets:['daily','4h','1h'].flatMap(tf => tgRange(p, tf, a, z)).map(tgOut), watchlist:weekWlPlans(p, days.map(parseISO)).map(wlOut) },
     days: days.map(dayOut) };
 }
-function tvPackDl(p, days){ const j = tvPack(p, days), nm = `tv-pack-${p}-${days.length > 1 ? days[0] + '_' + days[days.length - 1] : days[0]}.json`;
-  download(nm, JSON.stringify(j, null, 2), 'application/json'); toast('Downloaded · send the file to Claude for the TradingView article'); }
+async function tvPackDl(p, days){ await copyTxt(JSON.stringify(tvPack(p, days), null, 2)); toast('Copied · paste it to Claude for the TradingView article'); }
 function weekView(panel){
   const { p, y, w, r, re, range, days } = weekHeadInfo();
   const d = det(r), b = base(p), q = quote(p);
@@ -3888,7 +3887,7 @@ function weekView(panel){
       ${d.changed ? `<div class="vsec"><h4>Ce s-a schimbat</h4><p style="white-space:pre-line">${esc(d.changed)}</p></div>` : ''}`}
     ${btWeekHtml(p, days)}
     ${fcWeekHtml(p, y, w, days)}
-    <div class="vsec"><button class="btn" id="wTvPack" title="The whole week: fundamentals, weekly + daily technical, targets, plans, daily checks">⬇ JSON for TV article (whole week)</button></div>
+    <div class="vsec"><button class="btn" id="wTvPack" title="The whole week: fundamentals, weekly + daily technical, targets, plans, daily checks">📋 Copy for TV article (whole week)</button></div>
     <div class="vsec"><h4>Days of the week ${tr.length ? `<span class="muted" style="font-weight:600;font-size:12px">· ${tr.filter(t=>t.result==='W').length}W / ${tr.filter(t=>t.result==='L').length}L</span>` : ''}</h4>${weekDays(p, days)}</div>
     ${r.review ? `<div class="vsec"><h4>Review</h4><p style="white-space:pre-line">${esc(r.review)}</p></div>` : ''}
   </div>`;
