@@ -920,6 +920,8 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .wkplan{ border-left:3px solid var(--accent); padding:10px 12px; background:var(--surface-2); border-radius:10px; margin:8px 0; } .wkplan p{ margin:4px 0 0; white-space:pre-line; font-size:13.5px; }
   .wh-t{ white-space:pre-line; }
   .tg-list{ display:grid; gap:6px; margin-top:6px; } .tg-row{ display:grid; gap:6px; padding:8px; border:1px solid var(--line); border-radius:10px; } .tg-f{ display:grid; grid-template-columns:110px 1fr; gap:6px; } .tg-f .tg-note{ grid-column:1 / -1; resize:none; } .tg-f .inp{ min-width:0; }
+  .tg-dir{ justify-self:start; } .tg-dir button{ font-size:12px; padding:4px 10px; } .tg-row.tg-bull{ border-left:3px solid #22AB94; } .tg-row.tg-bear{ border-left:3px solid #F23645; }
+  .tg-dir button[data-tgdir="bull"][aria-pressed="true"]{ background:#22AB94; color:#fff; } .tg-dir button[data-tgdir="bear"][aria-pressed="true"]{ background:#F23645; color:#fff; }
   .tg-act{ display:flex; gap:6px; align-items:center; justify-content:flex-end; } .tg-main b{ font-weight:800; } .tg-nt{ flex-basis:100%; margin:2px 0 0; font-size:12.5px; color:var(--muted); white-space:pre-line; }
   .tg-row.hit .inp, .tg-row.invalid .inp{ opacity:.6; } .tg-ok{ color:#22AB94; font-weight:800; } .tg-no{ color:#F23645; font-weight:800; } .tg-since{ font-size:11.5px; white-space:nowrap; }
   .tg-v{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13.5px; margin-top:4px; } .tg-v.hit .tg-main{ text-decoration:line-through; opacity:.7; } .tg-v.invalid .tg-main{ text-decoration:line-through; opacity:.5; } .wl-tag.wl-tf{ background:color-mix(in srgb,#2962FF 16%,transparent); color:#5B8DEF; } .tv-prev .snap{ display:block; margin-top:8px; } .tv-prev img{ max-width:100%; border-radius:10px; display:block; }
@@ -3460,7 +3462,7 @@ const tgFor = (p, tf, ds) => tgAll().filter(x => x.pair===p && x.tf===tf && x.fr
   .sort((a, b) => a.from.localeCompare(b.from) || String(a.created).localeCompare(String(b.created)));
 const TG_ST = { open:['Open','var(--muted)'], hit:['✓ Hit','#22AB94'], invalid:['✗ Invalid','#F23645'] };
 function tgRowEdit(x, ds, canDel = x.from===ds){ const st = TG_ST[x.status] || TG_ST.open, closedHere = x.status!=='open';
-  return `<div class="tg-row ${x.status}" data-tg="${esc(x.key)}"><div class="tg-f">
+  return `<div class="tg-row ${x.status} ${x.dir ? 'tg-' + x.dir : ''}" data-tg="${esc(x.key)}"><div class="seg tg-dir" role="group" aria-label="Target type"><button type="button" data-tgdir="bull" aria-pressed="${x.dir==='bull'}">▲ Bullish target</button><button type="button" data-tgdir="bear" aria-pressed="${x.dir==='bear'}">▼ Bearish target</button></div><div class="tg-f">
     <input class="inp num tg-px" data-tgf="price" inputmode="decimal" value="${esc(x.price ?? '')}" placeholder="Price" aria-label="Target price">
     <input class="inp" data-tgf="name" value="${esc(x.name ?? x.text ?? '')}" placeholder="Name · e.g. PDL, 4H swing low" aria-label="Target name">
     <textarea class="inp tg-note" data-tgf="note" rows="1" placeholder="Validation / invalidation" aria-label="Validation / invalidation">${esc(x.note || '')}</textarea></div>
@@ -3469,7 +3471,7 @@ function tgRowEdit(x, ds, canDel = x.from===ds){ const st = TG_ST[x.status] || T
     ${canDel ? `<button type="button" class="rm" data-tgdel aria-label="Delete target">×</button>` : `<span class="muted tg-since" title="Carried over">since ${esc(fmtDayShort(x.from))}</span>`}</div></div>`; }
 /* target read-only line: price · name, then validation / invalidation */
 function tgLine(x, extra){ const st = TG_ST[x.status] || TG_ST.open, nm = x.name ?? x.text ?? '';
-  return `<div class="tg-v ${x.status}"><span class="tg-main">${x.price!=null && x.price!=='' ? `<b class="num">${esc(String(x.price))}</b>` : ''}${nm ? `${x.price!=null && x.price!=='' ? ' · ' : ''}${esc(nm)}` : (x.price!=null && x.price!=='' ? '' : '—')}</span><span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}${x.status!=='open' && x.closed ? ' ' + esc(fmtDayShort(x.closed)) : ''}</span>${extra || ''}${x.note ? `<p class="tg-nt">${esc(x.note)}</p>` : ''}</div>`; }
+  return `<div class="tg-v ${x.status}">${x.dir ? `<span class="wl-tag" style="background:${x.dir==='bull' ? '#22AB94' : '#F23645'};color:#fff">${x.dir==='bull' ? '▲ Bullish' : '▼ Bearish'}</span>` : ''}<span class="tg-main">${x.price!=null && x.price!=='' ? `<b class="num">${esc(String(x.price))}</b>` : ''}${nm ? `${x.price!=null && x.price!=='' ? ' · ' : ''}${esc(nm)}` : (x.price!=null && x.price!=='' ? '' : '—')}</span><span class="wl-tag" style="background:color-mix(in srgb,${st[1]} 16%,transparent);color:${st[1]}">${st[0]}${x.status!=='open' && x.closed ? ' ' + esc(fmtDayShort(x.closed)) : ''}</span>${extra || ''}${x.note ? `<p class="tg-nt">${esc(x.note)}</p>` : ''}</div>`; }
 function tgView(p, tf, ds){ const a = tgFor(p, tf, ds); if(!a.length) return '';
   return `<div class="td-row"><span class="kick">Targets</span>${a.map(x => { const st = TG_ST[x.status] || TG_ST.open;
     return tgLine(x, x.from < ds ? `<span class="muted tg-since">since ${esc(fmtDayShort(x.from))}</span>` : ''); }).join('')}</div>`; }
@@ -3483,6 +3485,9 @@ function bindTargets(panel, p, ds, listFn = tf => tgFor(p, tf, ds), canDel = x =
     const dot = panel.querySelector(`[data-dot="${tf}"]`); if(dot && box.children.length) dot.classList.add('on'); };
   const wireRows = (box, tf) => box.querySelectorAll('[data-tg]').forEach(r => { const k = r.dataset.tg;
     const vals = () => { const o = {}; r.querySelectorAll('[data-tgf]').forEach(el => o[el.dataset.tgf] = el.value.trim()); o.price = o.price==='' ? null : (isNaN(+o.price.replace(',', '.')) ? o.price : +o.price.replace(',', '.')); return o; };
+    r.querySelectorAll('[data-tgdir]').forEach(b => b.onclick = async () => { clearTimeout(timers[k]); const cur = S.settings[k]?.dir, nd = cur===b.dataset.tgdir ? null : b.dataset.tgdir;
+      const o = { ...S.settings[k], ...vals(), dir:nd }; delete o.text; await saveSettingKey(k, o);
+      r.querySelectorAll('[data-tgdir]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tgdir===nd))); r.classList.toggle('tg-bull', nd==='bull'); r.classList.toggle('tg-bear', nd==='bear'); });
     r.querySelectorAll('[data-tgf]').forEach(el => { if(el.tagName==='TEXTAREA'){ autosize(el); el.addEventListener('input', () => autosize(el)); }
       el.addEventListener('input', () => { clearTimeout(timers[k]); timers[k] = setTimeout(() => { const o = { ...S.settings[k], ...vals() }; delete o.text; saveSettingKey(k, o); }, 500); }); });
     r.querySelectorAll('[data-tgset]').forEach(b => b.onclick = async () => { const st = b.dataset.tgset; clearTimeout(timers[k]);
