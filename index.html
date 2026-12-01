@@ -3265,9 +3265,8 @@ function renderCalendar(){
   for(const days of calendarWeeks()){
     const w = isoWeek(days[0]), wr = S.weekly.get(wk(p, w.year, w.week)), re = weekRealized(p, w.year, w.week);
     const wsel = S.sel.type==='week' && S.sel.y===w.year && S.sel.w===w.week;
-    h += `<button class="cw bias-${wr?.bias || 'none'} ${wsel ? 'sel':''}" data-week="${w.year}|${w.week}" aria-label="Week ${w.week}${wr?.bias ? ', '+BIAS_LBL[wr.bias] : ''}">
+    h += `<button class="cw ${wsel ? 'sel':''}" data-week="${w.year}|${w.week}" aria-label="Week ${w.week}${wr?.bias ? ', '+BIAS_LBL[wr.bias] : ''}">
       <span class="cw-n">W${w.week}</span>
-      <span class="cw-b">${wr?.bias ? BIAS_LBL[wr.bias] : '<span class="muted" style="font-weight:600">+ bias</span>'} ${convDots(wr?.conviction)}</span>
       ${re ? `<span class="cw-s ${sgn(re.sum)}">${pct(re.sum)}</span>` : ''}
       ${(() => { const has = waVers(p, w.year, w.week).length, car = !has && waCarry(p, w.year, w.week); return `<span class="cw-a ${has ? 'on' : car ? 'carry' : ''}">${has ? '📐 Analysis' : car ? '📐 Carried' : '📐 No analysis'}</span>`; })()}
     </button>`;
