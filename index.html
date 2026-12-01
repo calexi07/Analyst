@@ -2444,6 +2444,24 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   @media (max-width:760px){ .wa-pane{ grid-template-columns:1fr; } }
   .pz-list{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
   .lt-list{ display:grid; gap:8px; }
+  /* calendar v3: compact, fits one screen */
+  .jr .cal{ grid-template-columns:64px repeat(5,minmax(0,1fr)); gap:5px; }
+  .jr .cal-h{ font-size:10px; padding:0; }
+  .cd.cd2{ min-height:70px; padding:7px 8px; border-radius:11px; gap:6px; } .cd.cd2:hover{ transform:none; }
+  .cd2 .cd-n{ font-size:14px; } .cd2.today .cd-n{ padding:0 7px; } .cd2 .cd-c{ font-size:10.5px; padding:0 5px; }
+  .cd2::after{ left:8px; right:8px; height:2px; }
+  .c2-row{ display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+  .c2{ font-size:10.5px; font-weight:800; line-height:1; padding:4px 6px; border-radius:6px; white-space:nowrap; background:var(--surface-2); color:var(--ink); }
+  .c2.wa.done{ background:color-mix(in srgb,var(--pos) 18%,transparent); color:var(--pos); }
+  .c2.wa.todo{ background:transparent; border:1px dashed color-mix(in srgb,#FF9800 75%,transparent); color:#E08600; padding:3px 5px; cursor:pointer; } .c2.wa.todo:hover{ background:color-mix(in srgb,#FF9800 18%,transparent); }
+  .c2.tr.in{ background:color-mix(in srgb,#2962FF 16%,transparent); color:#5B8DEF; } .c2.tr.run{ background:color-mix(in srgb,#FF9800 16%,transparent); color:#E08600; }
+  .c2.tr.done.pos{ background:color-mix(in srgb,var(--pos) 18%,transparent); color:var(--pos); } .c2.tr.done.neg{ background:color-mix(in srgb,var(--neg) 18%,transparent); color:var(--neg); }
+  .cd2.wa-done{ border-color:color-mix(in srgb,var(--pos) 35%,var(--line)); } .cd2.wa-none, .cd2.wa-carry{ border-style:dashed; border-color:color-mix(in srgb,#FF9800 35%,var(--line)); }
+  .cd2.wa-future{ opacity:.45; } .cd2.out{ opacity:.25; }
+  .jr .cw{ padding:7px 8px; border-radius:11px; gap:3px; } .jr .cw-n{ font-size:15px; } .jr .cw-s, .jr .cw-a{ font-size:10.5px; }
+  .jh2{ gap:6px; margin-bottom:10px; } .jp{ padding:7px 10px; border-radius:11px; min-width:0; } .jp b, .jp small{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .jp b{ font-size:15px; } .jp small{ font-size:11px; } .jp .kick{ font-size:10px; }
+  .jr .legend{ font-size:11px; gap:6px; margin-top:8px; align-items:center; }
+  @media (max-width:900px){ .jr .cal{ grid-template-columns:repeat(5,minmax(0,1fr)); } }
   /* journal v2: compact hero + clear analysis status per day */
   .jh2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:14px; }
   .jp{ display:grid; gap:2px; align-content:start; text-align:left; padding:10px 12px; border-radius:14px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; }
@@ -3276,10 +3294,10 @@ function renderJournal(){
         <div id="jrHero"></div>
         <div id="cal" class="cal"></div>
         <div class="legend">
-          <span class="cs-a done">✓ Analysis</span><span>written that day</span>
-          <span class="cs-a todo">＋ Update analysis</span><span>not written that day (tap to write)</span>
-          <span class="cs-su">🎯 2</span><span>active setups</span>
-          <span class="cd-tr in" style="margin:0">▲ Entered</span><span class="cd-tr run" style="margin:0">In trade</span><span class="cd-tr done" style="margin:0">✓ Closed</span>
+          <span class="c2 wa done">✓ A</span><span>analysis written</span>
+          <span class="c2 wa todo">＋ A</span><span>not written · tap to write</span>
+          <span class="c2 su">🎯2</span><span>active setups</span>
+          <span class="c2 tr in">▲ Entry</span><span class="c2 tr run">▲ In trade</span><span class="c2 tr done pos">✓ +2R</span><span>trades</span>
         </div>
       </section>
       <aside id="panel" class="panel-side" aria-live="polite"></aside>
@@ -3307,15 +3325,15 @@ function calTradeState(p, ds){
   const running = L.filter(o => o.t.day < ds && (o.exit ? o.exit > ds : ds <= today));
   const R = closed.reduce((a, o) => a + (Number(o.t.r) || 0), 0), dirOf = xs => xs.every(o => o.t.direction==='Long') ? '▲' : xs.every(o => o.t.direction==='Short') ? '▼' : '◆';
   let h = '';
-  if(running.length) h += `<div class="cd-tr run">${dirOf(running)} In trade${entered.length ? ' + scale in' : ''}</div>`;
-  else if(entered.length) h += `<div class="cd-tr in">${dirOf(entered)} Entered${entered.length > 1 ? ' ×' + entered.length : ''}</div>`;
-  if(closed.length) h += `<div class="cd-tr done">✓ Closed trade${closed.length > 1 ? ' ×' + closed.length : ''}</div>`;
+  if(running.length) h += `<span class="c2 tr run" title="In trade${entered.length ? ' + scale in' : ''}">${dirOf(running)} ${entered.length ? 'In +scale' : 'In trade'}</span>`;
+  else if(entered.length) h += `<span class="c2 tr in" title="Entered">${dirOf(entered)} Entry${entered.length > 1 ? ' ×' + entered.length : ''}</span>`;
+  if(closed.length) h += `<span class="c2 tr done ${R > 0 ? 'pos' : R < 0 ? 'neg' : ''}" title="Closed trade${closed.length > 1 ? 's' : ''}">✓ ${R > 0 ? '+' : ''}${fmt(R, R % 1 ? 1 : 0)}R</span>`;
   return { h, closed:closed.length, R, any: !!(running.length || entered.length || closed.length) }; }
 /* calendar: analysis written that day (new) / still active from an earlier day (carry) / none */
 function calWaState(p, ds){ const v = waAt(p, ds).v, today = iso(new Date());
-  if(v && v.day===ds) return { k:'done', h:`<span class="cs-a done" title="Analysis written this day">✓ Analysis</span>` };
+  if(v && v.day===ds) return { k:'done', h:`<span class="c2 wa done" title="Analysis written this day">✓ A</span>` };
   if(ds > today) return { k:'future', h:'' };
-  return { k: v ? 'carry' : 'none', h:`<span class="cs-a todo" data-wanew="${ds}" title="${v ? `Still using the ${esc(fmtDayShort(v.day))} analysis · write today's update` : 'No analysis yet · write it'}">＋ ${v ? 'Update' : 'Write'} analysis</span>${v ? `<span class="cs-from">from ${esc(fmtDayShort(v.day))}</span>` : ''}` }; }
+  return { k: v ? 'carry' : 'none', h:`<span class="c2 wa todo" data-wanew="${ds}" title="${v ? `No update this day (using ${esc(fmtDayShort(v.day))}) · tap to write it` : 'No analysis · tap to write it'}">＋ A</span>` }; }
 function calWaMark(p, ds){ return ''; }
 /* click on "+ Write/Update analysis" in a calendar day opens the editor for that day directly */
 document.addEventListener('click', ev => { const t = ev.target.closest('[data-wanew]'); if(!t) return; ev.preventDefault(); ev.stopPropagation();
@@ -3333,7 +3351,7 @@ function renderCalendar(){
       <span class="cw-n">W${w.week}</span>
       ${re ? `<span class="cw-s ${sgn(re.sum)}">${pct(re.sum)}</span>` : ''}
       ${(() => { const t = iso(new Date()), past = days.map(iso).filter(x => x <= t); if(!past.length) return '';
-        const done = past.filter(x => calWaState(p, x).k==='done').length; return `<span class="cw-a ${done===past.length ? 'on' : done ? 'part' : ''}">📐 ${done}/${past.length} days</span>`; })()}
+        const done = past.filter(x => calWaState(p, x).k==='done').length; return `<span class="cw-a ${done===past.length ? 'on' : done ? 'part' : ''}" title="Days with analysis written">A ${done}/${past.length}</span>`; })()}
     </button>`;
     for(const dt of days){
       const ds = iso(dt), e = S.daily.get(dk(p, ds)) || {};
@@ -3347,10 +3365,8 @@ function renderCalendar(){
       const nSu = ds > today ? 0 : suList(p, suVisDay(ds)).filter(x => x.status==='open').length;
       h += `<button class="cd cd2 wa-${wa.k} ${dt.getMonth()!==m ? 'out':''} ${sel ? 'sel':''} ${ds===today ? 'today':''} ${cres ? 'res-'+cres : ''}" data-day="${ds}"
           aria-label="${WD[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}" aria-pressed="${sel}">
-        <div class="cd-top"><span class="cd-n">${dt.getDate()}</span>${nSu ? `<span class="cs-su" title="${nSu} active setup${nSu > 1 ? 's' : ''}">🎯 ${nSu}</span>` : ''}${e.daily_change!=null ? `<span class="cd-c ${sgn(e.daily_change)}">${pct(e.daily_change)}</span>` : ''}</div>
-        <div class="cs-row">${wa.h}</div>
-        ${ts.h}
-        ${ts.closed ? `<div class="cd-pl ${ts.R > 0 ? 'pos' : ts.R < 0 ? 'neg' : ''}">${ts.R > 0 ? '+' : ''}${fmt(ts.R, ts.R % 1 ? 2 : 0)}R</div>` : ''}
+        <div class="cd-top"><span class="cd-n">${dt.getDate()}</span>${e.daily_change!=null ? `<span class="cd-c ${sgn(e.daily_change)}">${pct(e.daily_change)}</span>` : ''}</div>
+        <div class="c2-row">${wa.h}${nSu ? `<span class="c2 su" title="${nSu} active setup${nSu > 1 ? 's' : ''}">🎯${nSu}</span>` : ''}${ts.h}</div>
       </button>`;
     }
   }
