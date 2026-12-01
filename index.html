@@ -2457,6 +2457,10 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .jtop{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:12px 0 12px; }
   .jtop .ptitle-row{ gap:4px; } .jt-pair{ font-size:28px !important; } .jt-sub{ display:grid; gap:2px; font-size:12.5px; font-weight:600; } .jt-sub .wa-head{ margin:0; }
   .jt-right{ margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .wa-pop{ position:fixed; z-index:9999; width:280px; display:grid; gap:6px; padding:12px; border-radius:14px; border:1px solid var(--line); background:var(--surface); box-shadow:0 18px 50px rgba(0,0,0,.45); font-size:13px; }
+  .wa-pop button{ font:inherit; font-weight:700; text-align:left; padding:8px 10px; border-radius:9px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); cursor:pointer; }
+  .wa-pop button.pri{ border-color:color-mix(in srgb,#FF9800 60%,transparent); color:#E08600; } .wa-pop label{ display:grid; gap:4px; font-weight:700; color:var(--muted); font-size:12px; }
+  .wa-pop #wfOk{ background:var(--accent); color:var(--on-accent); border:0; }
   .fav-btn{ border:0; background:transparent; font-size:22px; line-height:1; color:var(--muted); cursor:pointer; padding:2px 6px; } .fav-btn.on{ color:#FFC107; } .fav-btn:hover{ color:#FFC107; }
   .pb-hint{ font-size:12px; color:var(--muted); font-weight:600; padding:0 8px; align-self:center; }
   .wa-head{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px; font-size:12.5px; }
@@ -3343,9 +3347,7 @@ function renderJournal(){
   document.getElementById('mNext').onclick = () => shift(1);
   document.getElementById('goToday').onclick = () => selectDay(defaultDay());
   document.getElementById('favBtn').onclick = () => toggleFav(p);
-  { const bindFlag = () => { const b = document.getElementById('waFlag'); if(!b) return; b.onclick = async () => { const k = `waflag:${p}`, on = !waFlagOn(p);
-      await saveSettingKey(k, on ? { on:true, day:iso(new Date()), at:new Date().toISOString() } : { on:false, at:new Date().toISOString() });
-      document.getElementById('waHead').innerHTML = waHeadHtml(p); bindFlag(); renderCalendar(); toast(on ? `${p}: marked for re-analysis` : `${p}: last analysis still stands`); }; };
+  { const bindFlag = () => { const b = document.getElementById('waFlag'); if(!b) return; b.onclick = () => waFlagClick(b, p, () => { document.getElementById('waHead').innerHTML = waHeadHtml(p); bindFlag(); renderCalendar(); }); };
     bindFlag(); }
   document.getElementById('cal').addEventListener('click', ev => {
     const d = ev.target.closest('[data-day]'); if(d) return selectDay(d.dataset.day);
@@ -3373,16 +3375,37 @@ function calTradeState(p, ds){
 const waLast = p => { let best = null; for(const [k, v] of Object.entries(S.settings || {})){ if(!k.startsWith(`wa:${p}:`)) continue;
     for(const x of v?.versions || []) if(!best || (x.at || x.day) > (best.at || best.day)) best = x; }
   const cur = waAt(p, iso(new Date())).v; return [best, cur].filter(Boolean).sort((a, b) => (b.at || b.day).localeCompare(a.at || a.day))[0] || null; };
-function waFlagOn(p){ const f = S.settings?.[`waflag:${p}`]; if(!f?.on) return null; const l = waLast(p); return l && (l.at || l.day + 'T00:00') > f.at ? null : f; }
+function waFlagOn(p){ const f = S.settings?.[`waflag:${p}`]; if(!f?.on) return null; const l = waLast(p); return l && l.day >= f.day && (l.at || l.day + 'T00:00') > f.at ? null : f; }
 function calWaState(p, ds){ const v = waAt(p, ds).v, today = iso(new Date()), f = waFlagOn(p);
   if(v && v.day===ds && !(f && ds >= f.day)) return { k:'done', h:`<span class="c2 wa done" title="Analysis written this day">✓ A</span>` };
   if(ds > today) return { k:'future', h:'' };
   if(v && !(f && ds >= f.day)) return { k:'carry', h:`<span class="c2 wa carry" data-wanew="${ds}" title="The ${esc(fmtDayShort(v.day))} analysis still stands · tap to write an update">↻ A</span>` };
   return { k:'none', h:`<span class="c2 wa todo" data-wanew="${ds}" title="${v ? 'Marked for re-analysis · tap to write it' : 'No analysis · tap to write it'}">＋ A</span>` }; }
+/* re-analysis switch: off → choose from which day the pair needs a new analysis (next trading day by default); on → clear */
+const nextTradingDay = (ds = iso(new Date())) => { const d = parseISO(ds); do d.setDate(d.getDate() + 1); while(d.getDay()===0 || d.getDay()===6); return iso(d); };
+function waFlagClick(btn, p, done){
+  const save = async v => { await saveSettingKey(`waflag:${p}`, v); document.querySelector('.wa-pop')?.remove(); done && done();
+    toast(v.on ? `${p}: needs a new analysis from ${fmtDayShort(v.day)}` : `${p}: last analysis still stands`); };
+  if(waFlagOn(p)) return save({ on:false, at:new Date().toISOString() });
+  document.querySelector('.wa-pop')?.remove();
+  const t = iso(new Date()), nx = nextTradingDay(t), pop = document.createElement('div'); pop.className = 'wa-pop';
+  pop.innerHTML = `<b>${esc(p)} needs a new analysis from…</b>
+    <button type="button" data-wfd="${nx}" class="pri">Next trading day · ${esc(fmtDayShort(nx))}</button>
+    <button type="button" data-wfd="${t}">Today · ${esc(fmtDayShort(t))}</button>
+    <label>Other day <input type="date" class="inp" id="wfDate" min="${t}" value="${nx}"></label>
+    <div style="display:flex;gap:6px;justify-content:flex-end"><button type="button" id="wfCancel">Cancel</button><button type="button" id="wfOk">Set</button></div>`;
+  (btn.closest('dialog') || document.body).appendChild(pop);
+  const r = btn.getBoundingClientRect(); pop.style.top = `${r.bottom + 6}px`; pop.style.left = `${Math.min(r.left, window.innerWidth - 300)}px`;
+  const set = d => save({ on:true, day:d, at:new Date().toISOString() });
+  pop.querySelectorAll('[data-wfd]').forEach(b => b.onclick = () => set(b.dataset.wfd));
+  pop.querySelector('#wfOk').onclick = () => { const v = pop.querySelector('#wfDate').value; if(v) set(v); };
+  pop.querySelector('#wfCancel').onclick = () => pop.remove();
+  setTimeout(() => document.addEventListener('click', function off(ev){ if(!pop.contains(ev.target) && ev.target!==btn){ pop.remove(); document.removeEventListener('click', off); } }), 0);
+}
 /* header line: last analysis update + the re-analysis switch */
 function waHeadHtml(p){ const l = waLast(p), f = waFlagOn(p);
   const when = l ? `${fmtDayShort(l.day)}${l.at ? ' · ' + new Date(l.at).toLocaleTimeString('ro-RO', { hour:'2-digit', minute:'2-digit' }) : ''}` : 'never';
-  return `<span class="wa-last">📐 Last analysis: <b>${esc(when)}</b></span><button type="button" class="wa-flag ${f ? 'on' : ''}" id="waFlag" title="${f ? 'Marked: the next days need a new analysis · click to clear' : 'The last analysis still stands · click if the pair needs a new one'}">${f ? '⚑ Needs re-analysis' : '✓ Analysis still valid'}</button>`; }
+  return `<span class="wa-last">📐 Last analysis: <b>${esc(when)}</b></span><button type="button" class="wa-flag ${f ? 'on' : ''}" id="waFlag" title="${f ? 'Marked · click to clear' : 'The last analysis still stands · click to mark that the pair needs a new one'}">${f ? `⚑ Re-analysis from ${esc(fmtDayShort(f.day))}` : '✓ Analysis still valid'}</button>`; }
 function calWaMark(p, ds){ return ''; }
 /* click on "+ Write/Update analysis" in a calendar day opens the editor for that day directly */
 document.addEventListener('click', ev => { const t = ev.target.closest('[data-wanew]'); if(!t) return; ev.preventDefault(); ev.stopPropagation();
@@ -3758,7 +3781,7 @@ function waBlockHtml(p, y, w, ds){
   const upDay = ds || waWeekDay(p, y, w), mine = vs.find(x => x.day===upDay && !x.legacy);
   const btn = `<button type="button" class="btn ${v ? '' : 'btn-primary'}" data-waupd="${upDay}">${mine ? `✎ Edit ${esc(fmtDayShort(upDay))} analysis` : v ? `✎ Update for ${esc(fmtDayShort(upDay))}` : ds ? `+ Write analysis for ${esc(fmtDayShort(ds))}` : '+ Write the weekly analysis'}</button>`;
   return `<div class="vsec wa-sec" data-wa="${esc(p)}|${y}|${w}">
-    <div class="vw-mh"><h4>📐 Analysis${v ? ` <small class="muted">active since ${esc(fmtDayShort(v.day))}</small>` : ''}</h4>${btn}${v ? `<button type="button" class="wa-flag ${waFlagOn(p) ? 'on' : ''}" data-waflag="${esc(p)}">${waFlagOn(p) ? '⚑ Needs re-analysis' : '✓ Still valid'}</button>` : ''}${ds ? '<button class="btn" data-tvpack title="Analysis + setups + fundamentals as one JSON, for a TradingView article">📋 TV · Analysis</button><button class="btn" data-tvtrades title="Your live trades of this day, with their setups, as one JSON">📋 TV · Trades</button>' : ''}</div>
+    <div class="vw-mh"><h4>📐 Analysis${v ? ` <small class="muted">active since ${esc(fmtDayShort(v.day))}</small>` : ''}</h4>${btn}${v ? `<button type="button" class="wa-flag ${waFlagOn(p) ? 'on' : ''}" data-waflag="${esc(p)}">${waFlagOn(p) ? `⚑ Re-analysis from ${esc(fmtDayShort(waFlagOn(p).day))}` : '✓ Still valid'}</button>` : ''}${ds ? '<button class="btn" data-tvpack title="Analysis + setups + fundamentals as one JSON, for a TradingView article">📋 TV · Analysis</button><button class="btn" data-tvtrades title="Your live trades of this day, with their setups, as one JSON">📋 TV · Trades</button>' : ''}</div>
     ${vs.length > 1 || (vs.length && v && !v.legacy) ? `<div class="wa-vers"><span class="muted">Versions</span>${vs.map(x => `<button type="button" class="ch" data-waview="${x.day}" aria-pressed="${v && x.day===v.day}">${esc(fmtDayShort(x.day))}${x.legacy ? ' · old' : ''}</button>`).join('')}</div>` : ''}
     ${v ? `${(ds && v.day!==ds) || v._from ? `<p class="hint" style="margin:0 0 8px">${v._from ? `Carried over from week ${v._from}` : 'Last updated'} ${esc(fmtDayShort(v.day))} · still active until you write an update</p>` : ''}${waBodyHtml(v)}`
       : `<p class="muted" style="font-size:13px">${vs.length ? `The first analysis of this week was written on ${esc(fmtDayShort(vs[0].day))}.` : ds ? 'No analysis yet. Write one for this day: it stays active on the next days until you update it.' : 'No weekly analysis yet.'}</p>`}
@@ -3863,9 +3886,7 @@ function bindWaSu(root, p, ds, rerender){
     sec.querySelectorAll('[data-waview]').forEach(b => b.onclick = () => openWaDlg(pp, +y, +w, b.dataset.waview, null, true)); });
   if(ds) root.querySelectorAll('.wa-sec [data-tvpack]').forEach(bt => bt.onclick = () => tvPackDl(p, [ds]));
   if(ds) root.querySelectorAll('.wa-sec [data-tvtrades]').forEach(bt => bt.onclick = () => tvTradesDl(p, [ds]));
-  root.querySelectorAll('[data-waflag]').forEach(b => b.onclick = async () => { const pp = b.dataset.waflag, on = !waFlagOn(pp);
-    await saveSettingKey(`waflag:${pp}`, on ? { on:true, day:iso(new Date()), at:new Date().toISOString() } : { on:false, at:new Date().toISOString() });
-    toast(on ? `${pp}: marked for re-analysis` : `${pp}: last analysis still stands`); rerender && rerender(); if(S.view==='journal') renderCalendar(); });
+  root.querySelectorAll('[data-waflag]').forEach(b => b.onclick = () => waFlagClick(b, b.dataset.waflag, () => { rerender && rerender(); if(S.view==='journal') renderCalendar(); }));
   root.querySelectorAll('[data-pztrade]').forEach(b => b.onclick = () => { openBacktest(null, { pair:p, kind:'live', day:ds || iso(new Date()) }); document.getElementById('btDlg').addEventListener('close', () => rerender && rerender(), { once:true }); });
   root.querySelectorAll('[data-pzadd]').forEach(b => b.onclick = () => openSetupDlg(null, 'edit', rerender, { pair:p, from:ds || iso(new Date()) }));
   root.querySelectorAll('.pz-card').forEach(c => { const k = c.dataset.pz;
