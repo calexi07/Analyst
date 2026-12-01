@@ -2444,6 +2444,10 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   @media (max-width:760px){ .wa-pane{ grid-template-columns:1fr; } }
   .pz-list{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
   .lt-list{ display:grid; gap:8px; }
+  .pz-hist{ display:grid; gap:6px; margin-top:6px; } .pz-h{ padding:8px 10px; border-radius:10px; background:var(--surface-2); font-size:13px; display:flex; gap:8px; flex-wrap:wrap; align-items:baseline; }
+  .pz-h p{ margin:0; width:100%; white-space:pre-wrap; } .pz-ha{ font-weight:800; } .pz-h.validated .pz-ha, .pz-h.target_hit .pz-ha{ color:var(--pos); } .pz-h.invalidated .pz-ha{ color:var(--neg); }
+  .pz-why{ display:grid; gap:6px; padding:10px; border-radius:12px; border:1px solid var(--line); background:var(--surface-2); } .pz-why[hidden]{ display:none; }
+  .pz-cn{ font-size:13px; padding:6px 10px; border-radius:8px; background:var(--surface-2); }
   .wa-prev{ border:1px dashed var(--line); border-radius:10px; padding:8px 12px; } .wa-prev summary{ cursor:pointer; } .wa-prev .wa-note{ font-size:13px; opacity:.8; margin-top:6px; }
   .wk2 [data-wkp]{ display:grid; gap:14px; } .wk2 [data-wkp][hidden]{ display:none; }
   .wk2 [data-wkp="fund"] > .vsec, .wk2 [data-wkp="fund"] > .wkhero{ margin:0; padding:14px 16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
@@ -3729,6 +3733,15 @@ function suNorm(x){
   return { ...x, targets: hasT ? [{ price:x.price ?? null, name:nm, hit:x.status==='hit' }] : [], ctx, inval: tgConf(x) ? (x.note || '') : '', imgs:['4h','1h'].map(t => x['img_' + t]).filter(Boolean) };
 }
 const suSt = s => TG_ST[s] || TG_ST.open;
+const SU_HACT = { validated:'✓ Validated', invalidated:'✗ Invalidated', reactivated:'↺ Reactivated', target_hit:'🎯 Target hit', target_undone:'↺ Target reopened' };
+/* one setup for a TradingView article: the setup, its history, the analysis when it was written and now, its trades, the week's fundamentals */
+function suPack(k){ const x0 = { key:k, ...S.settings[k] }, x = suNorm(x0), p = x.pair, kw = isoWeek(parseISO(x.from)), wr = S.weekly.get(wk(p, kw.year, kw.week)) || {}, d = det(wr);
+  const end = x.closed || iso(new Date());
+  return { format:'daily-observer-setup-pack', version:1, generated_at:new Date().toISOString(), pair:p, base:base(p), quote:quote(p),
+    setup:{ ...tgOut(x0), close_note:x.close_note || null, history:(x.history || []).map(h => ({ day:h.day, action:h.action, target:h.target || null, note:h.note || null })) },
+    analysis_when_written:waOut(waAt(p, x.from).v), analysis_at_close:end!==x.from ? waOut(waAt(p, end).v) : null,
+    trades:tvTradesPack(p, [...new Set(suTrades(x).map(t => t.day))].sort()).trades.filter(t => true),
+    fundamental:{ bias:wr.bias || null, conviction:wr.conviction || null, summary:wr.fundamentals || null, base_score:d.base_score ?? null, quote_score:d.quote_score ?? null, main_driver:d.main_driver || null, catalysts:d.catalysts || [] } }; }
 /* trades linked to a setup (trade_ids, plus the older single trade_id) */
 const suTrades = x => { const all = S.btAll || S.bt.rows; return [...new Set([...(x.trade_ids || []), x.trade_id].filter(v => v!=null))].map(id => all.get(id) || S.bt.rows.get(id)).filter(Boolean).sort((a, b) => String(a.day).localeCompare(String(b.day))); };
 const suPx = v => v!=null && v!=='' ? `<b class="num">${esc(String(v))}</b>` : '';
@@ -3740,6 +3753,7 @@ function suCardHtml(x0, opts = {}){ const x = suNorm(x0), st = suSt(x.status), B
     ${x.ctx ? `<p class="pz-ctx">${esc(x.ctx)}</p>` : ''}
     ${x.targets.length ? `<div class="pz-tg">${x.targets.map((t, i) => `<div class="pz-t ${t.hit ? 'hit' : ''}"><span>🎯 ${i + 1}</span>${suPx(t.price)}${t.name ? `<span>${t.price!=null && t.price!=='' ? '· ' : ''}${esc(t.name)}</span>` : ''}${t.hit ? '<span class="pz-ok">✓ hit</span>' : ''}</div>`).join('')}</div>` : ''}
     ${x.inval ? `<div class="wl-box wl-i"><b>✖ Invalidation</b>\n${esc(x.inval)}</div>` : ''}
+    ${x.status!=='open' && x.close_note ? `<div class="pz-cn"><b>${x.status==='hit' ? '✓ Validated' : '✗ Invalidated'}:</b> ${esc(x.close_note)}</div>` : ''}
     ${x.img && tvSnap(x.img) ? `<img class="wl-img" src="${esc(tvSnap(x.img))}" alt="Chart" loading="lazy">` : ''}
     <div class="wl-foot"><span class="sp">📅 since ${esc(fmtDayShort(x.from))}${suTrades(x).length ? ` · 📈 ${suTrades(x).length} trade${suTrades(x).length > 1 ? 's' : ''}` : ''}</span>${opts.take && x.status==='open' ? '<button type="button" class="btn btn-primary" data-pztake>Take trade</button>' : ''}<button type="button" class="btn" data-pzopen>View / Edit</button></div>
   </article>`; }
@@ -3783,17 +3797,29 @@ function openSetupDlg(k, mode = 'view', onDone, init){
         ${x.inval ? `<div class="wl-box wl-i"><b>✖ Invalidation</b>\n${esc(x.inval)}</div>` : ''}
         ${suTrades(x).length ? `<div><span class="kick">Trades</span>${suTrades(x).map(t => `<button type="button" class="pz-tr" data-pztr="${t.id}">${t.direction==='Long' ? '▲' : '▼'} ${esc(fmtDayShort(t.day))}${t.entry_time ? ' ' + esc(t.entry_time.slice(0, 5)) : ''} · <b class="${t.result==='W' ? 'pos' : t.result==='L' ? 'neg' : ''}">${{ W:'Win', L:'Loss', BE:'BE', O:'Open' }[t.result] || '—'}</b>${t.r!=null ? ' · ' + (t.r > 0 ? '+' : '') + fmt(t.r, 1) + 'R' : ''}</button>`).join('')}</div>` : ''}
         ${[x.img, ...x.imgs].filter(Boolean).map(u => tvPrevHtml(u) || `<a class="tvlink" href="${esc(u)}" target="_blank" rel="noopener">Open on TradingView ↗</a>`).join('')}
+        ${(x.history || []).length ? `<div><span class="kick">History</span><div class="pz-hist">${x.history.map(h => `<div class="pz-h ${h.action}"><b>${esc(fmtDayShort(h.day))}</b><span class="pz-ha">${esc(SU_HACT[h.action] || h.action)}</span>${h.note ? `<p>${esc(h.note)}</p>` : ''}</div>`).join('')}</div></div>` : ''}
+        <div class="pz-why" id="pzWhy" hidden><span class="lbl" id="pzWhyL"></span><textarea class="inp" id="pzWhyT" rows="3" placeholder="Why? What did price or the fundamentals do?"></textarea>
+          <div style="display:flex;gap:6px;justify-content:flex-end"><button type="button" class="btn" id="pzWhyC">Cancel</button><button type="button" class="btn btn-primary" id="pzWhyOk">Save</button></div></div>
       </div>
-      <div class="dlg-foot">${x.status==='open' ? `<button type="button" class="btn" data-pzset="hit" style="color:#22AB94">✓ Validated</button><button type="button" class="btn" data-pzset="invalid" style="color:#F23645">✗ Invalidated</button><button type="button" class="btn" data-pztk>Take trade</button>` : `<button type="button" class="btn" data-pzset="open">↺ Reactivate</button>`}
+      <div class="dlg-foot"><button type="button" class="btn" data-pztv title="This setup, its history, linked trades and the analysis, as one JSON for a TradingView article">📋 TV</button>${x.status==='open' ? `<button type="button" class="btn" data-pzset="hit" style="color:#22AB94">✓ Validated</button><button type="button" class="btn" data-pzset="invalid" style="color:#F23645">✗ Invalidated</button><button type="button" class="btn" data-pztk>Take trade</button>` : `<button type="button" class="btn" data-pzset="open">↺ Reactivate</button>`}
         <button type="button" class="btn" id="suClose" style="margin-left:auto">Close</button><button type="button" class="btn btn-primary" id="suEdit">Edit</button></div>`;
     dlg.querySelector('#suClose').onclick = close;
     dlg.querySelector('#suEdit').onclick = () => openSetupDlg(k, 'edit', onDone);
     dlg.querySelectorAll('[data-pztr]').forEach(b => b.onclick = () => { const t = suTrades(x).find(r => String(r.id)===b.dataset.pztr); if(t){ dlg.close(); openBacktest(t); } });
     dlg.querySelector('[data-pztk]')?.addEventListener('click', () => { dlg.close(); suTake(k, onDone); });
-    dlg.querySelectorAll('[data-pzset]').forEach(b => b.onclick = async () => { const s2 = b.dataset.pzset, o = { ...suWrite(x), status:s2, closed: s2==='open' ? null : today }; delete o.auto;
-      await saveSettingKey(k, o); openSetupDlg(k, 'view', onDone); });
-    dlg.querySelectorAll('[data-pzhit]').forEach(b => b.onclick = async () => { const i = +b.dataset.pzhit, ts = x.targets.map((t, j) => j===i ? { ...t, hit:!t.hit } : t);
-      await saveSettingKey(k, { ...suWrite(x), targets:ts }); openSetupDlg(k, 'view', onDone); });
+    /* status change asks for the reason; it is kept in the setup's history */
+    const why = (label, act) => { const box = dlg.querySelector('#pzWhy'); box.hidden = false; dlg.querySelector('#pzWhyL').textContent = label; const ta = dlg.querySelector('#pzWhyT'); ta.value = ''; ta.focus();
+      box.scrollIntoView({ block:'nearest' }); dlg.querySelector('#pzWhyC').onclick = () => { box.hidden = true; }; dlg.querySelector('#pzWhyOk').onclick = () => act(ta.value.trim()); };
+    const hist = (o, action, note, extra = {}) => ({ ...o, history:[...(S.settings[k]?.history || []), { day:today, at:new Date().toISOString(), action, note:note || null, ...extra }] });
+    dlg.querySelectorAll('[data-pzset]').forEach(b => b.onclick = () => { const s2 = b.dataset.pzset, act = { hit:'validated', invalid:'invalidated', open:'reactivated' }[s2];
+      why(s2==='hit' ? '✓ Why is it validated?' : s2==='invalid' ? '✗ Why is it invalidated?' : '↺ Why reactivate it?', async note => {
+        const o = hist({ ...suWrite(x), status:s2, closed: s2==='open' ? null : today, close_note: s2==='open' ? null : note || null }, act, note); delete o.auto;
+        await saveSettingKey(k, o); openSetupDlg(k, 'view', onDone); }); });
+    dlg.querySelectorAll('[data-pzhit]').forEach(b => b.onclick = () => { const i = +b.dataset.pzhit, on = !x.targets[i].hit, t = x.targets[i], tl = [t.price, t.name].filter(v => v!=null && v!=='').join(' ');
+      const go = async note => { const ts = x.targets.map((tt, j) => j===i ? { ...tt, hit:on } : tt);
+        await saveSettingKey(k, hist({ ...suWrite(x), targets:ts }, on ? 'target_hit' : 'target_undone', note, { target:tl })); openSetupDlg(k, 'view', onDone); };
+      if(on) why(`🎯 Target ${i + 1} hit${tl ? ' (' + tl + ')' : ''} · note (optional)`, go); else go(null); });
+    dlg.querySelector('[data-pztv]')?.addEventListener('click', async () => { await copyTxt(JSON.stringify(suPack(k), null, 2)); toast('Setup copied · paste it to Claude for the TradingView article'); });
   } else {
     let dir = x.dir, trend = x.trend, tf = x.tf || 'daily';
     const tRow = t => `<div class="pz-trow"><input class="inp num" data-tp inputmode="decimal" value="${esc(t?.price ?? '')}" placeholder="Price"><input class="inp" data-tn value="${esc(t?.name || '')}" placeholder="Name · e.g. 4H internal high"><label class="pz-hit"><input type="checkbox" data-th ${t?.hit ? 'checked' : ''}> hit</label><button type="button" class="rm" data-trm aria-label="Remove target">×</button></div>`;
@@ -3834,7 +3860,7 @@ function openSetupDlg(k, mode = 'view', onDone, init){
 /* store in the v2 shape (legacy fields dropped once rewritten) */
 function suWrite(x){ const o = { pair:x.pair, tf:x.tf, dir:x.dir || null, trend:x.trend || null, ctx:x.ctx || '', targets:x.targets || [], inval:x.inval || '', img:x.img || '', imgs:x.imgs || [],
   status:x.status || 'open', closed:x.closed || null, from:x.from, created:x.created || new Date().toISOString(), v:2 };
-  for(const f of ['trade_id','trade_ids','parent','origin','analysed']) if(x[f]!=null) o[f] = x[f];
+  for(const f of ['trade_id','trade_ids','parent','origin','analysed','history','close_note']) if(x[f]!=null) o[f] = x[f];
   return o; }
 
 /* targets per pair + timeframe, kept in do_settings as tg:<id>; an open target carries over day to day until you mark it hit or invalid */
@@ -6006,7 +6032,7 @@ function bb2html(t){
   h = h.replace(/\n(?=\s*<\/?(ol|ul|li|blockquote))/g, '').replace(/(<\/(ol|ul|blockquote)>)\n/g, '$1');
   return h.replace(/\n/g, '<br>');
 }
-async function copyTxt(t, b){ try{ await navigator.clipboard.writeText(t); }catch(e){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); }
+async function copyTxt(t, b){ try{ await navigator.clipboard.writeText(t); }catch(e){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; ([...document.querySelectorAll('dialog[open]')].pop() || document.body).appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); }
   if(b){ const o = b.textContent; b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = o, 1500); } else toast('Copied'); }
 function openStory({ title, sub, tag, tagCls, body, copies = [], kit = null }){
   const d = document.getElementById('storyDlg');
