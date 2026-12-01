@@ -3732,7 +3732,7 @@ function waBlockHtml(p, y, w, ds){
   const upDay = ds || waWeekDay(p, y, w), mine = vs.find(x => x.day===upDay && !x.legacy);
   const btn = `<button type="button" class="btn ${v ? '' : 'btn-primary'}" data-waupd="${upDay}">${mine ? `✎ Edit ${esc(fmtDayShort(upDay))} analysis` : v ? `✎ Update for ${esc(fmtDayShort(upDay))}` : ds ? `+ Write analysis for ${esc(fmtDayShort(ds))}` : '+ Write the weekly analysis'}</button>`;
   return `<div class="vsec wa-sec" data-wa="${esc(p)}|${y}|${w}">
-    <div class="vw-mh"><h4>📐 Analysis${v ? ` <small class="muted">active since ${esc(fmtDayShort(v.day))}</small>` : ''}</h4>${btn}${ds ? '<button class="btn" data-tvpack title="Analysis + setups + fundamentals as one JSON, for a TradingView article">📋 TV · Analysis</button><button class="btn" data-tvtrades title="Your live trades of this day, with their setups, as one JSON">📋 TV · Trades</button>' : ''}</div>
+    <div class="vw-mh"><h4>📐 Analysis${v ? ` <small class="muted">active since ${esc(fmtDayShort(v.day))}</small>` : ''}</h4>${btn}${v ? `<button type="button" class="wa-flag ${waFlagOn(p) ? 'on' : ''}" data-waflag="${esc(p)}">${waFlagOn(p) ? '⚑ Needs re-analysis' : '✓ Still valid'}</button>` : ''}${ds ? '<button class="btn" data-tvpack title="Analysis + setups + fundamentals as one JSON, for a TradingView article">📋 TV · Analysis</button><button class="btn" data-tvtrades title="Your live trades of this day, with their setups, as one JSON">📋 TV · Trades</button>' : ''}</div>
     ${vs.length > 1 || (vs.length && v && !v.legacy) ? `<div class="wa-vers"><span class="muted">Versions</span>${vs.map(x => `<button type="button" class="ch" data-waview="${x.day}" aria-pressed="${v && x.day===v.day}">${esc(fmtDayShort(x.day))}${x.legacy ? ' · old' : ''}</button>`).join('')}</div>` : ''}
     ${v ? `${(ds && v.day!==ds) || v._from ? `<p class="hint" style="margin:0 0 8px">${v._from ? `Carried over from week ${v._from}` : 'Last updated'} ${esc(fmtDayShort(v.day))} · still active until you write an update</p>` : ''}${waBodyHtml(v)}`
       : `<p class="muted" style="font-size:13px">${vs.length ? `The first analysis of this week was written on ${esc(fmtDayShort(vs[0].day))}.` : ds ? 'No analysis yet. Write one for this day: it stays active on the next days until you update it.' : 'No weekly analysis yet.'}</p>`}
@@ -3837,6 +3837,9 @@ function bindWaSu(root, p, ds, rerender){
     sec.querySelectorAll('[data-waview]').forEach(b => b.onclick = () => openWaDlg(pp, +y, +w, b.dataset.waview, null, true)); });
   if(ds) root.querySelectorAll('.wa-sec [data-tvpack]').forEach(bt => bt.onclick = () => tvPackDl(p, [ds]));
   if(ds) root.querySelectorAll('.wa-sec [data-tvtrades]').forEach(bt => bt.onclick = () => tvTradesDl(p, [ds]));
+  root.querySelectorAll('[data-waflag]').forEach(b => b.onclick = async () => { const pp = b.dataset.waflag, on = !waFlagOn(pp);
+    await saveSettingKey(`waflag:${pp}`, on ? { on:true, day:iso(new Date()), at:new Date().toISOString() } : { on:false, at:new Date().toISOString() });
+    toast(on ? `${pp}: marked for re-analysis` : `${pp}: last analysis still stands`); rerender && rerender(); if(S.view==='journal') renderCalendar(); });
   root.querySelectorAll('[data-pztrade]').forEach(b => b.onclick = () => { openBacktest(null, { pair:p, kind:'live', day:ds || iso(new Date()) }); document.getElementById('btDlg').addEventListener('close', () => rerender && rerender(), { once:true }); });
   root.querySelectorAll('[data-pzadd]').forEach(b => b.onclick = () => openSetupDlg(null, 'edit', rerender, { pair:p, from:ds || iso(new Date()) }));
   root.querySelectorAll('.pz-card').forEach(c => { const k = c.dataset.pz;
