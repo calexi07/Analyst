@@ -3481,7 +3481,7 @@ function dayView(panel, ctx){
   const bn = S.news.get(nk(b,ds))?.events, qn = FUT[p] ? null : S.news.get(nk(q,ds))?.events;
   const wh = whGet(p, ds), held = holdingMap(p)[ds], empty = !e.id && !bn && !qn && !held && !wh && !dayTrades(p, ds).length && !btDay(p, ds).length && !dayPlans(p, ds).length;
   const TGK = { Daily:'daily', '4H':'4h', '1H':'1h' };
-  const tfs = [['Daily','daily_obs','tv_daily'],['4H','h4_obs','tv_4h'],['1H','h1_obs','tv_1h']].filter(([l,o,t]) => e[o] || e[t]);
+  const tfs = (a => a?.fromDay && a.day===ds ? [] : [['Daily','daily_obs','tv_daily'],['4H','h4_obs','tv_4h'],['1H','h1_obs','tv_1h']].filter(([l,o,t]) => e[o] || e[t]))(waAt(p, ds).v);
   const waSu = (() => { const k = isoWeek(parseISO(ds)); return waBlockHtml(p, k.year, k.week, ds) + suSectionHtml(p, suList(p, suVisDay(ds)), ds); })();
   const trs = dayTrades(p, ds);
   panel.innerHTML = `<div class="ps">
@@ -3570,7 +3570,18 @@ function waVers(p, y, w){
     if(img || td.sw || td.in || td.fr || td.no) any = true; }
   return any ? [{ day:iso(mondayOf(y, w)), legacy:true, tf }] : [];
 }
-function waAt(p, ds){ const k = isoWeek(parseISO(ds)), vs = waVers(p, k.year, k.week); let v = null; for(const x of vs) if(x.day <= ds) v = x; if(!v && !vs.length) v = waCarry(p, k.year, k.week); return { v, vs, y:k.year, w:k.week }; }
+/* older per-day top-down (Daily / 4H / 1H notes written before Dec 2026) counts as an analysis written that day */
+function waLegacyDay(p, ds){ let best = null;
+  for(const e of S.daily.values()){ if(e.pair!==p || !e.day || e.day > ds || (best && e.day <= best.day)) continue;
+    if(['daily_obs','h4_obs','h1_obs','tv_daily','tv_4h','tv_1h'].some(f => (e[f] || '').toString().trim())) best = e; }
+  if(!best) return null;
+  const tf = {}; for(const [k, o, t] of [['d','daily_obs','tv_daily'],['4h','h4_obs','tv_4h'],['1h','h1_obs','tv_1h']]){
+    const raw = String(best[o] || ''), rx = new RegExp(TVRX.source, 'g'), links = raw.match(rx) || [], td = tdParse(raw.replace(rx, '').trim());
+    tf[k] = { img:best[t] || links[0] || '', sw:{ dir:null, note:td.sw }, in:{ dir:null, note:td.in }, fr:{ dir:null, note:[td.fr, td.no].filter(Boolean).join('\n\n') } }; }
+  return { day:best.day, legacy:true, fromDay:true, tf }; }
+/* pick the newer of the weekly chain version and the older day top-down */
+const waNewer = (a, b) => !a ? b : !b ? a : (b.day > a.day ? b : a);
+function waAt(p, ds){ const k = isoWeek(parseISO(ds)), vs = waVers(p, k.year, k.week); let v = null; for(const x of vs) if(x.day <= ds) v = x; if(!v && !vs.length) v = waCarry(p, k.year, k.week); v = waNewer(v, waLegacyDay(p, ds)); return { v, vs, y:k.year, w:k.week }; }
 /* the day an update from the week page is written for: today while the week is still ahead/running, else the last version (edited in place) */
 function waWeekDay(p, y, w){ const vs = waVers(p, y, w), t = iso(new Date()), mon = mondayOf(y, w), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
   const prevSat = new Date(mon); prevSat.setDate(mon.getDate() - 2);
@@ -3594,7 +3605,7 @@ function waCarry(p, y, w){ const d = mondayOf(y, w);
   return null; }
 function waBlockHtml(p, y, w, ds){
   const vs = waVers(p, y, w); let v = null;
-  if(ds){ for(const x of vs) if(x.day <= ds) v = x; if(!v && !vs.length) v = waCarry(p, y, w); } else v = vs.at(-1) || waCarry(p, y, w) || null;
+  if(ds){ for(const x of vs) if(x.day <= ds) v = x; if(!v && !vs.length) v = waCarry(p, y, w); v = waNewer(v, waLegacyDay(p, ds)); } else v = vs.at(-1) || waCarry(p, y, w) || null;
   const upDay = ds || waWeekDay(p, y, w), mine = vs.find(x => x.day===upDay && !x.legacy);
   const btn = `<button type="button" class="btn ${v ? '' : 'btn-primary'}" data-waupd="${upDay}">${mine ? `✎ Edit ${esc(fmtDayShort(upDay))} analysis` : v ? `✎ Update for ${esc(fmtDayShort(upDay))}` : ds ? `+ Write analysis for ${esc(fmtDayShort(ds))}` : '+ Write the weekly analysis'}</button>`;
   return `<div class="vsec wa-sec" data-wa="${esc(p)}|${y}|${w}">
@@ -3604,7 +3615,7 @@ function waBlockHtml(p, y, w, ds){
       : `<p class="muted" style="font-size:13px">${vs.length ? `The first analysis of this week was written on ${esc(fmtDayShort(vs[0].day))}.` : ds ? 'No analysis yet. Write one for this day: it stays active on the next days until you update it.' : 'No weekly analysis yet.'}</p>`}
   </div>`; }
 function openWaDlg(p, y, w, day, onDone, readOnly){
-  const dlg = document.getElementById('waDlg'), vs = waVers(p, y, w); let base = null; for(const x of vs) if(x.day <= day) base = x; base = base || (vs.length ? null : waCarry(p, y, w)) || vs.at(-1) || null;
+  const dlg = document.getElementById('waDlg'), vs = waVers(p, y, w); let base = null; for(const x of vs) if(x.day <= day) base = x; base = base || (vs.length ? null : waCarry(p, y, w)); base = waNewer(base, waLegacyDay(p, day)) || vs.at(-1) || null;
   const mine = vs.find(x => x.day===day && !x.legacy), src = readOnly ? vs.find(x => x.day===day) : (mine || base);
   let tab = 'd';
   const close = () => { dlg.close(); onDone && onDone(); };
