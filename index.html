@@ -3570,7 +3570,7 @@ function waVers(p, y, w){
     if(img || td.sw || td.in || td.fr || td.no) any = true; }
   return any ? [{ day:iso(mondayOf(y, w)), legacy:true, tf }] : [];
 }
-function waAt(p, ds){ const k = isoWeek(parseISO(ds)), vs = waVers(p, k.year, k.week); let v = null; for(const x of vs) if(x.day <= ds) v = x; return { v, vs, y:k.year, w:k.week }; }
+function waAt(p, ds){ const k = isoWeek(parseISO(ds)), vs = waVers(p, k.year, k.week); let v = null; for(const x of vs) if(x.day <= ds) v = x; if(!v && !vs.length) v = waCarry(p, k.year, k.week); return { v, vs, y:k.year, w:k.week }; }
 /* the day an update from the week page is written for: today while the week is still ahead/running, else the last version (edited in place) */
 function waWeekDay(p, y, w){ const vs = waVers(p, y, w), t = iso(new Date()), mon = mondayOf(y, w), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
   const prevSat = new Date(mon); prevSat.setDate(mon.getDate() - 2);
@@ -3588,19 +3588,23 @@ function waBodyHtml(v){
         ${WA_ST.filter(([s]) => o[s]?.dir || (o[s]?.note || '').trim()).map(([s, lab]) => `<div class="td-row"><span class="kick">${lab} ${waDirTag(o[s].dir)}</span>${(o[s].note || '').trim() ? `<p class="tfv-t">${esc(o[s].note)}</p>` : ''}</div>`).join('')}
         ${snap ? `<a class="snap" href="${esc(u)}" target="_blank" rel="noopener"><img src="${snap}" alt="Chart ${l}" loading="lazy"></a>` : ''}</article>`; }).join('')}`; }
 /* analysis block: on a day (ds) the version valid that day; on the week page (ds = null) the latest one */
+/* the last analysis written before this week (up to 12 weeks back): it stays active until a new one is written */
+function waCarry(p, y, w){ const d = mondayOf(y, w);
+  for(let i = 0; i < 12; i++){ d.setDate(d.getDate() - 7); const k = isoWeek(d), vs = waVers(p, k.year, k.week); if(vs.length) return { ...vs.at(-1), _from:k.week }; }
+  return null; }
 function waBlockHtml(p, y, w, ds){
   const vs = waVers(p, y, w); let v = null;
-  if(ds){ for(const x of vs) if(x.day <= ds) v = x; } else v = vs.at(-1) || null;
+  if(ds){ for(const x of vs) if(x.day <= ds) v = x; if(!v && !vs.length) v = waCarry(p, y, w); } else v = vs.at(-1) || waCarry(p, y, w) || null;
   const upDay = ds || waWeekDay(p, y, w), mine = vs.find(x => x.day===upDay && !x.legacy);
-  const btn = `<button type="button" class="btn ${v ? '' : 'btn-primary'}" data-waupd="${upDay}">${mine ? `✎ Edit ${esc(fmtDayShort(upDay))} update` : v ? `✎ Update for ${esc(fmtDayShort(upDay))}` : '+ Write the weekly analysis'}</button>`;
+  const btn = `<button type="button" class="btn ${v ? '' : 'btn-primary'}" data-waupd="${upDay}">${mine ? `✎ Edit ${esc(fmtDayShort(upDay))} analysis` : v ? `✎ Update for ${esc(fmtDayShort(upDay))}` : ds ? `+ Write analysis for ${esc(fmtDayShort(ds))}` : '+ Write the weekly analysis'}</button>`;
   return `<div class="vsec wa-sec" data-wa="${esc(p)}|${y}|${w}">
-    <div class="vw-mh"><h4>📐 Week ${w} analysis</h4>${btn}${ds ? '<button class="btn" data-tvpack title="Technical + fundamental + daily checks as one JSON, for a TradingView article">📋 Copy for TV article</button>' : ''}</div>
-    ${vs.length > 1 || (v && !v.legacy) ? `<div class="wa-vers"><span class="muted">Versions</span>${vs.map(x => `<button type="button" class="ch" data-waview="${x.day}" aria-pressed="${v && x.day===v.day}">${esc(fmtDayShort(x.day))}${x.legacy ? ' · old' : ''}</button>`).join('')}</div>` : ''}
-    ${v ? `${ds && v.day!==ds ? `<p class="hint" style="margin:0 0 8px">Last updated ${esc(fmtDayShort(v.day))} · no update written for ${esc(fmtDayShort(ds))} yet</p>` : ''}${waBodyHtml(v)}`
-      : `<p class="muted" style="font-size:13px">${vs.length ? `The first analysis of this week was written on ${esc(fmtDayShort(vs[0].day))}.` : 'No weekly analysis yet.'}</p>`}
+    <div class="vw-mh"><h4>📐 Analysis${v ? ` <small class="muted">active since ${esc(fmtDayShort(v.day))}</small>` : ''}</h4>${btn}${ds ? '<button class="btn" data-tvpack title="Technical + fundamental + daily checks as one JSON, for a TradingView article">📋 Copy for TV article</button>' : ''}</div>
+    ${vs.length > 1 || (vs.length && v && !v.legacy) ? `<div class="wa-vers"><span class="muted">Versions</span>${vs.map(x => `<button type="button" class="ch" data-waview="${x.day}" aria-pressed="${v && x.day===v.day}">${esc(fmtDayShort(x.day))}${x.legacy ? ' · old' : ''}</button>`).join('')}</div>` : ''}
+    ${v ? `${(ds && v.day!==ds) || v._from ? `<p class="hint" style="margin:0 0 8px">${v._from ? `Carried over from week ${v._from}` : 'Last updated'} ${esc(fmtDayShort(v.day))} · still active until you write an update</p>` : ''}${waBodyHtml(v)}`
+      : `<p class="muted" style="font-size:13px">${vs.length ? `The first analysis of this week was written on ${esc(fmtDayShort(vs[0].day))}.` : ds ? 'No analysis yet. Write one for this day: it stays active on the next days until you update it.' : 'No weekly analysis yet.'}</p>`}
   </div>`; }
 function openWaDlg(p, y, w, day, onDone, readOnly){
-  const dlg = document.getElementById('waDlg'), vs = waVers(p, y, w); let base = null; for(const x of vs) if(x.day <= day) base = x; base = base || vs.at(-1) || null;
+  const dlg = document.getElementById('waDlg'), vs = waVers(p, y, w); let base = null; for(const x of vs) if(x.day <= day) base = x; base = base || (vs.length ? null : waCarry(p, y, w)) || vs.at(-1) || null;
   const mine = vs.find(x => x.day===day && !x.legacy), src = readOnly ? vs.find(x => x.day===day) : (mine || base);
   let tab = 'd';
   const close = () => { dlg.close(); onDone && onDone(); };
@@ -4291,7 +4295,7 @@ function tvPack(p, days){
       base_state:d.base_state ?? null, base_score:d.base_score ?? null, quote_state:d.quote_state ?? null, quote_score:d.quote_score ?? null,
       main_driver:d.main_driver || null, drivers:d.drivers || [], catalysts:d.catalysts || [], priced:d.priced || null, invalidation:d.invalidation || null,
       horizon:d.horizon || null, changed:d.changed || null, story:d.story || null, review:wr.review || null },
-    weekly_analysis:(() => { const vs = waVers(p, k.year, k.week); let v = null; for(const x of vs) if(x.day <= z) v = x; return waOut(v || vs[0]); })(),
+    weekly_analysis:(() => { const vs = waVers(p, k.year, k.week); let v = null; for(const x of vs) if(x.day <= z) v = x; return waOut(v || vs[0] || waCarry(p, k.year, k.week)); })(),
     setups:suList(p, tgVisRange(a, z)).map(tgOut),
     days: days.map(dayOut) };
 }
