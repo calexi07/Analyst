@@ -2444,7 +2444,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .wa-snap img{ display:block; width:100%; height:auto; max-height:300px; object-fit:contain; }
   @media (max-width:760px){ .wa-pane{ grid-template-columns:1fr; } }
   .pz-list{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
-  .lt-list{ display:grid; gap:8px; }
+  .lt-list{ display:grid; gap:8px; } .lt-pair{ font-family:'Bricolage Grotesque',sans-serif; font-size:15px; }
   /* minimal pair bar + one-row journal header */
   .pbar{ display:flex; align-items:center; gap:8px; padding:6px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
   .pb-find{ display:flex; align-items:center; gap:8px; padding:7px 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font:inherit; font-weight:700; font-size:13px; cursor:pointer; min-width:180px; }
@@ -6092,11 +6092,11 @@ const btCls = x => x.result==='W' ? 'w' : x.result==='L' ? 'l' : 'be';
 function btChips(p, ds){ const a = btDay(p, ds); if(!a.length) return '';
   return a.slice(0, 2).map(x => `<div class="cd-bt ${btCls(x)}" title="Backtest${x.run ? ' · ' + esc(x.run) : ''}">🧪 ${btLbl(x)}</div>`).join('') + (a.length > 2 ? `<div class="cd-bt more">🧪 +${a.length - 2} more</div>` : ''); }
 /* day page: live trades of the day as compact rows (direction, status, time, prices, setup) */
-function liveRowsHtml(a, showDay){ return a.map(x => { const bx = S.settings?.[`btx:${x.id}`] || {}, su = bx.setup && S.settings[bx.setup] ? suNorm({ key:bx.setup, ...S.settings[bx.setup] }) : null;
+function liveRowsHtml(a, showDay, showPair){ return a.map(x => { const bx = S.settings?.[`btx:${x.id}`] || {}, su = bx.setup && S.settings[bx.setup] ? suNorm({ key:bx.setup, ...S.settings[bx.setup] }) : null;
   const st = { W:['Win','pos'], L:['Loss','neg'], BE:['Break-even',''], O:['Open','run'] }[x.result] || ['—',''];
   const px = [['Entry', x.entry], ['SL', x.sl], ['Exit', bx.exit_price]].filter(([, v]) => v!=null && v!=='');
   return `<button class="lt-row ${x.direction==='Long' ? 'long' : 'short'}" data-btopen="${x.id}">
-    ${showDay ? `<b>${esc(fmtDayShort(x.day))}</b>` : ''}<span class="lt-dir">${x.direction==='Long' ? '▲ Long' : '▼ Short'}</span><span class="lt-st ${st[1]}">${st[0]}${x.r!=null && x.result!=='O' ? ` · ${Number(x.r) > 0 ? '+' : ''}${fmt(Number(x.r), 1)}R` : ''}</span>
+    ${showPair ? `<b class="lt-pair">${esc(x.pair)}</b>` : ''}${showDay ? `<b>${esc(fmtDayShort(x.day))}</b>` : ''}<span class="lt-dir">${x.direction==='Long' ? '▲ Long' : '▼ Short'}</span><span class="lt-st ${st[1]}">${st[0]}${x.r!=null && x.result!=='O' ? ` · ${Number(x.r) > 0 ? '+' : ''}${fmt(Number(x.r), 1)}R` : ''}</span>
     ${x.entry_time ? `<span class="muted">${esc(x.entry_time.slice(0, 5))}</span>` : ''}
     ${px.map(([l, v]) => `<span class="lt-px"><span class="muted">${l}</span> <b class="num">${esc(String(v))}</b></span>`).join('')}
     ${su ? `<span class="lt-su">🎯 ${su.dir==='bull' ? '▲' : su.dir==='bear' ? '▼' : ''} ${esc(TG_TFL[su.tf] || '')}${su.trend ? ' · ' + (su.trend==='trend' ? 'Trend' : 'Countertrend') : ''}</span>` : ''}</button>`; }).join(''); }
@@ -10616,32 +10616,37 @@ function renderToday(){
     ...gDue.map(g => { const d = goalState(g).done, late = !d && goalDueAt(g) < now;
       return `<div class="td2-todo goal ${d ? 'done' : late ? 'late' : ''}"><button class="td2-chk" data-tdg="${g.id}" aria-pressed="${d}" aria-label="${d ? 'Mark as not done' : 'Mark as done'}">${d ? '✓' : ''}</button><span><b>${esc(g.emoji || '')} ${esc(g.title)}</b><small>${g.due_time ? esc(g.due_time) : 'today'}${late ? ' · overdue' : ''}</small></span></div>`; }),
   ];
+  /* ---- from the calendar: live trades, setups, analysis ---- */
+  const LV = [...(S.bt?.rows?.values() || [])].filter(t => t.run===LIVE_RUN);
+  const lvOpen = LV.filter(t => t.result==='O').sort((a, b) => String(a.day).localeCompare(String(b.day)));
+  const lvExit = t => { const x = S.settings?.[`btx:${t.id}`] || {}; return x.exit_day && x.exit_day >= t.day ? x.exit_day : t.day; };
+  const lvWeek = LV.filter(t => t.result && t.result!=='O' && lvExit(t) >= wFrom && lvExit(t) <= wTo), lvR = lvWeek.reduce((a, t) => a + (Number(t.r) || 0), 0);
+  const suOpen = tgAll().filter(x => x.status==='open'), suPairs = [...new Set(suOpen.map(x => x.pair))];
+  const anaPairs = (favPairs().length ? favPairs() : [...new Set([...Object.keys(S.settings || {}).filter(k => k.startsWith('wa:')).map(k => k.split(':')[1]), ...suPairs])]).filter(p => allPairs().includes(p));
+  const needA = weekend ? [] : anaPairs.filter(p => calWaState(p, today).k==='none');
+  todo.unshift(...needA.map(p => { const f = waFlagOn(p), v = waAt(p, today).v;
+    return `<button class="td2-todo warn" data-tdwa="${p}"><i>📐</i><span><b>${esc(p)} · write today's analysis</b><small>${f ? `marked for re-analysis from ${esc(fmtDayShort(f.day))}` : v ? 'needs an update' : 'no analysis yet'}</small></span><em>→</em></button>`; }));
   const boardOpen = ls.get('do_td_board', true);
   document.getElementById('main').innerHTML = `
     <section class="td2-hero">
       <div class="td2-hi"><span class="kick">${WD[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} · Week ${isoWeek(planDate()).week}${weekAhead() ? ' (next week, early)' : ''}</span>
         <h1>${hello}, Alessio.</h1>
-        <p>${weekend ? 'Weekend — review the week and prepare the next one.' : open.length ? `${open.length} open trade${open.length > 1 ? 's' : ''} running · ${runR >= 0 ? '+' : ''}${fmt(runR, 2)}R right now.` : nForm ? `Flat · ${nForm} setup${nForm > 1 ? 's' : ''} waiting at the line.` : 'Flat. Wait for your setup.'}</p></div>
+        <p>${weekend ? 'Weekend — review the week and prepare the next one.' : lvOpen.length ? `${lvOpen.length} open trade${lvOpen.length > 1 ? 's' : ''} running on ${esc([...new Set(lvOpen.map(t => t.pair))].join(', '))}.` : needA.length ? `Flat · ${needA.length} analysis${needA.length > 1 ? 'es' : ''} to write today.` : nForm ? `Flat · ${nForm} setup${nForm > 1 ? 's' : ''} waiting at the line.` : 'Flat. Wait for your setup.'}</p></div>
       <div class="td2-ses">${weekend ? '<span class="td2-s off">Markets closed</span>' : SES.map(([n]) => `<span class="td2-s ${sesOn.includes(n) ? 'on' : ''}">${sesOn.includes(n) ? '<i></i>' : ''}${n}</span>`).join('')}
         ${nextSes ? `<small>${esc(nextSes.n)} opens in ${hhmmOf(nextSes.a - hmNow)}</small>` : !weekend ? '<small>Last session of the day</small>' : ''}</div>
       <div class="td-actions">${weekend ? (weekAhead() ? `<button class="btn" data-act="unfinish">↩ Back to week ${isoWeek(new Date()).week}</button>` : `<button class="btn" data-act="finish" title="Switch the whole site to next week now, with the fundamentals you loaded">🏁 Finish week ${isoWeek(new Date()).week} → ${isoWeek(new Date(Date.now() + 3*864e5)).week}</button>`) : ''}${weekend ? `<button class="btn btn-primary" data-act="prompts">Weekly review ${ico('spark',14)}</button>` : `<button class="btn btn-primary" data-act="gap">Fill next gap →</button>`}<button class="btn" data-act="journal">Open journal</button></div>
     </section>
     <div class="ab-kpis">
-      ${kpi2('Running now', open.length ? `${runR >= 0 ? '+' : ''}${fmt(runR, 2)}R` : 'Flat', open.length ? `${open.length} open · ${runUsd >= 0 ? '+' : '−'}$${fmt(Math.abs(runUsd), 0)}` : 'no open trades', open.length ? (runR >= 0 ? 'up' : 'dn') : '', 'data-view2="setups"')}
-      ${kpi2('Setups', nLiq + nVal + nForm, `${nLiq} liquidity · ${nVal} to validate · ${nForm} formed`, nVal ? 'att' : '', 'data-view2="setups"')}
-      ${kpi2('This week', wTrades.length ? `${wR >= 0 ? '+' : ''}${fmt(wR, 2)}R` : '–', wTrades.length ? `${wW}W / ${wL}L${wProfit ? ' · ' + (wProfit > 0 ? '+' : '') + money(wProfit) : ''}` : 'no closed trades', wTrades.length ? (wR >= 0 ? 'up' : 'dn') : '', 'data-view2="trades"')}
+      ${kpi2('Running now', lvOpen.length ? `${lvOpen.length} open` : 'Flat', lvOpen.length ? esc([...new Set(lvOpen.map(t => t.pair))].join(' · ')) : 'no open trades', lvOpen.length ? 'att' : '', 'data-act="journal"')}
+      ${kpi2('Setups', suOpen.length || '–', suOpen.length ? esc(suPairs.slice(0, 4).join(' · ') + (suPairs.length > 4 ? ' …' : '')) : 'none active', suOpen.length ? 'up' : '', 'data-view2="watch"')}
+      ${kpi2('This week', lvWeek.length ? `${lvR >= 0 ? '+' : ''}${fmt(lvR, 2)}R` : '–', lvWeek.length ? `${lvWeek.filter(t => t.result==='W').length}W / ${lvWeek.filter(t => t.result==='L').length}L` : 'no closed trades', lvWeek.length ? (lvR >= 0 ? 'up' : 'dn') : '', 'data-view2="trades"')}
       ${kpi2('Accounts', attn.length ? `${attn.length} need you` : accs.length, nextPay ? `next payout ${payDays(nextPay)===0 ? 'today' : 'in ' + payDays(nextPay) + 'd'}` : `${accs.length} live`, attn.length ? 'att' : '', 'data-view2="accounts"')}
       ${kpi2('Today’s to-do', gDue.length ? `${gDone}/${gDue.length}` : '–', gDue.length ? (gDone===gDue.length ? 'all done 🎉' : `${gDue.length - gDone} left`) : 'nothing due today', gDue.length && gDone===gDue.length ? 'up' : '', 'data-view2="goals"')}
-      ${kpi2('Observations', todayCov!=null ? `${todayCov}/${tr.length}` : due ? Math.round(done/due*100) + '%' : '–', todayCov!=null ? `today · week ${due ? Math.round(done/due*100) : 0}%` : 'this week', todayCov!=null && todayCov===tr.length ? 'up' : '', 'data-act="gap"')}
+      ${kpi2('Analysis today', anaPairs.length ? `${anaPairs.length - needA.length}/${anaPairs.length}` : '–', anaPairs.length ? (needA.length ? `${needA.length} to write` : 'all covered') : 'star pairs to track them', anaPairs.length ? (needA.length ? 'att' : 'up') : '', 'data-act="journal"')}
     </div>
     <div class="td2-main">
-      ${card('⚡ Live now', link('Auto-trader', 'data-view2="setups"'), live.length ? `<div class="td2-live">${live.map(({ t, lv }) => { const accN = tradeAccts(t).map(x => S.accounts.get(x.id)?.name).filter(Boolean);
-          return `<div class="td2-tr ${lv ? (lv.R >= 0 ? 'up' : 'dn') : ''}">
-            <div class="td2-trh"><span class="tj-dir ${t.direction.toLowerCase()}">${t.direction==='Long' ? '▲' : '▼'}</span><b>${t.pair.slice(0,3)}<em>${t.pair.slice(3)}</em></b><span class="tfl">${esc(t.setup_tf || '')}</span>
-              <span class="muted td2-since">since ${fmtDayShort(t.day)}${t.entry_time ? ' ' + esc(t.entry_time) : ''}${accN.length ? ' · 👤 ' + esc(accN.map(shortAcc).join(', ')) : ''}</span>
-              <span class="td2-r">${lv ? `${lv.R >= 0 ? '+' : ''}${fmt(lv.R, 2)}R` : '…'}<small>${lv ? `${lv.pips >= 0 ? '+' : ''}${fmt(lv.pips, 1)} pips` : 'waiting for a candle'}</small></span></div>
-            ${sxRail(t, lv)}</div>`; }).join('')}</div>`
-          : `<div class="td2-empty"><b>No open trades.</b><span>${nForm ? `${nForm} setup${nForm > 1 ? 's' : ''} in Step 3 waiting for price at the line.` : 'Nothing at the line yet.'}</span></div>`, 'td2-wide')}
+      ${card('⚡ Live now', link('Calendar', 'data-act="journal"'), lvOpen.length ? `<div class="lt-list">${liveRowsHtml(lvOpen, true, true)}</div>`
+          : `<div class="td2-empty"><b>No open trades.</b><span>${suOpen.length ? `${suOpen.length} active setup${suOpen.length > 1 ? 's' : ''} on ${esc(suPairs.join(', '))}.` : 'No active setups.'}</span></div>`, 'td2-wide')}
       ${card('✅ Today', link('Goals', 'data-view2="goals"'), todo.length ? `<div class="td2-todos">${todo.join('')}</div>` : '<div class="td2-empty"><b>All clear.</b><span>No goals due, nothing to validate, no account alerts.</span></div>')}
     </div>
     <div class="td2-grid">
@@ -10664,6 +10669,7 @@ function renderToday(){
   const tp = m.querySelector('.td-pend'); if(tp) bindPend(tp);
   m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const [p, d] = b.dataset.go.split('|'); openPairDay(p, d, 'view'); });
   m.querySelectorAll('[data-view2]').forEach(b => b.onclick = () => goView(b.dataset.view2));
+  m.querySelectorAll('[data-tdwa]').forEach(b => b.onclick = () => { const p = b.dataset.tdwa, t = iso(new Date()), k2 = isoWeek(parseISO(t)); openWaDlg(p, k2.year, k2.week, t, () => { if(S.view==='today') renderToday(); }); });
   m.querySelector('#tdBoardBox')?.addEventListener('toggle', e => ls.set('do_td_board', e.target.open));
   m.querySelectorAll('[data-tdg]').forEach(b => b.onclick = async () => { const g = S.goals.get(b.dataset.tdg); if(g && await saveGoal({ done:!g.done }, g.id)) renderMain(); });
   m.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { S.pair = b.dataset.pick; ls.set('do_pair', S.pair); goView('journal'); });
