@@ -2411,6 +2411,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .pz-trow{ display:grid; grid-template-columns:96px 1fr auto auto; gap:6px; align-items:center; }
   .pz-tr{ display:flex; gap:6px; align-items:center; width:100%; text-align:left; margin-top:6px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font-size:13px; cursor:pointer; }
   .pz-sec .vw-mh .btn + .btn{ margin-left:0; }
+  [data-lvhide][hidden], [data-lvshow][hidden], [data-lvres][hidden]{ display:none !important; }
   .pz-hit{ font-size:12px; font-weight:700; display:flex; gap:4px; align-items:center; white-space:nowrap; }
 </style>
 </head>
@@ -3614,7 +3615,7 @@ function waBlockHtml(p, y, w, ds){
   const upDay = ds || waWeekDay(p, y, w), mine = vs.find(x => x.day===upDay && !x.legacy);
   const btn = `<button type="button" class="btn ${v ? '' : 'btn-primary'}" data-waupd="${upDay}">${mine ? `✎ Edit ${esc(fmtDayShort(upDay))} analysis` : v ? `✎ Update for ${esc(fmtDayShort(upDay))}` : ds ? `+ Write analysis for ${esc(fmtDayShort(ds))}` : '+ Write the weekly analysis'}</button>`;
   return `<div class="vsec wa-sec" data-wa="${esc(p)}|${y}|${w}">
-    <div class="vw-mh"><h4>📐 Analysis${v ? ` <small class="muted">active since ${esc(fmtDayShort(v.day))}</small>` : ''}</h4>${btn}${ds ? '<button class="btn" data-tvpack title="Technical + fundamental + daily checks as one JSON, for a TradingView article">📋 Copy for TV article</button>' : ''}</div>
+    <div class="vw-mh"><h4>📐 Analysis${v ? ` <small class="muted">active since ${esc(fmtDayShort(v.day))}</small>` : ''}</h4>${btn}${ds ? '<button class="btn" data-tvpack title="Analysis + setups + fundamentals as one JSON, for a TradingView article">📋 TV · Analysis</button><button class="btn" data-tvtrades title="Your live trades of this day, with their setups, as one JSON">📋 TV · Trades</button>' : ''}</div>
     ${vs.length > 1 || (vs.length && v && !v.legacy) ? `<div class="wa-vers"><span class="muted">Versions</span>${vs.map(x => `<button type="button" class="ch" data-waview="${x.day}" aria-pressed="${v && x.day===v.day}">${esc(fmtDayShort(x.day))}${x.legacy ? ' · old' : ''}</button>`).join('')}</div>` : ''}
     ${v ? `${(ds && v.day!==ds) || v._from ? `<p class="hint" style="margin:0 0 8px">${v._from ? `Carried over from week ${v._from}` : 'Last updated'} ${esc(fmtDayShort(v.day))} · still active until you write an update</p>` : ''}${waBodyHtml(v)}`
       : `<p class="muted" style="font-size:13px">${vs.length ? `The first analysis of this week was written on ${esc(fmtDayShort(vs[0].day))}.` : ds ? 'No analysis yet. Write one for this day: it stays active on the next days until you update it.' : 'No weekly analysis yet.'}</p>`}
@@ -3702,6 +3703,7 @@ function bindWaSu(root, p, ds, rerender){
     sec.querySelectorAll('[data-waupd]').forEach(b => b.onclick = () => openWaDlg(pp, +y, +w, b.dataset.waupd, rerender));
     sec.querySelectorAll('[data-waview]').forEach(b => b.onclick = () => openWaDlg(pp, +y, +w, b.dataset.waview, null, true)); });
   if(ds) root.querySelectorAll('.wa-sec [data-tvpack]').forEach(bt => bt.onclick = () => tvPackDl(p, [ds]));
+  if(ds) root.querySelectorAll('.wa-sec [data-tvtrades]').forEach(bt => bt.onclick = () => tvTradesDl(p, [ds]));
   root.querySelectorAll('[data-pztrade]').forEach(b => b.onclick = () => { openBacktest(null, { pair:p, kind:'live', day:ds || iso(new Date()) }); document.getElementById('btDlg').addEventListener('close', () => rerender && rerender(), { once:true }); });
   root.querySelectorAll('[data-pzadd]').forEach(b => b.onclick = () => openSetupDlg(null, 'edit', rerender, { pair:p, from:ds || iso(new Date()) }));
   root.querySelectorAll('.pz-card').forEach(c => { const k = c.dataset.pz;
@@ -4321,6 +4323,18 @@ function tvPack(p, days){
     setups:suList(p, tgVisRange(a, z)).map(tgOut),
     days: days.map(dayOut) };
 }
+/* trades pack: the trades you logged on these days, each with its setup, the analysis attached at entry and the fundamentals */
+function tvTradesPack(p, days){
+  const trs = days.flatMap(ds => btDay(p, ds)).filter(t => t.run===LIVE_RUN);
+  const out = t => { const x = S.settings?.[`btx:${t.id}`] || {}, su = x.setup && S.settings[x.setup] ? tgOut({ key:x.setup, ...S.settings[x.setup] }) : null;
+    return { day:t.day, entry_time:t.entry_time || null, direction:t.direction, status:{ W:'win', L:'loss', BE:'break-even', O:'open' }[t.result] || t.result || null, r:t.r ?? null,
+      entry:t.entry ?? null, stop_loss:t.sl ?? null, exit_price:x.exit_price ?? null, exit_day:x.exit_day || null, exit_time:x.exit_time || null,
+      setup:su, analysis_at_entry:{ version_of:x.analysis_of || null, timeframes:Object.fromEntries(HTF_TF.map(([k, l]) => [l, x.htf?.[k] || null]).filter(([, v]) => v)) },
+      chart:t.chart_url || null, notes:t.notes || null,
+      fundamentals:{ bias:t.bias || null, conviction:t.conviction || null, base_score:t.base_score ?? null, quote_score:t.quote_score ?? null, alignment:t.alignment || null, news:t.news || [] } }; };
+  return { format:'daily-observer-trades-pack', version:1, generated_at:new Date().toISOString(), pair:p, base:base(p), quote:quote(p), period:{ from:days[0], to:days[days.length - 1] }, trades:trs.map(out) }; }
+async function tvTradesDl(p, days){ const j = tvTradesPack(p, days); if(!j.trades.length) return toast('No live trades logged on these days');
+  await copyTxt(JSON.stringify(j, null, 2)); toast(`Copied ${j.trades.length} trade${j.trades.length > 1 ? 's' : ''} · paste it to Claude for the article`); }
 async function tvPackDl(p, days){ await copyTxt(JSON.stringify(tvPack(p, days), null, 2)); toast('Copied · paste it to Claude for the TradingView article'); }
 function weekView(panel){
   const { p, y, w, r, re, range, days } = weekHeadInfo();
@@ -4369,7 +4383,7 @@ function weekView(panel){
       </div>`}
     ${btWeekHtml(p, days)}
     ${!r.id ? fcWeekHtml(p, y, w, days) : ''}
-    <div class="vsec"><button class="btn" id="wTvPack" title="The whole week: fundamentals, weekly + daily technical, targets, plans, daily checks">📋 Copy for TV article (whole week)</button></div>
+    <div class="vsec"><button class="btn" id="wTvPack" title="The whole week: fundamentals, weekly + daily technical, targets, plans, daily checks">📋 TV · Analysis (whole week)</button> <button class="btn" id="wTvTrades" title="All live trades of the week, with their setups">📋 TV · Trades (whole week)</button></div>
     <div class="vsec"><h4>Days of the week ${tr.length ? `<span class="muted" style="font-weight:600;font-size:12px">· ${tr.filter(t=>t.result==='W').length}W / ${tr.filter(t=>t.result==='L').length}L</span>` : ''}</h4>${weekDays(p, days)}</div>
     ${r.review ? `<div class="vsec"><h4>Review</h4><p style="white-space:pre-line">${esc(r.review)}</p></div>` : ''}
   </div>`;
@@ -4378,6 +4392,7 @@ function weekView(panel){
     panel.querySelectorAll('[data-wkt]').forEach(x => x.setAttribute('aria-pressed', String(x===bt)));
     panel.querySelectorAll('[data-wkp]').forEach(x => x.hidden = x.dataset.wkp!==S.wkTab); });
   panel.querySelector('#wTvPack')?.addEventListener('click', () => tvPackDl(p, days.map(iso)));
+  panel.querySelector('#wTvTrades')?.addEventListener('click', () => tvTradesDl(p, days.map(iso)));
   bindWaSu(panel, p, wkRefDay(days), () => renderPanel());
   panel.querySelector('#startEdit')?.addEventListener('click', () => setMode('edit'));
 }
@@ -7732,6 +7747,13 @@ function openBacktest(row, keep){
     ['dir','res','brk','kind'].forEach(k => dlg.querySelectorAll(`[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[k]===String({ dir:F.direction, res:F.result, brk:F.break_type, kind:F.kind }[k])))));
     dlg.querySelector('#btTitle').textContent = `${row ? 'Edit' : 'Log'} ${F.kind==='live' ? 'a live trade' : 'a backtest trade'}`;
     dlg.querySelector('#btRunWrap').style.display = F.kind==='live' ? 'none' : '';
+    { const lv = F.kind==='live'; dlg.querySelectorAll('[data-lvhide]').forEach(el => el.hidden = lv); dlg.querySelectorAll('[data-lvshow]').forEach(el => el.hidden = !lv);
+      const rs = dlg.querySelector('[data-lvres]'); if(rs) rs.hidden = lv && !row;
+      dlg.querySelector('#btHtfSub').textContent = lv ? 'Taken from your analysis active on the entry day' : 'A TradingView snapshot and a line on what you saw, per timeframe';
+      dlg.querySelector('#btPxSub').textContent = lv ? 'Entry, stop and exit (TP) · R is worked out from them' : 'Optional · how far it went for and against you';
+      if(lv){ const a = waAt(F.pair, F.day).v; dlg.querySelector('#btHtfAuto').innerHTML = a ? `<p class="hint" style="margin:0 0 8px">Analysis of ${esc(fmtDayShort(a.day))}</p>${waBodyHtml(a)}` : `<p class="muted" style="font-size:13px">No analysis for ${esc(F.pair)} on ${esc(fmtDayShort(F.day))} yet. Write one on the day page: it is attached here automatically.</p>`;
+        const x = suSel && S.settings[suSel] ? suCardHtml({ key:suSel, ...S.settings[suSel] }) : '<p class="muted" style="font-size:13px;margin:0 0 10px">No setup chosen (pick it in section 1).</p>';
+        dlg.querySelector('#btSuView').innerHTML = `<span class="lbl">Setup</span>${x}`; dlg.querySelectorAll('#btSuView button').forEach(b => b.remove()); } }
     dlg.querySelector('#btULbl').innerHTML = F.kind==='live' ? 'Entry snapshot (TradingView) <em>*</em>' : 'Chart link';
     { const box = dlg.querySelector('#btExpo'); if(box){ const me = { id:row?.id ?? '__new', pair:F.pair, direction:F.direction, run:LIVE_RUN, result:'O' };
       box.innerHTML = F.kind==='live' && F.result==='O' ? expoHtml(openLive(me), 'Exposure with this trade included.') : ''; } }
@@ -7748,15 +7770,16 @@ function openBacktest(row, keep){
           <label><span class="lbl">Pair <em>*</em></span><select class="inp" id="btP">${[...new Set([...allPairs(), F.pair])].map(p => `<option ${p===F.pair ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
           <label><span class="lbl">Direction <em>*</em></span>${chips('dir', [['Long','▲ Long'],['Short','▼ Short']], F.direction)}</label>
           <label class="tf-wide"><span class="lbl">Setup</span><select class="inp" id="btSu"></select></label>
-          <label class="tf-wide"><span class="lbl">Result <em>*</em></span>${chips('res', [['W','✓ Win (TP)'],['L','✗ Loss (SL)'],['BE','= Break-even'],['O','◷ Still open']], F.result)}</label>
-          <label><span class="lbl">R multiple</span><input class="inp num" id="btR" inputmode="decimal" value="${r.r ?? ''}" placeholder="+2 / −1 (auto from result)"></label>
+          <label class="tf-wide" data-lvres><span class="lbl">Result <em>*</em></span>${chips('res', [['W','✓ Win (TP)'],['L','✗ Loss (SL)'],['BE','= Break-even'],['O','◷ Still open']], F.result)}</label>
+          <label data-lvhide><span class="lbl">R multiple</span><input class="inp num" id="btR" inputmode="decimal" value="${r.r ?? ''}" placeholder="+2 / −1 (auto from result)"></label>
         </div></section>
-      <section class="tf-sec" id="tfS4"><header><span class="tf-n">2</span><div><h3>HTF context</h3><p>A TradingView snapshot and a line on what you saw, per timeframe</p></div></header>
-        <div class="seg tf-tabs" role="tablist">${HTF_TF.map(([k, l], i) => `<button type="button" role="tab" data-htft="${k}" aria-pressed="${i===0}">${l}<i data-htfok="${k}"></i></button>`).join('')}</div>
+      <section class="tf-sec" id="tfS4"><header><span class="tf-n">2</span><div><h3>HTF context</h3><p id="btHtfSub">A TradingView snapshot and a line on what you saw, per timeframe</p></div></header>
+        <div id="btHtfAuto" data-lvshow></div>
+        <div data-lvhide><div class="seg tf-tabs" role="tablist">${HTF_TF.map(([k, l], i) => `<button type="button" role="tab" data-htft="${k}" aria-pressed="${i===0}">${l}<i data-htfok="${k}"></i></button>`).join('')}</div>
         ${HTF_TF.map(([k, l], i) => { const h = btx.htf?.[k] || {}; return `<div class="tf-htf" data-htfp="${k}" ${i ? 'hidden' : ''}>
           <div class="tf-htf-in"><label><span class="lbl">${l} snapshot link</span><input class="inp" id="htfU-${k}" value="${esc(h.url || '')}" placeholder="https://www.tradingview.com/x/…"></label>
           <label><span class="lbl">${l} comment</span><textarea class="inp" id="htfN-${k}" rows="3" placeholder="Trend, zone, liquidity, where price is in the range…">${esc(h.note || '')}</textarea></label></div>
-          <a class="htf-img tf-prev" id="htfI-${k}" target="_blank" rel="noopener"></a></div>`; }).join('')}</section>
+          <a class="htf-img tf-prev" id="htfI-${k}" target="_blank" rel="noopener"></a></div>`; }).join('')}</div></section>
       <section class="tf-sec" id="tfS2"><header><span class="tf-n">3</span><div><h3>Timing</h3><p>Romania time · exit day = entry day if left empty</p></div></header>
         <div class="tf-grid g4">
           <label><span class="lbl">Entry day <em>*</em></span><input class="inp" type="date" id="btD" value="${F.day}" required></label>
@@ -7765,21 +7788,23 @@ function openBacktest(row, keep){
           <label><span class="lbl">Exit time</span><input class="inp" type="time" id="btXT" value="${esc(btx.exit_time || '')}"></label>
         </div>
         <div class="tf-dur">⏱ Duration <output id="btDurO">–</output></div></section>
-      <section class="tf-sec" id="tfS3"><header><span class="tf-n">4</span><div><h3>Prices &amp; excursion</h3><p>Optional · how far it went for and against you</p></div></header>
+      <section class="tf-sec" id="tfS3"><header><span class="tf-n">4</span><div><h3>Prices</h3><p id="btPxSub">Optional · how far it went for and against you</p></div></header>
         <div class="tf-grid g4">
           <label><span class="lbl">Entry price</span><input class="inp num" id="btE" inputmode="decimal" value="${r.entry ?? ''}" placeholder="1.08250"></label>
           <label><span class="lbl">Stop loss</span><input class="inp num" id="btS" inputmode="decimal" value="${r.sl ?? ''}" placeholder="1.08100"></label>
-          <label><span class="lbl">Max favourable (R)</span><input class="inp num" id="btM" inputmode="decimal" value="${r.mfe_r ?? ''}" placeholder="e.g. 1.6"></label>
-          <label><span class="lbl">Max adverse (R)</span><input class="inp num" id="btMae" inputmode="decimal" value="${btx.mae_r ?? ''}" placeholder="e.g. 0.7"></label>
+          <label data-lvshow><span class="lbl">Exit price (TP)</span><input class="inp num" id="btX" inputmode="decimal" value="${btx.exit_price ?? ''}" placeholder="1.08700"></label>
+          <label data-lvhide><span class="lbl">Max favourable (R)</span><input class="inp num" id="btM" inputmode="decimal" value="${r.mfe_r ?? ''}" placeholder="e.g. 1.6"></label>
+          <label data-lvhide><span class="lbl">Max adverse (R)</span><input class="inp num" id="btMae" inputmode="decimal" value="${btx.mae_r ?? ''}" placeholder="e.g. 0.7"></label>
         </div><div id="btExpo"></div></section>
       <section class="tf-sec" id="tfS5"><header><span class="tf-n">5</span><div><h3>Chart &amp; notes</h3><p>Your entry snapshot, confluences and lessons</p></div></header>
+        <div id="btSuView" data-lvshow></div>
         <div class="tf-grid">
           <label class="tf-wide"><span class="lbl" id="btULbl">Chart link</span><input class="inp" id="btU" value="${esc(r.chart_url || '')}" placeholder="TradingView snapshot of the entry"></label>
           <label class="tf-wide" id="btRunWrap"><span class="lbl">Run (group of backtests)</span><input class="inp" id="btRunIn" list="btRunsL" value="${esc(r.run || '')}" placeholder="e.g. EURUSD Q3 2026"><datalist id="btRunsL">${runs.map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
         </div>
-        ${cfFormHtml(btx)}
+        <div data-lvhide>${cfFormHtml(btx)}</div>
         <label class="tf-wide" style="display:grid;gap:4px"><span class="lbl">Notes</span><textarea class="inp" id="btN" rows="3" placeholder="What did you see? What would you do differently?">${esc(r.notes || '')}</textarea></label>
-        <div class="tf-checks"><label class="sx-sw"><input type="checkbox" id="btOk" ${F.rules_ok ? 'checked' : ''}><i></i>I followed my rules</label>
+        <div class="tf-checks" data-lvhide><label class="sx-sw"><input type="checkbox" id="btOk" ${F.rules_ok ? 'checked' : ''}><i></i>I followed my rules</label>
           <label class="sx-sw"><input type="checkbox" id="btAp" ${btx.aplus ? 'checked' : ''}><i></i>⭐ A+ setup (add to my library)</label></div></section>
       <section class="tf-sec" id="tfS6"><header><span class="tf-n">6</span><div><h3>Fundamentals</h3><p>Filled in from your weekly analysis · edit only if needed</p></div></header>
         <div id="btCtx" class="bt-cx"></div></section>
@@ -7796,7 +7821,7 @@ function openBacktest(row, keep){
     $('#btSu').innerHTML = `<option value="">— no setup —</option>` + xs.map(x => { const t0 = x.targets[0];
       return `<option value="${esc(x.key)}" ${x.key===suSel ? 'selected' : ''}>${x.dir==='bull' ? '▲' : x.dir==='bear' ? '▼' : '•'} ${esc(TG_TFL[x.tf] || x.tf || '')}${x.trend ? ' · ' + (x.trend==='trend' ? 'Trend' : 'Countertrend') : ''}${t0 ? ' · 🎯 ' + esc([t0.price, t0.name].filter(v => v!=null && v!=='').join(' ')) : ''}${x.ctx ? ' · ' + esc(x.ctx.slice(0, 40)) : ''} · ${esc(fmtDayShort(x.from))}${x.status!=='open' ? ' (' + (x.status==='hit' ? 'validated' : 'invalidated') + ')' : ''}</option>`; }).join('');
     $('#btSu').disabled = !xs.length; if(!xs.length) $('#btSu').innerHTML = `<option value="">No setups for ${esc(F.pair)} yet</option>`; };
-  $('#btSu').addEventListener('change', e => { suSel = e.target.value; const x = suSel && S.settings[suSel]; if(x && !row && x.dir){ F.direction = x.dir==='bear' ? 'Short' : 'Long'; draw(); } });
+  $('#btSu').addEventListener('change', e => { suSel = e.target.value; const x = suSel && S.settings[suSel]; if(x && !row && x.dir) F.direction = x.dir==='bear' ? 'Short' : 'Long'; draw(); });
   $('#btP').onchange = e => { F.pair = e.target.value; suFill(); draw(); };
   $('#btD').onchange = e => { F.day = e.target.value; draw(); };
   $('#btR').oninput = e => { e.target.dataset.touched = '1'; };
@@ -7815,7 +7840,7 @@ function openBacktest(row, keep){
     const done = { tfS1: !!(F.pair && F.direction && F.result), tfS2: !!(v('#btD') && v('#btT')), tfS3: !!(v('#btE') || v('#btS') || v('#btM') || v('#btMae')), tfS4: htfN===3 ? 'ok' : htfN ? 'part' : '',
       tfS5: !!(/^https?:\/\//i.test(v('#btU')) || v('#btN')), tfS6: true };
     Object.entries(done).forEach(([k, val]) => { const d = dlg.querySelector(`[data-tfdot="${k}"]`); if(d) d.className = val===true || val==='ok' ? 'ok' : val==='part' ? 'part' : ''; });
-    const miss = [!F.result && 'result', !v('#btD') && 'entry day', live && !/^https?:\/\//i.test(v('#btU')) && 'entry snapshot'].filter(Boolean);
+    const miss = [!F.result && !(live && !row) && 'result', !v('#btD') && 'entry day', live && !/^https?:\/\//i.test(v('#btU')) && 'entry snapshot'].filter(Boolean);
     $('#tfMiss').innerHTML = miss.length ? `Still needed: <b>${miss.join(' · ')}</b>` : '<span class="pos">✓ Ready to save</span>';
     $('#tfSum').textContent = `${F.pair} · ${F.direction==='Long' ? '▲ Long' : '▼ Short'} · ${v('#btD') ? fmtDayShort(v('#btD')) : 'no day'}${F.result ? ' · ' + ({ W:'Win', L:'Loss', BE:'Break-even', O:'Open' }[F.result]) : ''}`; };
   dlg.oninput = tfState; dlg.onclick = () => setTimeout(tfState);
@@ -7823,9 +7848,12 @@ function openBacktest(row, keep){
     const { error } = await sb.from('do_backtests').delete().eq('id', row.id); if(error) return toast(error.message);
     S.bt.rows.delete(row.id); dlg.close(); renderMain(); toast('Deleted'); });
   const save = async next => {
+    const LV = F.kind==='live'; if(LV && !row && !F.result) F.result = 'O';
     if(!F.result) return toast('Pick the result (or Open if it is still running)');
     if(F.kind==='live' && !/^https?:\/\//i.test($('#btU').value.trim())) return toast('Live trade: paste the TradingView snapshot link first');
-    const R = F.result==='O' ? null : (parseNum($('#btR').value) ?? { W:2, L:-1, BE:0 }[F.result]), tm = $('#btT').value || null, c = ctxNow();
+    const xP = parseNum($('#btX').value), eP = parseNum($('#btE').value), sP = parseNum($('#btS').value);
+    const rCalc = LV && xP!=null && eP!=null && sP!=null && eP!==sP ? Math.round((xP - eP) / Math.abs(eP - sP) * (F.direction==='Long' ? 1 : -1) * 100) / 100 : null;
+    const R = F.result==='O' ? null : (LV ? (rCalc ?? { W:2, L:-1, BE:0 }[F.result]) : (parseNum($('#btR').value) ?? { W:2, L:-1, BE:0 }[F.result])), tm = $('#btT').value || null, c = ctxNow();
     const rec = { pair:F.pair, day:F.day, entry_time:tm, direction:F.direction, session:sessionName(tm), break_type:F.break_type, result:F.result, r:R,
       entry:parseNum($('#btE').value), sl:parseNum($('#btS').value), mfe_r:parseNum($('#btM').value), run:F.kind==='live' ? LIVE_RUN : ($('#btRunIn').value.trim()!==LIVE_RUN && $('#btRunIn').value.trim()) || null, chart_url:$('#btU').value.trim() || null,
       rules_ok:$('#btOk').checked, notes:$('#btN').value.trim() || null,
@@ -7837,8 +7865,12 @@ function openBacktest(row, keep){
     if(!row && typeof keep?.onSaved === 'function'){ try{ await keep.onSaved(data); }catch(e){ console.warn(e); } }
     { const mae = parseNum($('#btMae').value), ap = $('#btAp').checked, k = `btx:${data.id}`, cp = cfRead('pro'), cc = cfRead('con');
       const xT = $('#btXT').value || null, xD = $('#btXD').value || (xT ? F.day : null);
-      const htf = Object.fromEntries(HTF_TF.map(([t]) => [t, { url:$('#htfU-' + t).value.trim() || null, note:$('#htfN-' + t).value.trim() || null }]).filter(([, v]) => v.url || v.note));
-      if(mae!=null || ap || cp.length || cc.length || xT || Object.keys(htf).length || suSel || S.settings?.[k]) await saveSettingKey(k, { ...(S.settings?.[k] || {}), mae_r:mae ?? null, aplus:ap, conf_pro:cp, conf_con:cc, htf, exit_day:xD, exit_time:xT, setup:suSel || null });
+      const wa = LV ? waAt(F.pair, F.day).v : null, WK = { d:'d', h4:'4h', h1:'1h' };
+      const htf = LV ? (wa ? Object.fromEntries(HTF_TF.map(([t]) => { const o = wa.tf?.[WK[t]]; if(!o) return [t, null];
+          const dirs = WA_ST.filter(([s2]) => o[s2]?.dir).map(([s2, l]) => `${l} ${WA_DIR[o[s2].dir][0]}`).join(' · ');
+          return [t, { url:o.img || null, note:[dirs, waNote(o).trim()].filter(Boolean).join('\n') || null }]; }).filter(([, v]) => v && (v.url || v.note))) : {})
+        : Object.fromEntries(HTF_TF.map(([t]) => [t, { url:$('#htfU-' + t).value.trim() || null, note:$('#htfN-' + t).value.trim() || null }]).filter(([, v]) => v.url || v.note));
+      if(mae!=null || ap || cp.length || cc.length || xT || Object.keys(htf).length || suSel || xP!=null || S.settings?.[k]) await saveSettingKey(k, { ...(S.settings?.[k] || {}), mae_r:mae ?? null, aplus:ap, conf_pro:cp, conf_con:cc, htf, exit_day:xD, exit_time:xT, setup:suSel || null, exit_price:xP ?? null, ...(LV && wa ? { analysis_of:wa.day } : {}) });
       if(suPrev && suPrev!==suSel && S.settings[suPrev]) await saveSettingKey(suPrev, { ...S.settings[suPrev], trade_ids:(S.settings[suPrev].trade_ids || []).filter(t => t!==data.id) });
       if(suSel && S.settings[suSel]){ const ids = new Set(S.settings[suSel].trade_ids || []); ids.add(data.id); await saveSettingKey(suSel, { ...S.settings[suSel], trade_ids:[...ids] }); } }
     if(next){ toast('Saved · next one'); openBacktest(null, { pair:F.pair, run:F.kind==='live' ? '' : rec.run, day:F.day, kind:F.kind }); renderMain(); return; }
