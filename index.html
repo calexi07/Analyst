@@ -2398,7 +2398,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .wa-grid{ display:grid; grid-template-columns:52px repeat(3,1fr); gap:4px; margin:6px 0 12px; align-items:center; }
   .wa-grid .kick{ font-size:11px; }
   .wa-c{ text-align:center; font-size:11.5px; font-weight:800; padding:6px 2px; border-radius:8px; background:var(--surface-2); color:var(--muted); }
-  .wa-row{ display:grid; gap:6px; } .wa-rh{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+  .wa-row{ display:grid; gap:6px; } .wa-dirs{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } .wa-dirs .kick{ margin-left:6px; } .wa-dirs .kick:first-child{ margin-left:0; } .wa-rh{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:space-between; }
   .wa-dir button{ font-size:12px; padding:6px 10px; }
   .wa-dir button[data-wad="bull"][aria-pressed="true"]{ background:#22AB94; color:#fff; } .wa-dir button[data-wad="bear"][aria-pressed="true"]{ background:#F23645; color:#fff; } .wa-dir button[data-wad="range"][aria-pressed="true"]{ background:#FF9800; color:#fff; }
   .pz-sec .vw-mh{ display:flex; align-items:center; gap:8px; } .pz-sec .vw-mh h4{ margin:0; margin-right:auto; }
@@ -3588,7 +3588,9 @@ function waWeekDay(p, y, w){ const vs = waVers(p, y, w), t = iso(new Date()), mo
   if(t >= iso(prevSat) && t <= iso(sun)) return t;
   return vs.length ? vs.at(-1).day : (t < iso(mon) ? t : iso(mon)); }
 const waDirTag = d => d && WA_DIR[d] ? `<span class="wl-tag" style="background:${WA_DIR[d][1]};color:#fff">${WA_DIR[d][0]}</span>` : '';
-const waHas = o => o && (o.img || WA_ST.some(([s]) => o[s]?.dir || (o[s]?.note || '').trim()));
+/* one note per timeframe (o.note); older versions kept a note per structure, merged here with labels */
+const waNote = o => !o ? '' : o.note!=null ? String(o.note) : WA_ST.filter(([s]) => (o[s]?.note || '').trim()).map(([s, l]) => `${l}: ${o[s].note.trim()}`).join('\n');
+const waHas = o => o && (o.img || (waNote(o) || '').trim() || WA_ST.some(([s]) => o[s]?.dir));
 function waGridHtml(v){ /* quick 3×3 read: timeframe × structure */
   return `<div class="wa-grid"><span></span>${WA_ST.map(([, l]) => `<span class="kick">${l}</span>`).join('')}
     ${WA_TF.map(([k, l]) => `<span class="kick">${l}</span>${WA_ST.map(([s]) => { const d = v.tf?.[k]?.[s]?.dir; return `<span class="wa-c" style="${d ? `background:color-mix(in srgb,${WA_DIR[d][1]} 18%,transparent);color:${WA_DIR[d][1]}` : ''}">${d ? WA_DIR[d][0] : '–'}</span>`; }).join('')}`).join('')}</div>`; }
@@ -3596,7 +3598,8 @@ function waBodyHtml(v){
   return `${WA_TF.some(([k]) => WA_ST.some(([s]) => v.tf?.[k]?.[s]?.dir)) ? waGridHtml(v) : ''}
     ${WA_TF.filter(([k]) => waHas(v.tf?.[k])).map(([k, l]) => { const o = v.tf[k], u = o.img, snap = u ? tvSnap(u) : null;
       return `<article class="tfv"><div class="tfv-h"><span class="tfl">${l}</span>${u ? `<a class="tvlink" href="${esc(u)}" target="_blank" rel="noopener">Open on TradingView ↗</a>` : ''}</div>
-        ${WA_ST.filter(([s]) => o[s]?.dir || (o[s]?.note || '').trim()).map(([s, lab]) => `<div class="td-row"><span class="kick">${lab} ${waDirTag(o[s].dir)}</span>${(o[s].note || '').trim() ? `<p class="tfv-t">${esc(o[s].note)}</p>` : ''}</div>`).join('')}
+        ${WA_ST.some(([s]) => o[s]?.dir) ? `<div class="wa-dirs">${WA_ST.filter(([s]) => o[s]?.dir).map(([s, lab]) => `<span class="kick">${lab}</span>${waDirTag(o[s].dir)}`).join('')}</div>` : ''}
+        ${waNote(o).trim() ? `<p class="tfv-t" style="white-space:pre-wrap">${esc(waNote(o))}</p>` : ''}
         ${snap ? `<a class="snap" href="${esc(u)}" target="_blank" rel="noopener"><img src="${snap}" alt="Chart ${l}" loading="lazy"></a>` : ''}</article>`; }).join('')}`; }
 /* analysis block: on a day (ds) the version valid that day; on the week page (ds = null) the latest one */
 /* the last analysis written before this week (up to 12 weeks back): it stays active until a new one is written */
@@ -3632,8 +3635,8 @@ function openWaDlg(p, y, w, day, onDone, readOnly){
         <div class="seg tf-tabs" role="tablist">${WA_TF.map(([k, l]) => `<button type="button" data-watab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
         ${WA_TF.map(([k, l]) => `<div data-wapane="${k}" ${k===tab ? '' : 'hidden'} style="display:grid;gap:12px">
           ${WA_ST.map(([s, lab]) => { const o = val(k, s); return `<div class="wa-row" data-wast="${k}:${s}"><div class="wa-rh"><span class="lbl" style="margin:0">${l} · ${lab}</span>
-              <div class="seg wa-dir" role="group">${Object.entries(WA_DIR).map(([dk, [dl]]) => `<button type="button" data-wad="${dk}" aria-pressed="${o.dir===dk}">${dl}</button>`).join('')}</div></div>
-              <textarea class="inp" rows="2" data-wan placeholder="${lab} structure notes">${esc(o.note || '')}</textarea></div>`; }).join('')}
+              <div class="seg wa-dir" role="group">${Object.entries(WA_DIR).map(([dk, [dl]]) => `<button type="button" data-wad="${dk}" aria-pressed="${o.dir===dk}">${dl}</button>`).join('')}</div></div></div>`; }).join('')}
+          <label><span class="lbl">${l} notes</span><textarea class="inp" rows="4" data-wanote="${k}" placeholder="Swing, internal and fractal read on the ${l}">${esc(waNote(src?.tf?.[k]))}</textarea></label>
           <label><span class="lbl">${l} TradingView link</span><input class="inp tv-in" data-waimg="${k}" type="url" value="${esc(src?.tf?.[k]?.img || '')}" placeholder="https://www.tradingview.com/x/…"></label>
         </div>`).join('')}
       </div>
@@ -3651,8 +3654,9 @@ function openWaDlg(p, y, w, day, onDone, readOnly){
       close(); });
     dlg.querySelector('#waForm').onsubmit = async ev => { ev.preventDefault();
       const tf = {}; let bad = false;
-      for(const [k] of WA_TF){ const img = dlg.querySelector(`[data-waimg="${k}"]`).value.trim(); if(img && !/^https?:\/\//i.test(img)) bad = true; tf[k] = { img };
-        for(const [s] of WA_ST){ const r = dlg.querySelector(`[data-wast="${k}:${s}"]`), d = r.querySelector('[data-wad][aria-pressed="true"]')?.dataset.wad || null; tf[k][s] = { dir:d, note:r.querySelector('[data-wan]').value.trim() }; } }
+      for(const [k] of WA_TF){ const img = dlg.querySelector(`[data-waimg="${k}"]`).value.trim(); if(img && !/^https?:\/\//i.test(img)) bad = true;
+        tf[k] = { img, note:dlg.querySelector(`[data-wanote="${k}"]`).value.trim() };
+        for(const [s] of WA_ST){ const r = dlg.querySelector(`[data-wast="${k}:${s}"]`), d = r.querySelector('[data-wad][aria-pressed="true"]')?.dataset.wad || null; tf[k][s] = { dir:d }; } }
       if(bad) return toast('Chart links must start with https://');
       const list = stored().filter(x => x.day!==day); list.push({ day, at:new Date().toISOString(), tf }); list.sort((a, b) => a.day.localeCompare(b.day));
       await saveSettingKey(key, { versions:list }); toast(`Analysis saved for ${fmtDayShort(day)}`); close(); };
@@ -4287,7 +4291,7 @@ const tgOut = x0 => { const x = suNorm(x0); return { timeframe:TG_TFL[x.tf] || x
   status:{ open:'active', hit:'validated', invalid:'invalidated' }[x.status] || x.status, since:x.from, closed:x.closed || null, chart:x.img || null, more_charts:x.imgs }; };
 /* weekly analysis version as plain JSON (structure: direction + note) */
 const waOut = v => v ? { version_of:v.day, timeframes:Object.fromEntries(WA_TF.filter(([k]) => waHas(v.tf?.[k])).map(([k, l]) => [l, { ...Object.fromEntries(WA_ST.map(([s, sl]) => [sl.toLowerCase(),
-  { direction:{ bull:'bullish', bear:'bearish', range:'range' }[v.tf[k][s]?.dir] || null, note:(v.tf[k][s]?.note || '').trim() || null }])), tradingview:v.tf[k].img || null }])) } : null;
+  { bull:'bullish', bear:'bearish', range:'range' }[v.tf[k][s]?.dir] || null])), notes:waNote(v.tf[k]).trim() || null, tradingview:v.tf[k].img || null }])) } : null;
 const wlOut = x => ({ timeframe: wlTf(x) || null, direction:x.dir, trend:x.trend || null, for_day:wlDay(x), status:x.status, motivation:x.text || null, validation:x.valid || null, invalidation:x.invalid || null, chart:x.img || null });
 function tvPack(p, days){
   const d0 = days[0], k = isoWeek(parseISO(d0)), wr = S.weekly.get(wk(p, k.year, k.week)) || {}, d = det(wr), b = base(p), q = quote(p);
