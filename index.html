@@ -8007,7 +8007,7 @@ function openBacktest(row, keep){
       <section class="tf-sec" id="tfS5"><header><span class="tf-n">5</span><div><h3>Chart &amp; notes</h3><p>Your entry snapshot, confluences and lessons</p></div></header>
         <div id="btSuView" data-lvshow></div>
         <div class="tf-grid">
-          <label class="tf-wide"><span class="lbl" id="btULbl">Chart link</span><input class="inp" id="btU" value="${esc(r.chart_url || '')}" placeholder="TradingView snapshot (optional)"></label>
+          <label class="tf-wide"><span class="lbl" id="btULbl">Chart link</span><input class="inp" id="btU" value="${esc(r.chart_url || '')}" placeholder="TradingView snapshot of the entry"></label>
           <label class="tf-wide" id="btRunWrap"><span class="lbl">Run (group of backtests)</span><input class="inp" id="btRunIn" list="btRunsL" value="${esc(r.run || '')}" placeholder="e.g. EURUSD Q3 2026"><datalist id="btRunsL">${runs.map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
         </div>
         <div data-lvhide>${cfFormHtml(btx)}</div>
@@ -8048,7 +8048,7 @@ function openBacktest(row, keep){
     const done = { tfS1: !!(F.pair && F.direction && F.result), tfS2: !!(v('#btD') && v('#btT')), tfS3: !!(v('#btE') || v('#btS') || v('#btM') || v('#btMae')), tfS4: htfN===3 ? 'ok' : htfN ? 'part' : '',
       tfS5: !!(/^https?:\/\//i.test(v('#btU')) || v('#btN')), tfS6: true };
     Object.entries(done).forEach(([k, val]) => { const d = dlg.querySelector(`[data-tfdot="${k}"]`); if(d) d.className = val===true || val==='ok' ? 'ok' : val==='part' ? 'part' : ''; });
-    const miss = [!F.result && !(live && !row) && 'result', !v('#btD') && 'entry day', false].filter(Boolean);
+    const miss = [!F.result && !(live && !row) && 'result', !v('#btD') && 'entry day', live && !/^https?:\/\//i.test(v('#btU')) && 'entry snapshot'].filter(Boolean);
     $('#tfMiss').innerHTML = miss.length ? `Still needed: <b>${miss.join(' · ')}</b>` : '<span class="pos">✓ Ready to save</span>';
     $('#tfSum').textContent = `${F.pair} · ${F.direction==='Long' ? '▲ Long' : '▼ Short'} · ${v('#btD') ? fmtDayShort(v('#btD')) : 'no day'}${F.result ? ' · ' + ({ W:'Win', L:'Loss', BE:'Break-even', O:'Open' }[F.result]) : ''}`; };
   dlg.oninput = tfState; dlg.onclick = () => setTimeout(tfState);
@@ -8058,8 +8058,7 @@ function openBacktest(row, keep){
   const save = async next => {
     const LV = F.kind==='live'; if(LV && !row && !F.result) F.result = 'O';
     if(!F.result) return toast('Pick the result (or Open if it is still running)');
-    if(F.kind==='live' && !$('#btU').value.trim() && suSel){ const sx = suNorm(S.settings[suSel] || {}); const im = sx.img || (sx.imgs || [])[0]; if(im) $('#btU').value = im; }
-    if($('#btU').value.trim() && !/^https?:\/\//i.test($('#btU').value.trim())) return toast('Chart link must start with http(s)://');
+    if(F.kind==='live' && !/^https?:\/\//i.test($('#btU').value.trim())) return toast('Live trade: paste the TradingView snapshot link first');
     const xP = parseNum($('#btX').value), eP = parseNum($('#btE').value), sP = parseNum($('#btS').value);
     const rCalc = LV && xP!=null && eP!=null && sP!=null && eP!==sP ? Math.round((xP - eP) / Math.abs(eP - sP) * (F.direction==='Long' ? 1 : -1) * 100) / 100 : null;
     const R = F.result==='O' ? null : (LV ? (rCalc ?? { W:2, L:-1, BE:0 }[F.result]) : (parseNum($('#btR').value) ?? { W:2, L:-1, BE:0 }[F.result])), tm = $('#btT').value || null, c = ctxNow();
@@ -8069,7 +8068,7 @@ function openBacktest(row, keep){
       bias:c.bias || null, conviction:c.conviction || null, base_score:c.base_score ?? null, quote_score:c.quote_score ?? null, alignment:c.alignment || null,
       news:c.news || [], news_day:!!(c.news && c.news.length), ctx_manual:F.ctxEdit };
     const q = row ? sb.from('do_backtests').update(rec).eq('id', row.id).select().single() : sb.from('do_backtests').insert(rec).select().single();
-    const { data, error } = await q; if(error) return toast(/relation|does not exist|schema cache/i.test(error.message) ? 'Run migration-backtest.sql in Supabase first' : error.message);
+    const { data, error } = await q; if(error){ console.warn('do_backtests save', error, rec); return toast(/relation "[^"]*" does not exist/i.test(error.message) ? 'Run migration-backtest.sql in Supabase first' : 'Save failed: ' + error.message + (error.details ? ' · ' + error.details : '')); }
     S.bt.rows.set(data.id, data); ls.set(BT_RUNS_KEY, { pair:F.pair, run:rec.run || '' });
     if(!row && typeof keep?.onSaved === 'function'){ try{ await keep.onSaved(data); }catch(e){ console.warn(e); } }
     { const mae = parseNum($('#btMae').value), ap = $('#btAp').checked, k = `btx:${data.id}`, cp = cfRead('pro'), cc = cfRead('con');
