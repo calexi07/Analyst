@@ -2444,6 +2444,18 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   @media (max-width:760px){ .wa-pane{ grid-template-columns:1fr; } }
   .pz-list{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
   .lt-list{ display:grid; gap:8px; }
+  /* minimal pair bar + one-row journal header */
+  .pbar{ display:flex; align-items:center; gap:8px; padding:6px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+  .pb-find{ display:flex; align-items:center; gap:8px; padding:7px 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font:inherit; font-weight:700; font-size:13px; cursor:pointer; min-width:180px; }
+  .pb-find kbd{ margin-left:auto; font-size:10.5px; padding:1px 6px; border-radius:5px; border:1px solid var(--line); color:var(--muted); font-family:inherit; }
+  .pb-rec{ display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; flex:1; } .pb-rec::-webkit-scrollbar{ display:none; }
+  .pb-p{ display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:9px; border:0; background:transparent; color:var(--muted); font:inherit; font-weight:800; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+  .pb-p:hover{ background:var(--surface-2); color:var(--ink); } .pb-p.on{ background:var(--surface-2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
+  .pb-d{ width:7px; height:7px; border-radius:50%; background:var(--muted); opacity:.5; } .pb-d.b-bullish{ background:var(--pos); opacity:1; } .pb-d.b-bearish{ background:var(--neg); opacity:1; } .pb-d.b-two-sided, .pb-d.b-neutral{ background:#FF9800; opacity:1; }
+  .pb-all{ padding:7px 12px; border-radius:10px; border:0; background:transparent; color:var(--muted); font:inherit; font-weight:700; font-size:12.5px; cursor:pointer; white-space:nowrap; } .pb-all:hover{ color:var(--ink); }
+  .jtop{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:12px 0 12px; }
+  .jtop .ptitle-row{ gap:4px; } .jt-pair{ font-size:28px !important; } .jt-sub{ display:grid; gap:2px; font-size:12.5px; font-weight:600; } .jt-sub .wa-head{ margin:0; }
+  .jt-right{ margin-left:auto; display:flex; gap:8px; align-items:center; }
   .wa-head{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px; font-size:12.5px; }
   .wa-last{ color:var(--muted); font-weight:600; } .wa-last b{ color:var(--ink); }
   .wa-flag{ font:inherit; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--pos); cursor:pointer; }
@@ -3131,7 +3143,17 @@ function curWeekRec(p){ const w = isoWeek(planDate()); return S.weekly.get(wk(p,
 function pairDiv(r){ const d = det(r); return d.base_score!=null && d.quote_score!=null ? Math.abs(d.base_score - d.quote_score) : null; }
 function renderStrip(){
   const nav = document.getElementById('pairs'); if(!nav) return;
-  const compact = ls.get('do_board_compact', window.innerWidth < 720), cw = isoWeek(planDate());
+  const compact = ls.get('do_board_compact2', true), cw = isoWeek(planDate());
+  /* minimal bar (default): find-pair button + the pairs you used last, each with a bias dot; "All pairs" opens the full board */
+  if(compact){
+    const rec = [S.pair, ...ls.get('do_recent_pairs', []).filter(x => x!==S.pair)].filter(x => allPairs().includes(x)).slice(0, 8); ls.set('do_recent_pairs', rec);
+    nav.innerHTML = `<div class="pbar"><button class="pb-find" id="boardPick" title="Find a pair (P)">${ico('search', 14)}<span>Find pair</span><kbd>P</kbd></button>
+      <div class="pb-rec">${rec.map(p => { const r = curWeekRec(p), b = r?.bias || 'none'; return `<button class="pb-p ${p===S.pair ? 'on' : ''}" data-pair="${p}" title="${p}${b!=='none' ? ' · ' + BIAS_LBL[b] : ''}"><i class="pb-d b-${b}"></i>${p}</button>`; }).join('')}</div>
+      <button class="pb-all" id="boardToggle">All pairs ▾</button></div>`;
+    nav.querySelectorAll('[data-pair]').forEach(b => b.onclick = () => selectPair(b.dataset.pair));
+    nav.querySelector('#boardToggle').onclick = () => { ls.set('do_board_compact2', false); renderStrip(); };
+    nav.querySelector('#boardPick').onclick = openPairPicker;
+    return; }
   const info = allPairs().map(p => { const r = curWeekRec(p); return { p, bias: r?.bias || 'none', conv: r?.conviction || '', div: pairDiv(r) }; });
   const byDiv = (a, b) => (b.div ?? -1) - (a.div ?? -1) || a.p.localeCompare(b.p);
   const chip = x => `<button class="pc b-${x.bias}" data-pair="${x.p}" aria-current="${x.p===S.pair}" title="${x.p}${x.bias!=='none' ? ` · ${BIAS_LBL[x.bias]}${x.conv ? ', '+CONV_LBL[x.conv] : ''}` : ''}${x.div!=null ? ` · divergence ${x.div}` : ''}">
@@ -3169,7 +3191,7 @@ function renderStrip(){
       </section>`).join('')}</div></div>`;
   }
   nav.querySelectorAll('[data-pair]').forEach(b => b.onclick = () => selectPair(b.dataset.pair));
-  nav.querySelector('#boardToggle').onclick = () => { ls.set('do_board_compact', !compact); renderStrip(); };
+  nav.querySelector('#boardToggle').onclick = () => { ls.set('do_board_compact2', true); renderStrip(); };
   nav.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { ls.set('do_board_mode', b.dataset.bm); renderStrip(); });
   nav.querySelector('#boardPick').onclick = openPairPicker;
   const strip = nav.querySelector('.bstrip'), curC = strip?.querySelector('[aria-current="true"]');
@@ -3283,20 +3305,14 @@ function renderJournal(){
   document.getElementById('main').innerHTML = `
     <div class="jr">
       <section>
-        <div class="flex flex-wrap items-end gap-x-5 gap-y-3 mb-4">
-          <div><div class="ptitle-row"><button class="ib" id="pPrev" aria-label="Previous pair" title="Previous pair">‹</button>
-              <button class="pairtitle ptitle-btn" id="pairPick" title="Switch pair (P)" style="--pc:${ccyCol(base(p))}">${FUT[p] ? `${p}<em> ${FUT[p].ccy}</em>` : `${base(p)}<em>${quote(p)}</em>`}<span class="ptitle-c">▾</span></button>
-              <button class="ib" id="pNext" aria-label="Next pair" title="Next pair">›</button></div>
-            <div class="muted mt-1" style="font-weight:600">${FUT[p] ? `${esc(FUT[p].name)} futures · tick ${FUT[p].tick} = $${FUT[p].tv}` : `${(CCY[base(p)]||[base(p)])[0]} / ${(CCY[quote(p)]||[quote(p)])[0]}`} · <span id="mStats"></span></div>
+        <div class="jtop">
+          <div class="ptitle-row"><button class="ib" id="pPrev" aria-label="Previous pair" title="Previous pair">‹</button>
+            <button class="pairtitle ptitle-btn jt-pair" id="pairPick" title="Switch pair (P)" style="--pc:${ccyCol(base(p))}">${FUT[p] ? `${p}<em> ${FUT[p].ccy}</em>` : `${base(p)}<em>${quote(p)}</em>`}<span class="ptitle-c">▾</span></button>
+            <button class="ib" id="pNext" aria-label="Next pair" title="Next pair">›</button></div>
+          <div class="jt-sub"><span class="muted">${FUT[p] ? `${esc(FUT[p].name)} futures` : `${(CCY[base(p)]||[base(p)])[0]} / ${(CCY[quote(p)]||[quote(p)])[0]}`} · <span id="mStats"></span></span>
             <div class="wa-head" id="waHead">${waHeadHtml(p)}</div></div>
-          <div class="flex items-center gap-2 ml-auto">
-            <div class="monthnav">
-              <button class="ib" id="mPrev" aria-label="Previous month">‹</button>
-              <div class="mlabel">${MONTHS[S.month.getMonth()]} ${S.month.getFullYear()}</div>
-              <button class="ib" id="mNext" aria-label="Next month">›</button>
-            </div>
-            <button class="btn btn-primary" id="goToday">Today</button>
-          </div>
+          <div class="jt-right"><div class="monthnav"><button class="ib" id="mPrev" aria-label="Previous month">‹</button><div class="mlabel">${MONTHS[S.month.getMonth()]} ${S.month.getFullYear()}</div><button class="ib" id="mNext" aria-label="Next month">›</button></div>
+            <button class="btn btn-primary" id="goToday">Today</button></div>
         </div>
         <div id="jrHero"></div>
         <div id="cal" class="cal"></div>
@@ -3346,7 +3362,7 @@ function calTradeState(p, ds){
    while off, the last analysis still stands and carries over day to day. A new analysis written after the flag clears it. */
 const waLast = p => { let best = null; for(const [k, v] of Object.entries(S.settings || {})){ if(!k.startsWith(`wa:${p}:`)) continue;
     for(const x of v?.versions || []) if(!best || (x.at || x.day) > (best.at || best.day)) best = x; }
-  const lg = waLegacyDay(p, iso(new Date())); return waNewer(best, lg && (!best || lg.day > best.day) ? lg : null) || best; };
+  const cur = waAt(p, iso(new Date())).v; return [best, cur].filter(Boolean).sort((a, b) => (b.at || b.day).localeCompare(a.at || a.day))[0] || null; };
 function waFlagOn(p){ const f = S.settings?.[`waflag:${p}`]; if(!f?.on) return null; const l = waLast(p); return l && (l.at || l.day + 'T00:00') > f.at ? null : f; }
 function calWaState(p, ds){ const v = waAt(p, ds).v, today = iso(new Date()), f = waFlagOn(p);
   if(v && v.day===ds && !(f && ds >= f.day)) return { k:'done', h:`<span class="c2 wa done" title="Analysis written this day">✓ A</span>` };
