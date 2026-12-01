@@ -2409,6 +2409,8 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .pz-tg{ display:grid; gap:4px; } .pz-t{ display:flex; align-items:center; gap:6px; font-size:13.5px; } .pz-t.hit{ opacity:.65; text-decoration:line-through; }
   .pz-ok{ color:#22AB94; font-weight:800; text-decoration:none; }
   .pz-trow{ display:grid; grid-template-columns:96px 1fr auto auto; gap:6px; align-items:center; }
+  .pz-tr{ display:flex; gap:6px; align-items:center; width:100%; text-align:left; margin-top:6px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font-size:13px; cursor:pointer; }
+  .pz-sec .vw-mh .btn + .btn{ margin-left:0; }
   .pz-hit{ font-size:12px; font-weight:700; display:flex; gap:4px; align-items:center; white-space:nowrap; }
 </style>
 </head>
@@ -3674,6 +3676,8 @@ function suNorm(x){
   return { ...x, targets: hasT ? [{ price:x.price ?? null, name:nm, hit:x.status==='hit' }] : [], ctx, inval: tgConf(x) ? (x.note || '') : '', imgs:['4h','1h'].map(t => x['img_' + t]).filter(Boolean) };
 }
 const suSt = s => TG_ST[s] || TG_ST.open;
+/* trades linked to a setup (trade_ids, plus the older single trade_id) */
+const suTrades = x => { const all = S.btAll || S.bt.rows; return [...new Set([...(x.trade_ids || []), x.trade_id].filter(v => v!=null))].map(id => all.get(id) || S.bt.rows.get(id)).filter(Boolean).sort((a, b) => String(a.day).localeCompare(String(b.day))); };
 const suPx = v => v!=null && v!=='' ? `<b class="num">${esc(String(v))}</b>` : '';
 function suCardHtml(x0, opts = {}){ const x = suNorm(x0), st = suSt(x.status), B = x.dir==='bull';
   return `<article class="pz-card ${x.dir ? 'pz-' + x.dir : ''} ${x.status==='open' ? '' : 'off'}" data-pz="${esc(x.key)}">
@@ -3684,13 +3688,13 @@ function suCardHtml(x0, opts = {}){ const x = suNorm(x0), st = suSt(x.status), B
     ${x.targets.length ? `<div class="pz-tg">${x.targets.map((t, i) => `<div class="pz-t ${t.hit ? 'hit' : ''}"><span>🎯 ${i + 1}</span>${suPx(t.price)}${t.name ? `<span>${t.price!=null && t.price!=='' ? '· ' : ''}${esc(t.name)}</span>` : ''}${t.hit ? '<span class="pz-ok">✓ hit</span>' : ''}</div>`).join('')}</div>` : ''}
     ${x.inval ? `<div class="wl-box wl-i"><b>✖ Invalidation</b>\n${esc(x.inval)}</div>` : ''}
     ${x.img && tvSnap(x.img) ? `<img class="wl-img" src="${esc(tvSnap(x.img))}" alt="Chart" loading="lazy">` : ''}
-    <div class="wl-foot"><span class="sp">📅 since ${esc(fmtDayShort(x.from))}</span>${opts.take && x.status==='open' ? '<button type="button" class="btn btn-primary" data-pztake>Take trade</button>' : ''}<button type="button" class="btn" data-pzopen>View / Edit</button></div>
+    <div class="wl-foot"><span class="sp">📅 since ${esc(fmtDayShort(x.from))}${suTrades(x).length ? ` · 📈 ${suTrades(x).length} trade${suTrades(x).length > 1 ? 's' : ''}` : ''}</span>${opts.take && x.status==='open' ? '<button type="button" class="btn btn-primary" data-pztake>Take trade</button>' : ''}<button type="button" class="btn" data-pzopen>View / Edit</button></div>
   </article>`; }
 const suVisDay = ds => x => x.from <= ds && (x.status==='open' || (x.closed || '') >= ds);
 const suList = (p, vis) => tgAll().filter(x => x.pair===p && vis(x)).sort((a, b) => (a.status==='open' ? 0 : 1) - (b.status==='open' ? 0 : 1) || ['daily','4h','1h'].indexOf(a.tf) - ['daily','4h','1h'].indexOf(b.tf) || a.from.localeCompare(b.from));
 function suSectionHtml(p, xs, ds){
   const n = xs.filter(x => x.status==='open').length;
-  return `<div class="vsec pz-sec" data-pzsec="${esc(p)}|${ds}"><div class="vw-mh"><h4>🎯 Setups <small class="muted">${n} active</small></h4><button type="button" class="btn btn-primary" data-pzadd>+ Add setup</button></div>
+  return `<div class="vsec pz-sec" data-pzsec="${esc(p)}|${ds}"><div class="vw-mh"><h4>🎯 Setups <small class="muted">${n} active</small></h4><button type="button" class="btn btn-primary" data-pzadd>+ Add setup</button><button type="button" class="btn" data-pztrade>+ Trade</button></div>
     ${xs.length ? `<div class="pz-list">${xs.map(x => suCardHtml(x)).join('')}</div>` : '<p class="muted" style="font-size:13px">No setups yet. They stay active from day to day until you validate or invalidate them.</p>'}</div>`; }
 /* analysis + setups, wired; rerender = what to redraw after a change */
 function bindWaSu(root, p, ds, rerender){
@@ -3698,6 +3702,7 @@ function bindWaSu(root, p, ds, rerender){
     sec.querySelectorAll('[data-waupd]').forEach(b => b.onclick = () => openWaDlg(pp, +y, +w, b.dataset.waupd, rerender));
     sec.querySelectorAll('[data-waview]').forEach(b => b.onclick = () => openWaDlg(pp, +y, +w, b.dataset.waview, null, true)); });
   if(ds) root.querySelectorAll('.wa-sec [data-tvpack]').forEach(bt => bt.onclick = () => tvPackDl(p, [ds]));
+  root.querySelectorAll('[data-pztrade]').forEach(b => b.onclick = () => { openBacktest(null, { pair:p, kind:'live', day:ds || iso(new Date()) }); document.getElementById('btDlg').addEventListener('close', () => rerender && rerender(), { once:true }); });
   root.querySelectorAll('[data-pzadd]').forEach(b => b.onclick = () => openSetupDlg(null, 'edit', rerender, { pair:p, from:ds || iso(new Date()) }));
   root.querySelectorAll('.pz-card').forEach(c => { const k = c.dataset.pz;
     c.addEventListener('click', ev => { if(ev.target.closest('button, a')) return; openSetupDlg(k, 'view', rerender); });
@@ -3705,7 +3710,7 @@ function bindWaSu(root, p, ds, rerender){
     c.querySelector('[data-pztake]')?.addEventListener('click', () => suTake(k, rerender)); });
 }
 function suTake(k, after){ const x = suNorm({ key:k, ...S.settings[k] });
-  openBacktest(null, { pair:x.pair, kind:'live', direction: x.dir==='bear' ? 'Short' : 'Long', result:'O', day:iso(new Date()), chart_url:x.img || '',
+  openBacktest(null, { pair:x.pair, kind:'live', setup:k, direction: x.dir==='bear' ? 'Short' : 'Long', result:'O', day:iso(new Date()), chart_url:x.img || '',
     notes:[x.ctx, x.targets.length ? 'Targets: ' + x.targets.map(t => [t.price, t.name].filter(v => v!=null && v!=='').join(' ')).join(' → ') : '', x.inval ? 'Invalidation: ' + x.inval : ''].filter(Boolean).join('\n'),
     onSaved: async t => { await saveSettingKey(k, { ...S.settings[k], trade_id:t.id }); toast('Trade saved'); after && after(); } }); }
 function openSetupDlg(k, mode = 'view', onDone, init){
@@ -3722,12 +3727,14 @@ function openSetupDlg(k, mode = 'view', onDone, init){
         <div><span class="kick">Targets</span>${x.targets.length ? x.targets.map((t, i) => `<div class="pz-t ${t.hit ? 'hit' : ''}" style="margin-top:6px"><span>🎯 ${i + 1}</span>${suPx(t.price)}${t.name ? `<span>${t.price!=null && t.price!=='' ? '· ' : ''}${esc(t.name)}</span>` : ''}
           <button type="button" class="bt ${t.hit ? '' : 'tg-ok'}" data-pzhit="${i}" style="margin-left:auto" title="${t.hit ? 'Mark not hit' : 'Target hit'}">${t.hit ? '↺' : '✓ Hit'}</button></div>`).join('') : '<p class="muted" style="margin:2px 0">No targets set.</p>'}</div>
         ${x.inval ? `<div class="wl-box wl-i"><b>✖ Invalidation</b>\n${esc(x.inval)}</div>` : ''}
+        ${suTrades(x).length ? `<div><span class="kick">Trades</span>${suTrades(x).map(t => `<button type="button" class="pz-tr" data-pztr="${t.id}">${t.direction==='Long' ? '▲' : '▼'} ${esc(fmtDayShort(t.day))}${t.entry_time ? ' ' + esc(t.entry_time.slice(0, 5)) : ''} · <b class="${t.result==='W' ? 'pos' : t.result==='L' ? 'neg' : ''}">${{ W:'Win', L:'Loss', BE:'BE', O:'Open' }[t.result] || '—'}</b>${t.r!=null ? ' · ' + (t.r > 0 ? '+' : '') + fmt(t.r, 1) + 'R' : ''}</button>`).join('')}</div>` : ''}
         ${[x.img, ...x.imgs].filter(Boolean).map(u => tvPrevHtml(u) || `<a class="tvlink" href="${esc(u)}" target="_blank" rel="noopener">Open on TradingView ↗</a>`).join('')}
       </div>
       <div class="dlg-foot">${x.status==='open' ? `<button type="button" class="btn" data-pzset="hit" style="color:#22AB94">✓ Validated</button><button type="button" class="btn" data-pzset="invalid" style="color:#F23645">✗ Invalidated</button><button type="button" class="btn" data-pztk>Take trade</button>` : `<button type="button" class="btn" data-pzset="open">↺ Reactivate</button>`}
         <button type="button" class="btn" id="suClose" style="margin-left:auto">Close</button><button type="button" class="btn btn-primary" id="suEdit">Edit</button></div>`;
     dlg.querySelector('#suClose').onclick = close;
     dlg.querySelector('#suEdit').onclick = () => openSetupDlg(k, 'edit', onDone);
+    dlg.querySelectorAll('[data-pztr]').forEach(b => b.onclick = () => { const t = suTrades(x).find(r => String(r.id)===b.dataset.pztr); if(t){ dlg.close(); openBacktest(t); } });
     dlg.querySelector('[data-pztk]')?.addEventListener('click', () => { dlg.close(); suTake(k, onDone); });
     dlg.querySelectorAll('[data-pzset]').forEach(b => b.onclick = async () => { const s2 = b.dataset.pzset, o = { ...suWrite(x), status:s2, closed: s2==='open' ? null : today }; delete o.auto;
       await saveSettingKey(k, o); openSetupDlg(k, 'view', onDone); });
@@ -3773,7 +3780,7 @@ function openSetupDlg(k, mode = 'view', onDone, init){
 /* store in the v2 shape (legacy fields dropped once rewritten) */
 function suWrite(x){ const o = { pair:x.pair, tf:x.tf, dir:x.dir || null, trend:x.trend || null, ctx:x.ctx || '', targets:x.targets || [], inval:x.inval || '', img:x.img || '', imgs:x.imgs || [],
   status:x.status || 'open', closed:x.closed || null, from:x.from, created:x.created || new Date().toISOString(), v:2 };
-  for(const f of ['trade_id','parent','origin','analysed']) if(x[f]!=null) o[f] = x[f];
+  for(const f of ['trade_id','trade_ids','parent','origin','analysed']) if(x[f]!=null) o[f] = x[f];
   return o; }
 
 /* targets per pair + timeframe, kept in do_settings as tg:<id>; an open target carries over day to day until you mark it hit or invalid */
@@ -7740,6 +7747,7 @@ function openBacktest(row, keep){
         <div class="tf-grid">
           <label><span class="lbl">Pair <em>*</em></span><select class="inp" id="btP">${[...new Set([...allPairs(), F.pair])].map(p => `<option ${p===F.pair ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
           <label><span class="lbl">Direction <em>*</em></span>${chips('dir', [['Long','▲ Long'],['Short','▼ Short']], F.direction)}</label>
+          <label class="tf-wide"><span class="lbl">Setup</span><select class="inp" id="btSu"></select></label>
           <label class="tf-wide"><span class="lbl">Result <em>*</em></span>${chips('res', [['W','✓ Win (TP)'],['L','✗ Loss (SL)'],['BE','= Break-even'],['O','◷ Still open']], F.result)}</label>
           <label><span class="lbl">R multiple</span><input class="inp num" id="btR" inputmode="decimal" value="${r.r ?? ''}" placeholder="+2 / −1 (auto from result)"></label>
         </div></section>
@@ -7780,7 +7788,16 @@ function openBacktest(row, keep){
       ${row ? '' : '<button type="button" class="btn" id="btNext">Save + next</button>'}<button type="submit" class="btn btn-primary">Save trade</button></div>
   </form>`;
   const $ = s => dlg.querySelector(s);
-  $('#btP').onchange = e => { F.pair = e.target.value; draw(); };
+  /* link the trade to one of your setups (kept in btx:<id>.setup and on the setup's trade_ids) */
+  const suPrev = btx.setup || null; let suSel = keep?.setup || suPrev || '';
+  const suFill = () => { const xs = tgAll().filter(x => x.pair===F.pair && (x.status==='open' || x.key===suSel || (x.closed || '') >= iso(new Date(Date.now() - 14 * 864e5))))
+      .map(x => ({ key:x.key, ...suNorm(x) })).sort((a, b) => (a.status==='open' ? 0 : 1) - (b.status==='open' ? 0 : 1) || b.from.localeCompare(a.from));
+    if(suSel && !xs.some(x => x.key===suSel)) suSel = '';
+    $('#btSu').innerHTML = `<option value="">— no setup —</option>` + xs.map(x => { const t0 = x.targets[0];
+      return `<option value="${esc(x.key)}" ${x.key===suSel ? 'selected' : ''}>${x.dir==='bull' ? '▲' : x.dir==='bear' ? '▼' : '•'} ${esc(TG_TFL[x.tf] || x.tf || '')}${x.trend ? ' · ' + (x.trend==='trend' ? 'Trend' : 'Countertrend') : ''}${t0 ? ' · 🎯 ' + esc([t0.price, t0.name].filter(v => v!=null && v!=='').join(' ')) : ''}${x.ctx ? ' · ' + esc(x.ctx.slice(0, 40)) : ''} · ${esc(fmtDayShort(x.from))}${x.status!=='open' ? ' (' + (x.status==='hit' ? 'validated' : 'invalidated') + ')' : ''}</option>`; }).join('');
+    $('#btSu').disabled = !xs.length; if(!xs.length) $('#btSu').innerHTML = `<option value="">No setups for ${esc(F.pair)} yet</option>`; };
+  $('#btSu').addEventListener('change', e => { suSel = e.target.value; const x = suSel && S.settings[suSel]; if(x && !row && x.dir){ F.direction = x.dir==='bear' ? 'Short' : 'Long'; draw(); } });
+  $('#btP').onchange = e => { F.pair = e.target.value; suFill(); draw(); };
   $('#btD').onchange = e => { F.day = e.target.value; draw(); };
   $('#btR').oninput = e => { e.target.dataset.touched = '1'; };
   const durUp = () => { const m = btDur($('#btD').value, $('#btT').value, $('#btXD').value, $('#btXT').value); $('#btDurO').textContent = m==null ? ($('#btXT').value ? 'exit before entry?' : '–') : durTxt(m); };
@@ -7821,13 +7838,15 @@ function openBacktest(row, keep){
     { const mae = parseNum($('#btMae').value), ap = $('#btAp').checked, k = `btx:${data.id}`, cp = cfRead('pro'), cc = cfRead('con');
       const xT = $('#btXT').value || null, xD = $('#btXD').value || (xT ? F.day : null);
       const htf = Object.fromEntries(HTF_TF.map(([t]) => [t, { url:$('#htfU-' + t).value.trim() || null, note:$('#htfN-' + t).value.trim() || null }]).filter(([, v]) => v.url || v.note));
-      if(mae!=null || ap || cp.length || cc.length || xT || Object.keys(htf).length || S.settings?.[k]) await saveSettingKey(k, { ...(S.settings?.[k] || {}), mae_r:mae ?? null, aplus:ap, conf_pro:cp, conf_con:cc, htf, exit_day:xD, exit_time:xT }); }
+      if(mae!=null || ap || cp.length || cc.length || xT || Object.keys(htf).length || suSel || S.settings?.[k]) await saveSettingKey(k, { ...(S.settings?.[k] || {}), mae_r:mae ?? null, aplus:ap, conf_pro:cp, conf_con:cc, htf, exit_day:xD, exit_time:xT, setup:suSel || null });
+      if(suPrev && suPrev!==suSel && S.settings[suPrev]) await saveSettingKey(suPrev, { ...S.settings[suPrev], trade_ids:(S.settings[suPrev].trade_ids || []).filter(t => t!==data.id) });
+      if(suSel && S.settings[suSel]){ const ids = new Set(S.settings[suSel].trade_ids || []); ids.add(data.id); await saveSettingKey(suSel, { ...S.settings[suSel], trade_ids:[...ids] }); } }
     if(next){ toast('Saved · next one'); openBacktest(null, { pair:F.pair, run:F.kind==='live' ? '' : rec.run, day:F.day, kind:F.kind }); renderMain(); return; }
     dlg.close(); renderMain(); toast('Saved');
   };
   $('#btForm').onsubmit = ev => { ev.preventDefault(); save(false); };
   $('#btNext')?.addEventListener('click', () => save(true));
-  draw(); tfState();
+  suFill(); draw(); tfState();
   if(!dlg.open) dlg.showModal();
   dlg.querySelector('.tf-body').scrollTop = 0;
 }
