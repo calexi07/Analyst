@@ -2444,6 +2444,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   @media (max-width:760px){ .wa-pane{ grid-template-columns:1fr; } }
   .pz-list{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
   .lt-list{ display:grid; gap:8px; }
+  .wa-prev{ border:1px dashed var(--line); border-radius:10px; padding:8px 12px; } .wa-prev summary{ cursor:pointer; } .wa-prev .wa-note{ font-size:13px; opacity:.8; margin-top:6px; }
   .wk2 [data-wkp]{ display:grid; gap:14px; } .wk2 [data-wkp][hidden]{ display:none; }
   .wk2 [data-wkp="fund"] > .vsec, .wk2 [data-wkp="fund"] > .wkhero{ margin:0; padding:14px 16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
   .wk2 > .wk-tabs{ justify-self:start; }
@@ -3679,6 +3680,8 @@ function openWaDlg(p, y, w, day, onDone, readOnly){
     dlg.querySelector('#waClose').onclick = () => dlg.close();
   } else {
     const val = (k, s) => src?.tf?.[k]?.[s] || { dir:null, note:'' };
+    /* a new update starts with empty notes and chart; the directions carry over and the previous notes are shown for reference */
+    const fresh = !mine && !!base, prevN = k => waNote(base?.tf?.[k]).trim();
     dlg.innerHTML = `<form method="dialog" id="waForm"><div class="dlg-head"><h2>${esc(p)} · Week ${w} analysis</h2>
         <p class="muted" style="margin:4px 0 0;font-weight:600">${mine ? 'Editing' : base ? 'Update' : 'Analysis'} for ${esc(fmtDayShort(day))}${!mine && base ? ` · starts from the ${esc(fmtDayShort(base.day))} version` : ''}</p></div>
       <div class="bt-form" style="padding:0 20px 14px">
@@ -3686,8 +3689,9 @@ function openWaDlg(p, y, w, day, onDone, readOnly){
         ${WA_TF.map(([k, l]) => `<div data-wapane="${k}" ${k===tab ? '' : 'hidden'} style="display:grid;gap:12px">
           ${WA_ST.map(([s, lab]) => { const o = val(k, s); return `<div class="wa-row" data-wast="${k}:${s}"><div class="wa-rh"><span class="lbl" style="margin:0">${l} · ${lab}</span>
               <div class="seg wa-dir" role="group">${Object.entries(WA_DIR).map(([dk, [dl]]) => `<button type="button" data-wad="${dk}" aria-pressed="${o.dir===dk}">${dl}</button>`).join('')}</div></div></div>`; }).join('')}
-          <label><span class="lbl">${l} notes</span><textarea class="inp" rows="4" data-wanote="${k}" placeholder="Swing, internal and fractal read on the ${l}">${esc(waNote(src?.tf?.[k]))}</textarea></label>
-          <label><span class="lbl">${l} TradingView link</span><input class="inp tv-in" data-waimg="${k}" type="url" value="${esc(src?.tf?.[k]?.img || '')}" placeholder="https://www.tradingview.com/x/…"></label>
+          ${fresh && (prevN(k) || base?.tf?.[k]?.img) ? `<details class="wa-prev"><summary><span class="kick">Previous ${l} · ${esc(fmtDayShort(base.day))}</span></summary>${prevN(k) ? `<p class="wa-note">${esc(prevN(k))}</p>` : ''}${base.tf[k].img ? `<a class="tvlink" href="${esc(base.tf[k].img)}" target="_blank" rel="noopener">Previous chart ↗</a>` : ''}</details>` : ''}
+          <label><span class="lbl">${l} notes${fresh ? ` · ${esc(fmtDayShort(day))}` : ''}</span><textarea class="inp" rows="4" data-wanote="${k}" placeholder="${fresh ? `What changed on the ${l} today` : `Swing, internal and fractal read on the ${l}`}">${fresh ? '' : esc(waNote(src?.tf?.[k]))}</textarea></label>
+          <label><span class="lbl">${l} TradingView link</span><input class="inp tv-in" data-waimg="${k}" type="url" value="${fresh ? '' : esc(src?.tf?.[k]?.img || '')}" placeholder="https://www.tradingview.com/x/…"></label>
         </div>`).join('')}
       </div>
       <div class="dlg-foot">${mine && vs.filter(x => !x.legacy).length ? `<button type="button" class="btn btn-danger" id="waDel" style="margin-right:auto">Delete this update</button>` : ''}<button type="button" class="btn" id="waCancel">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div></form>`;
@@ -3706,6 +3710,7 @@ function openWaDlg(p, y, w, day, onDone, readOnly){
       const tf = {}; let bad = false;
       for(const [k] of WA_TF){ const img = dlg.querySelector(`[data-waimg="${k}"]`).value.trim(); if(img && !/^https?:\/\//i.test(img)) bad = true;
         tf[k] = { img, note:dlg.querySelector(`[data-wanote="${k}"]`).value.trim() };
+        if(fresh && !tf[k].note && !img && base?.tf?.[k]){ tf[k].note = waNote(base.tf[k]).trim(); tf[k].img = base.tf[k].img || ''; }   /* a timeframe left empty in an update keeps its previous read */
         for(const [s] of WA_ST){ const r = dlg.querySelector(`[data-wast="${k}:${s}"]`), d = r.querySelector('[data-wad][aria-pressed="true"]')?.dataset.wad || null; tf[k][s] = { dir:d }; } }
       if(bad) return toast('Chart links must start with https://');
       const list = stored().filter(x => x.day!==day); list.push({ day, at:new Date().toISOString(), tf }); list.sort((a, b) => a.day.localeCompare(b.day));
