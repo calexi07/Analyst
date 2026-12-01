@@ -2412,6 +2412,13 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .pz-tr{ display:flex; gap:6px; align-items:center; width:100%; text-align:left; margin-top:6px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font-size:13px; cursor:pointer; }
   .pz-sec .vw-mh .btn + .btn{ margin-left:0; }
   [data-lvhide][hidden], [data-lvshow][hidden], [data-lvres][hidden]{ display:none !important; }
+  .cd-wa{ font-size:11px; line-height:1; padding:2px 4px; border-radius:6px; margin-left:4px; margin-right:auto; }
+  .cd-wa.new{ background:color-mix(in srgb,var(--accent, #c8f560) 30%,transparent); } .cd-wa.carry{ opacity:.55; } .cd-wa.none{ opacity:.18; filter:grayscale(1); }
+  .cd-tr{ font-size:11.5px; font-weight:800; padding:3px 7px; border-radius:7px; margin-top:4px; }
+  .cd-tr.in{ background:color-mix(in srgb,#2962FF 16%,transparent); color:#5B8DEF; } .cd-tr.run{ background:color-mix(in srgb,#FF9800 16%,transparent); color:#E08600; } .cd-tr.done{ background:var(--surface-2); color:var(--ink); }
+  .cd-pl{ margin-top:auto; align-self:flex-end; font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; font-family:'Bricolage Grotesque',sans-serif; }
+  .cd-pl.pos{ color:var(--pos); } .cd-pl.neg{ color:var(--neg); }
+  .cw-a{ font-size:10.5px; font-weight:700; opacity:.45; } .cw-a.on{ opacity:1; } .cw-a.carry{ opacity:.7; }
   .pz-hit{ font-size:12px; font-weight:700; display:flex; gap:4px; align-items:center; white-space:nowrap; }
 </style>
 </head>
@@ -3233,6 +3240,22 @@ function renderJournal(){
   renderCalendar(); renderPanel();
 }
 
+/* calendar: live-trade lifecycle on a day — entered / in trade (+ scale in) / closed, with the closed R */
+function calTradeState(p, ds){
+  const today = iso(new Date());
+  const L = [...(S.bt?.rows?.values() || [])].filter(t => t.pair===p && t.run===LIVE_RUN && t.day).map(t => { const x = S.settings?.[`btx:${t.id}`] || {}, closed = t.result && t.result!=='O';
+    return { t, exit: closed ? (x.exit_day && x.exit_day >= t.day ? x.exit_day : t.day) : null }; });
+  const entered = L.filter(o => o.t.day===ds && o.exit!==ds), closed = L.filter(o => o.exit===ds);
+  const running = L.filter(o => o.t.day < ds && (o.exit ? o.exit > ds : ds <= today));
+  const R = closed.reduce((a, o) => a + (Number(o.t.r) || 0), 0), dirOf = xs => xs.every(o => o.t.direction==='Long') ? '▲' : xs.every(o => o.t.direction==='Short') ? '▼' : '◆';
+  let h = '';
+  if(running.length) h += `<div class="cd-tr run">${dirOf(running)} In trade${entered.length ? ' + scale in' : ''}</div>`;
+  else if(entered.length) h += `<div class="cd-tr in">${dirOf(entered)} Entered${entered.length > 1 ? ' ×' + entered.length : ''}</div>`;
+  if(closed.length) h += `<div class="cd-tr done">✓ Closed trade${closed.length > 1 ? ' ×' + closed.length : ''}</div>`;
+  return { h, closed:closed.length, R, any: !!(running.length || entered.length || closed.length) }; }
+/* calendar: analysis written that day (new) / still active from an earlier day (carry) / none */
+function calWaMark(p, ds){ const v = waAt(p, ds).v; if(!v) return `<span class="cd-wa none" title="No analysis">📐</span>`;
+  return v.day===ds ? `<span class="cd-wa new" title="Analysis written this day">📐</span>` : `<span class="cd-wa carry" title="Analysis active since ${esc(fmtDayShort(v.day))}">📐</span>`; }
 function renderCalendar(){
   if(document.getElementById('deskGrid')) renderDeskGrid();
   if(document.getElementById('tdBoard')) renderTdBoard();
@@ -3246,6 +3269,7 @@ function renderCalendar(){
       <span class="cw-n">W${w.week}</span>
       <span class="cw-b">${wr?.bias ? BIAS_LBL[wr.bias] : '<span class="muted" style="font-weight:600">+ bias</span>'} ${convDots(wr?.conviction)}</span>
       ${re ? `<span class="cw-s ${sgn(re.sum)}">${pct(re.sum)}</span>` : ''}
+      ${(() => { const has = waVers(p, w.year, w.week).length, car = !has && waCarry(p, w.year, w.week); return `<span class="cw-a ${has ? 'on' : car ? 'carry' : ''}">${has ? '📐 Analysis' : car ? '📐 Carried' : '📐 No analysis'}</span>`; })()}
     </button>`;
     for(const dt of days){
       const ds = iso(dt), e = S.daily.get(dk(p, ds)) || {};
@@ -3255,15 +3279,12 @@ function renderCalendar(){
       const dres = rs.includes('W') && !rs.includes('L') ? 'W' : rs.includes('L') && !rs.includes('W') ? 'L' : rs.length && rs.every(r => r==='BE') ? 'BE' : '';
       const trade = trs.slice(0, 2).map(t => `<div class="cd-trade ${t.direction.toLowerCase()}">${t.direction==='Long' ? '▲' : '▼'}<span class="t-full"> ${t.direction}${t.setup_tf ? ' '+t.setup_tf : ''}</span>${t.result ? ` · ${t.result}` : ''}${t.pips!=null ? `<span class="t-full num"> · ${t.pips>0?'+':''}${fmt(t.pips,1)}p</span>` : ''}</div>`).join('')
         + (trs.length > 2 ? `<div class="cd-trade more">+${trs.length-2} more</div>` : '');
-      h += `<button class="cd ${dt.getMonth()!==m ? 'out':''} ${sel ? 'sel':''} ${ds===today ? 'today':''} ${dres ? 'res-'+dres : ''}" data-day="${ds}"
-          aria-label="${WD[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}${e.trade_status ? ', '+esc(e.trade_status) : ''}" aria-pressed="${sel}">
-        <div class="cd-top"><span class="cd-n">${dt.getDate()}</span>${e.daily_change!=null ? `<span class="cd-c ${sgn(e.daily_change)}">${pct(e.daily_change)}</span>` : ''}</div>
-        ${stBadge(e.trade_status)}
-        ${trade}${btChips(p, ds)}
-        ${!trs.length && hold[ds] ? `<div class="cd-hold ${hold[ds].t.direction.toLowerCase()} ${hold[ds].exit && hold[ds].t.result ? 'hx-'+hold[ds].t.result : ''}">${hold[ds].exit ? `⇥ Exit${hold[ds].t.result ? ' · '+hold[ds].t.result : ''}${hold[ds].t.pips!=null ? `<span class="t-full"> · ${hold[ds].t.pips>0?'+':''}${fmt(hold[ds].t.pips,1)}p</span>` : ''}` : `⋯ Holding <span class="t-full">${hold[ds].t.direction}</span>`}</div>` : ''}
-        ${e.action && !trs.length ? `<div class="cd-act">→ ${esc(e.action)}</div>` : ''}
-        <div class="cd-foot">${news.map(([c,n]) => `<span class="nchip" title="${esc(n.events)}">${c}</span>`).join('')}
-          ${e.id ? `<span class="odots" aria-hidden="true">${['daily_obs','h4_obs','h1_obs'].map(f => `<span class="${e[f] ? 'on':''}"></span>`).join('')}</span>` : ''}</div>
+      const ts = calTradeState(p, ds), cres = ts.closed ? (ts.R > 0 ? 'W' : ts.R < 0 ? 'L' : 'BE') : '';
+      h += `<button class="cd ${dt.getMonth()!==m ? 'out':''} ${sel ? 'sel':''} ${ds===today ? 'today':''} ${cres ? 'res-'+cres : ''}" data-day="${ds}"
+          aria-label="${WD[dt.getDay()]} ${dt.getDate()} ${MONTHS[dt.getMonth()]}" aria-pressed="${sel}">
+        <div class="cd-top"><span class="cd-n">${dt.getDate()}</span>${calWaMark(p, ds)}${e.daily_change!=null ? `<span class="cd-c ${sgn(e.daily_change)}">${pct(e.daily_change)}</span>` : ''}</div>
+        ${ts.h}
+        ${ts.closed ? `<div class="cd-pl ${ts.R > 0 ? 'pos' : ts.R < 0 ? 'neg' : ''}">${ts.R > 0 ? '+' : ''}${fmt(ts.R, ts.R % 1 ? 2 : 0)}R</div>` : ''}
       </button>`;
     }
   }
