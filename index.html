@@ -2444,6 +2444,9 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   @media (max-width:760px){ .wa-pane{ grid-template-columns:1fr; } }
   .pz-list{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
   .lt-list{ display:grid; gap:8px; }
+  .wk2 [data-wkp]{ display:grid; gap:14px; } .wk2 [data-wkp][hidden]{ display:none; }
+  .wk2 [data-wkp="fund"] > .vsec, .wk2 [data-wkp="fund"] > .wkhero{ margin:0; padding:14px 16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+  .wk2 > .wk-tabs{ justify-self:start; }
   .lt-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; width:100%; text-align:left; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); cursor:pointer; font-size:13.5px; border-left:4px solid var(--line); }
   .lt-row.long{ border-left-color:var(--pos); } .lt-row.short{ border-left-color:var(--neg); }
   .lt-dir{ font-weight:800; } .lt-st{ font-weight:800; padding:2px 8px; border-radius:999px; background:var(--surface); } .lt-st.pos{ color:var(--pos); } .lt-st.neg{ color:var(--neg); } .lt-st.run{ color:#E08600; }
@@ -4389,6 +4392,7 @@ function weekView(panel){
   const wkWaSu = waBlockHtml(p, y, w, null) + suSectionHtml(p, suList(p, tgVisRange(iso(days[0]), iso(days[4]))), wkRefDay(days));
   panel.innerHTML = `<div class="ps">
     ${panelHead(`Week ${w}`, `${p} · ${range}`)}
+    <div class="dv2 wk2">
     ${!r.id ? `${wkWaSu}<div class="empty" style="padding:18px"><p>No fundamental analysis for this week yet.</p><button class="btn btn-primary" id="startEdit">Add fundamentals</button></div>` : `
       <div class="seg wk-tabs" role="tablist" aria-label="Week view">
         <button type="button" data-wkt="tech" aria-pressed="${(S.wkTab || 'tech')==='tech'}">📐 Technical</button>
@@ -4430,7 +4434,7 @@ function weekView(panel){
     <div class="vsec"><button class="btn" id="wTvPack" title="The whole week: fundamentals, weekly + daily technical, targets, plans, daily checks">📋 TV · Analysis (whole week)</button> <button class="btn" id="wTvTrades" title="All live trades of the week, with their setups">📋 TV · Trades (whole week)</button></div>
     <div class="vsec"><h4>Days of the week ${tr.length ? `<span class="muted" style="font-weight:600;font-size:12px">· ${tr.filter(t=>t.result==='W').length}W / ${tr.filter(t=>t.result==='L').length}L</span>` : ''}</h4>${weekDays(p, days)}</div>
     ${r.review ? `<div class="vsec"><h4>Review</h4><p style="white-space:pre-line">${esc(r.review)}</p></div>` : ''}
-  </div>`;
+  </div></div>`;
   bindWeekNav(panel, y, w);
   panel.querySelectorAll('[data-wkt]').forEach(bt => bt.onclick = () => { S.wkTab = bt.dataset.wkt;
     panel.querySelectorAll('[data-wkt]').forEach(x => x.setAttribute('aria-pressed', String(x===bt)));
@@ -5940,11 +5944,11 @@ const btCls = x => x.result==='W' ? 'w' : x.result==='L' ? 'l' : 'be';
 function btChips(p, ds){ const a = btDay(p, ds); if(!a.length) return '';
   return a.slice(0, 2).map(x => `<div class="cd-bt ${btCls(x)}" title="Backtest${x.run ? ' · ' + esc(x.run) : ''}">🧪 ${btLbl(x)}</div>`).join('') + (a.length > 2 ? `<div class="cd-bt more">🧪 +${a.length - 2} more</div>` : ''); }
 /* day page: live trades of the day as compact rows (direction, status, time, prices, setup) */
-function liveRowsHtml(a){ return a.map(x => { const bx = S.settings?.[`btx:${x.id}`] || {}, su = bx.setup && S.settings[bx.setup] ? suNorm({ key:bx.setup, ...S.settings[bx.setup] }) : null;
+function liveRowsHtml(a, showDay){ return a.map(x => { const bx = S.settings?.[`btx:${x.id}`] || {}, su = bx.setup && S.settings[bx.setup] ? suNorm({ key:bx.setup, ...S.settings[bx.setup] }) : null;
   const st = { W:['Win','pos'], L:['Loss','neg'], BE:['Break-even',''], O:['Open','run'] }[x.result] || ['—',''];
   const px = [['Entry', x.entry], ['SL', x.sl], ['Exit', bx.exit_price]].filter(([, v]) => v!=null && v!=='');
   return `<button class="lt-row ${x.direction==='Long' ? 'long' : 'short'}" data-btopen="${x.id}">
-    <span class="lt-dir">${x.direction==='Long' ? '▲ Long' : '▼ Short'}</span><span class="lt-st ${st[1]}">${st[0]}${x.r!=null && x.result!=='O' ? ` · ${Number(x.r) > 0 ? '+' : ''}${fmt(Number(x.r), 1)}R` : ''}</span>
+    ${showDay ? `<b>${esc(fmtDayShort(x.day))}</b>` : ''}<span class="lt-dir">${x.direction==='Long' ? '▲ Long' : '▼ Short'}</span><span class="lt-st ${st[1]}">${st[0]}${x.r!=null && x.result!=='O' ? ` · ${Number(x.r) > 0 ? '+' : ''}${fmt(Number(x.r), 1)}R` : ''}</span>
     ${x.entry_time ? `<span class="muted">${esc(x.entry_time.slice(0, 5))}</span>` : ''}
     ${px.map(([l, v]) => `<span class="lt-px"><span class="muted">${l}</span> <b class="num">${esc(String(v))}</b></span>`).join('')}
     ${su ? `<span class="lt-su">🎯 ${su.dir==='bull' ? '▲' : su.dir==='bear' ? '▼' : ''} ${esc(TG_TFL[su.tf] || '')}${su.trend ? ' · ' + (su.trend==='trend' ? 'Trend' : 'Countertrend') : ''}</span>` : ''}</button>`; }).join(''); }
@@ -5954,6 +5958,7 @@ function btDayHtml(p, ds){ const a = btDay(p, ds); if(!a.length) return '';
   return `<div class="vsec"><h4>🧪 Trades</h4><div class="fc-chk">${a.map(x => `<button class="fc-ckb" data-btopen="${x.id}"><b class="${x.result==='W' ? 'pos' : x.result==='L' ? 'neg' : ''}">${btLbl(x)}</b>${x.entry_time ? `<span class="muted" style="font-size:12px">${esc(x.entry_time)}</span>` : ''}${(d => d!=null ? `<span class="muted" style="font-size:12px">⏱ ${durTxt(d)}</span>` : '')((S.settings?.[`btx:${x.id}`] || {}) && btDur(x.day, x.entry_time, S.settings?.[`btx:${x.id}`]?.exit_day, S.settings?.[`btx:${x.id}`]?.exit_time))}${x.run ? `<span class="muted" style="font-size:12px">${esc(x.run)}</span>` : ''}</button>`).join('')}</div></div>`; }
 function btWeekHtml(p, days){ const a = (days||[]).flatMap(d => btDay(p, iso(d))); if(!a.length) return '';
   const R = a.reduce((t, x) => t + (Number(x.r) || 0), 0), W = a.filter(x => x.result==='W').length, L = a.filter(x => x.result==='L').length;
+  if(a.every(x => x.run===LIVE_RUN)) return `<div class="vsec"><div class="vw-mh"><h4>📈 Trades <small class="muted">${a.length} · ${W}W / ${L}L · ${R >= 0 ? '+' : ''}${fmt(R, 1)}R</small></h4></div><div class="lt-list">${liveRowsHtml(a, true)}</div></div>`;
   return `<div class="vsec"><h4>🧪 Trades <span class="muted" style="font-weight:600;font-size:12px">· ${a.length} trade${a.length===1 ? '' : 's'} · ${W}W / ${L}L · ${R >= 0 ? '+' : ''}${fmt(R, 1)}R</span></h4><div class="fc-chk">${a.map(x => `<button class="fc-ckb" data-btopen="${x.id}"><b>${fmtDayShort(x.day)}</b><span class="${x.result==='W' ? 'pos' : x.result==='L' ? 'neg' : ''}" style="font-weight:700">${btLbl(x)}</span>${x.run ? `<span class="muted" style="font-size:12px">${esc(x.run)}</span>` : ''}</button>`).join('')}</div></div>`; }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-btopen]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); const r = S.bt.rows.get(b.dataset.btopen) || S.bt.rows.get(Number(b.dataset.btopen)); if(r) openBacktest(r); }, true);
 /* story/check blocks inside the journal: day page and week panel */
