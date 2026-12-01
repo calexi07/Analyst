@@ -2444,6 +2444,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   @media (max-width:760px){ .wa-pane{ grid-template-columns:1fr; } }
   .pz-list{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
   .lt-list{ display:grid; gap:8px; }
+  .pz-closed{ margin-top:10px; } .pz-closed summary{ cursor:pointer; padding:4px 0; } .pz-closed .pz-card{ opacity:.7; }
   .pz-hist{ display:grid; gap:6px; margin-top:6px; } .pz-h{ padding:8px 10px; border-radius:10px; background:var(--surface-2); font-size:13px; display:flex; gap:8px; flex-wrap:wrap; align-items:baseline; }
   .pz-h p{ margin:0; width:100%; white-space:pre-wrap; } .pz-ha{ font-weight:800; } .pz-h.validated .pz-ha, .pz-h.target_hit .pz-ha{ color:var(--pos); } .pz-h.invalidated .pz-ha{ color:var(--neg); }
   .pz-why{ display:grid; gap:6px; padding:10px; border-radius:12px; border:1px solid var(--line); background:var(--surface-2); } .pz-why[hidden]{ display:none; }
@@ -3762,7 +3763,9 @@ const suList = (p, vis) => tgAll().filter(x => x.pair===p && vis(x)).sort((a, b)
 function suSectionHtml(p, xs, ds){
   const n = xs.filter(x => x.status==='open').length;
   return `<div class="vsec pz-sec" data-pzsec="${esc(p)}|${ds}"><div class="vw-mh"><h4>🎯 Setups <small class="muted">${n} active</small></h4><button type="button" class="btn btn-primary" data-pzadd>+ Add setup</button><button type="button" class="btn" data-pztrade>+ Trade</button></div>
-    ${xs.length ? `<div class="pz-list">${xs.map(x => suCardHtml(x)).join('')}</div>` : '<p class="muted" style="font-size:13px">No setups yet. They stay active from day to day until you validate or invalidate them.</p>'}</div>`; }
+    ${(() => { const on = xs.filter(x => x.status==='open'), off = xs.filter(x => x.status!=='open');
+      return `${on.length ? `<div class="pz-list">${on.map(x => suCardHtml(x)).join('')}</div>` : `<p class="muted" style="font-size:13px;margin:0">${off.length ? 'No active setups.' : 'No setups yet. They stay active from day to day until you validate or invalidate them.'}</p>`}
+      ${off.length ? `<details class="pz-closed"><summary><span class="kick">Closed · ${off.length} (${off.filter(x => x.status==='hit').length} validated · ${off.filter(x => x.status==='invalid').length} invalidated)</span></summary><div class="pz-list">${off.map(x => suCardHtml(x)).join('')}</div></details>` : ''}`; })()}</div>`; }
 /* analysis + setups, wired; rerender = what to redraw after a change */
 function bindWaSu(root, p, ds, rerender){
   root.querySelectorAll('[data-wa]').forEach(sec => { const [pp, y, w] = sec.dataset.wa.split('|');
