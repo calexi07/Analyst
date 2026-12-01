@@ -2457,6 +2457,8 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .jtop{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:12px 0 12px; }
   .jtop .ptitle-row{ gap:4px; } .jt-pair{ font-size:28px !important; } .jt-sub{ display:grid; gap:2px; font-size:12.5px; font-weight:600; } .jt-sub .wa-head{ margin:0; }
   .jt-right{ margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .fav-btn{ border:0; background:transparent; font-size:22px; line-height:1; color:var(--muted); cursor:pointer; padding:2px 6px; } .fav-btn.on{ color:#FFC107; } .fav-btn:hover{ color:#FFC107; }
+  .pb-hint{ font-size:12px; color:var(--muted); font-weight:600; padding:0 8px; align-self:center; }
   .wa-head{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px; font-size:12.5px; }
   .wa-last{ color:var(--muted); font-weight:600; } .wa-last b{ color:var(--ink); }
   .wa-flag{ font:inherit; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--pos); cursor:pointer; }
@@ -3147,9 +3149,10 @@ function renderStrip(){
   const compact = ls.get('do_board_compact2', true), cw = isoWeek(planDate());
   /* minimal bar (default): find-pair button + the pairs you used last, each with a bias dot; "All pairs" opens the full board */
   if(compact){
-    const rec = [S.pair, ...ls.get('do_recent_pairs', []).filter(x => x!==S.pair)].filter(x => allPairs().includes(x)).slice(0, 8); ls.set('do_recent_pairs', rec);
+    const rec = favPairs().filter(x => allPairs().includes(x));
     nav.innerHTML = `<div class="pbar"><button class="pb-find" id="boardPick" title="Find a pair (P)">${ico('search', 14)}<span>Find pair</span><kbd>P</kbd></button>
-      <div class="pb-rec">${rec.map(p => { const r = curWeekRec(p), b = r?.bias || 'none'; return `<button class="pb-p ${p===S.pair ? 'on' : ''}" data-pair="${p}" title="${p}${b!=='none' ? ' · ' + BIAS_LBL[b] : ''}"><i class="pb-d b-${b}"></i>${p}</button>`; }).join('')}</div>
+      <div class="pb-rec">${rec.length ? rec.map(p => { const r = curWeekRec(p), b = r?.bias || 'none'; return `<button class="pb-p ${p===S.pair ? 'on' : ''}" data-pair="${p}" title="${p}${b!=='none' ? ' · ' + BIAS_LBL[b] : ''}"><i class="pb-d b-${b}"></i>${p}</button>`; }).join('')
+        : '<span class="pb-hint">☆ Star a pair (next to its name) to pin it here</span>'}</div>
       <button class="pb-all" id="boardToggle">All pairs ▾</button></div>`;
     nav.querySelectorAll('[data-pair]').forEach(b => b.onclick = () => selectPair(b.dataset.pair));
     nav.querySelector('#boardToggle').onclick = () => { ls.set('do_board_compact2', false); renderStrip(); };
@@ -3198,6 +3201,10 @@ function renderStrip(){
   const strip = nav.querySelector('.bstrip'), curC = strip?.querySelector('[aria-current="true"]');
   if(curC) strip.scrollLeft += curC.getBoundingClientRect().left - strip.getBoundingClientRect().left - strip.clientWidth/2 + curC.offsetWidth/2;
 }
+/* favourite pairs (do_settings favpairs, synced): pinned in the pair bar, toggled with the ☆ next to the pair name */
+const favPairs = () => (S.settings?.favpairs?.list || []).slice();
+async function toggleFav(p){ const l = favPairs(), on = !l.includes(p); await saveSettingKey('favpairs', { list: on ? [...l, p] : l.filter(x => x!==p) });
+  toast(on ? `${p} added to favourites` : `${p} removed from favourites`); renderStrip(); const b = document.getElementById('favBtn'); if(b){ b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; } }
 function tierIdx(x){ return ['high','medium','low',''].indexOf(x.conv); }
 function renderMain(){
   setTimeout(() => hlBadge(S.hlMiss || 0), 0);
@@ -3309,7 +3316,8 @@ function renderJournal(){
         <div class="jtop">
           <div class="ptitle-row"><button class="ib" id="pPrev" aria-label="Previous pair" title="Previous pair">‹</button>
             <button class="pairtitle ptitle-btn jt-pair" id="pairPick" title="Switch pair (P)" style="--pc:${ccyCol(base(p))}">${FUT[p] ? `${p}<em> ${FUT[p].ccy}</em>` : `${base(p)}<em>${quote(p)}</em>`}<span class="ptitle-c">▾</span></button>
-            <button class="ib" id="pNext" aria-label="Next pair" title="Next pair">›</button></div>
+            <button class="ib" id="pNext" aria-label="Next pair" title="Next pair">›</button>
+            <button class="fav-btn ${favPairs().includes(p) ? 'on' : ''}" id="favBtn" title="Favourite: pin this pair in the top bar">${favPairs().includes(p) ? '★' : '☆'}</button></div>
           <div class="jt-sub"><span class="muted">${FUT[p] ? `${esc(FUT[p].name)} futures` : `${(CCY[base(p)]||[base(p)])[0]} / ${(CCY[quote(p)]||[quote(p)])[0]}`} · <span id="mStats"></span></span>
             <div class="wa-head" id="waHead">${waHeadHtml(p)}</div></div>
           <div class="jt-right"><div class="monthnav"><button class="ib" id="mPrev" aria-label="Previous month">‹</button><div class="mlabel">${MONTHS[S.month.getMonth()]} ${S.month.getFullYear()}</div><button class="ib" id="mNext" aria-label="Next month">›</button></div>
@@ -3334,6 +3342,7 @@ function renderJournal(){
   document.getElementById('mPrev').onclick = () => shift(-1);
   document.getElementById('mNext').onclick = () => shift(1);
   document.getElementById('goToday').onclick = () => selectDay(defaultDay());
+  document.getElementById('favBtn').onclick = () => toggleFav(p);
   { const bindFlag = () => { const b = document.getElementById('waFlag'); if(!b) return; b.onclick = async () => { const k = `waflag:${p}`, on = !waFlagOn(p);
       await saveSettingKey(k, on ? { on:true, day:iso(new Date()), at:new Date().toISOString() } : { on:false, at:new Date().toISOString() });
       document.getElementById('waHead').innerHTML = waHeadHtml(p); bindFlag(); renderCalendar(); toast(on ? `${p}: marked for re-analysis` : `${p}: last analysis still stands`); }; };
