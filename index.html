@@ -2444,6 +2444,12 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   @media (max-width:760px){ .wa-pane{ grid-template-columns:1fr; } }
   .pz-list{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
   .lt-list{ display:grid; gap:8px; }
+  .wa-head{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px; font-size:12.5px; }
+  .wa-last{ color:var(--muted); font-weight:600; } .wa-last b{ color:var(--ink); }
+  .wa-flag{ font:inherit; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--pos); cursor:pointer; }
+  .wa-flag.on{ color:#E08600; border-color:color-mix(in srgb,#FF9800 60%,transparent); background:color-mix(in srgb,#FF9800 12%,transparent); }
+  .c2.wa.carry{ background:var(--surface-2); color:var(--muted); cursor:pointer; }
+  .cd2.wa-carry{ border-style:solid; border-color:var(--line); }
   /* calendar v3: compact, fits one screen */
   .jr .cal{ grid-template-columns:64px repeat(5,minmax(0,1fr)); gap:5px; }
   .jr .cal-h{ font-size:10px; padding:0; }
@@ -3281,7 +3287,8 @@ function renderJournal(){
           <div><div class="ptitle-row"><button class="ib" id="pPrev" aria-label="Previous pair" title="Previous pair">‹</button>
               <button class="pairtitle ptitle-btn" id="pairPick" title="Switch pair (P)" style="--pc:${ccyCol(base(p))}">${FUT[p] ? `${p}<em> ${FUT[p].ccy}</em>` : `${base(p)}<em>${quote(p)}</em>`}<span class="ptitle-c">▾</span></button>
               <button class="ib" id="pNext" aria-label="Next pair" title="Next pair">›</button></div>
-            <div class="muted mt-1" style="font-weight:600">${FUT[p] ? `${esc(FUT[p].name)} futures · tick ${FUT[p].tick} = $${FUT[p].tv}` : `${(CCY[base(p)]||[base(p)])[0]} / ${(CCY[quote(p)]||[quote(p)])[0]}`} · <span id="mStats"></span></div></div>
+            <div class="muted mt-1" style="font-weight:600">${FUT[p] ? `${esc(FUT[p].name)} futures · tick ${FUT[p].tick} = $${FUT[p].tv}` : `${(CCY[base(p)]||[base(p)])[0]} / ${(CCY[quote(p)]||[quote(p)])[0]}`} · <span id="mStats"></span></div>
+            <div class="wa-head" id="waHead">${waHeadHtml(p)}</div></div>
           <div class="flex items-center gap-2 ml-auto">
             <div class="monthnav">
               <button class="ib" id="mPrev" aria-label="Previous month">‹</button>
@@ -3295,7 +3302,8 @@ function renderJournal(){
         <div id="cal" class="cal"></div>
         <div class="legend">
           <span class="c2 wa done">✓ A</span><span>analysis written</span>
-          <span class="c2 wa todo">＋ A</span><span>not written · tap to write</span>
+          <span class="c2 wa carry">↻ A</span><span>previous analysis still stands</span>
+          <span class="c2 wa todo">＋ A</span><span>needs analysis · tap to write</span>
           <span class="c2 su">🎯2</span><span>active setups</span>
           <span class="c2 tr in">▲ Entry</span><span class="c2 tr run">▲ In trade</span><span class="c2 tr done pos">✓ +2R</span><span>trades</span>
         </div>
@@ -3309,6 +3317,10 @@ function renderJournal(){
   document.getElementById('mPrev').onclick = () => shift(-1);
   document.getElementById('mNext').onclick = () => shift(1);
   document.getElementById('goToday').onclick = () => selectDay(defaultDay());
+  { const bindFlag = () => { const b = document.getElementById('waFlag'); if(!b) return; b.onclick = async () => { const k = `waflag:${p}`, on = !waFlagOn(p);
+      await saveSettingKey(k, on ? { on:true, day:iso(new Date()), at:new Date().toISOString() } : { on:false, at:new Date().toISOString() });
+      document.getElementById('waHead').innerHTML = waHeadHtml(p); bindFlag(); renderCalendar(); toast(on ? `${p}: marked for re-analysis` : `${p}: last analysis still stands`); }; };
+    bindFlag(); }
   document.getElementById('cal').addEventListener('click', ev => {
     const d = ev.target.closest('[data-day]'); if(d) return selectDay(d.dataset.day);
     const w = ev.target.closest('[data-week]'); if(w){ const [y,n] = w.dataset.week.split('|').map(Number); selectWeek(y,n); }
@@ -3330,14 +3342,25 @@ function calTradeState(p, ds){
   if(closed.length) h += `<span class="c2 tr done ${R > 0 ? 'pos' : R < 0 ? 'neg' : ''}" title="Closed trade${closed.length > 1 ? 's' : ''}">✓ ${R > 0 ? '+' : ''}${fmt(R, R % 1 ? 1 : 0)}R</span>`;
   return { h, closed:closed.length, R, any: !!(running.length || entered.length || closed.length) }; }
 /* calendar: analysis written that day (new) / still active from an earlier day (carry) / none */
-function calWaState(p, ds){ const v = waAt(p, ds).v, today = iso(new Date());
-  if(v && v.day===ds) return { k:'done', h:`<span class="c2 wa done" title="Analysis written this day">✓ A</span>` };
+/* "needs re-analysis" flag per pair (do_settings waflag:<pair>): while on, days from the flag day without a new analysis are to-do;
+   while off, the last analysis still stands and carries over day to day. A new analysis written after the flag clears it. */
+const waLast = p => { let best = null; for(const [k, v] of Object.entries(S.settings || {})){ if(!k.startsWith(`wa:${p}:`)) continue;
+    for(const x of v?.versions || []) if(!best || (x.at || x.day) > (best.at || best.day)) best = x; }
+  const lg = waLegacyDay(p, iso(new Date())); return waNewer(best, lg && (!best || lg.day > best.day) ? lg : null) || best; };
+function waFlagOn(p){ const f = S.settings?.[`waflag:${p}`]; if(!f?.on) return null; const l = waLast(p); return l && (l.at || l.day + 'T00:00') > f.at ? null : f; }
+function calWaState(p, ds){ const v = waAt(p, ds).v, today = iso(new Date()), f = waFlagOn(p);
+  if(v && v.day===ds && !(f && ds >= f.day)) return { k:'done', h:`<span class="c2 wa done" title="Analysis written this day">✓ A</span>` };
   if(ds > today) return { k:'future', h:'' };
-  return { k: v ? 'carry' : 'none', h:`<span class="c2 wa todo" data-wanew="${ds}" title="${v ? `No update this day (using ${esc(fmtDayShort(v.day))}) · tap to write it` : 'No analysis · tap to write it'}">＋ A</span>` }; }
+  if(v && !(f && ds >= f.day)) return { k:'carry', h:`<span class="c2 wa carry" data-wanew="${ds}" title="The ${esc(fmtDayShort(v.day))} analysis still stands · tap to write an update">↻ A</span>` };
+  return { k:'none', h:`<span class="c2 wa todo" data-wanew="${ds}" title="${v ? 'Marked for re-analysis · tap to write it' : 'No analysis · tap to write it'}">＋ A</span>` }; }
+/* header line: last analysis update + the re-analysis switch */
+function waHeadHtml(p){ const l = waLast(p), f = waFlagOn(p);
+  const when = l ? `${fmtDayShort(l.day)}${l.at ? ' · ' + new Date(l.at).toLocaleTimeString('ro-RO', { hour:'2-digit', minute:'2-digit' }) : ''}` : 'never';
+  return `<span class="wa-last">📐 Last analysis: <b>${esc(when)}</b></span><button type="button" class="wa-flag ${f ? 'on' : ''}" id="waFlag" title="${f ? 'Marked: the next days need a new analysis · click to clear' : 'The last analysis still stands · click if the pair needs a new one'}">${f ? '⚑ Needs re-analysis' : '✓ Analysis still valid'}</button>`; }
 function calWaMark(p, ds){ return ''; }
 /* click on "+ Write/Update analysis" in a calendar day opens the editor for that day directly */
 document.addEventListener('click', ev => { const t = ev.target.closest('[data-wanew]'); if(!t) return; ev.preventDefault(); ev.stopPropagation();
-  const ds = t.dataset.wanew, k = isoWeek(parseISO(ds)); openWaDlg(S.pair, k.year, k.week, ds, () => { renderCalendar(); if(S.sel?.type) renderPanel(); }); }, true);
+  const ds = t.dataset.wanew, k = isoWeek(parseISO(ds)); openWaDlg(S.pair, k.year, k.week, ds, () => { renderCalendar(); const h = document.getElementById('waHead'); if(h){ h.innerHTML = waHeadHtml(S.pair); renderMain(); } if(S.sel?.type) renderPanel(); }); }, true);
 function renderCalendar(){
   if(document.getElementById('deskGrid')) renderDeskGrid();
   if(document.getElementById('tdBoard')) renderTdBoard();
@@ -3351,7 +3374,7 @@ function renderCalendar(){
       <span class="cw-n">W${w.week}</span>
       ${re ? `<span class="cw-s ${sgn(re.sum)}">${pct(re.sum)}</span>` : ''}
       ${(() => { const t = iso(new Date()), past = days.map(iso).filter(x => x <= t); if(!past.length) return '';
-        const done = past.filter(x => calWaState(p, x).k==='done').length; return `<span class="cw-a ${done===past.length ? 'on' : done ? 'part' : ''}" title="Days with analysis written">A ${done}/${past.length}</span>`; })()}
+        const done = past.filter(x => calWaState(p, x).k!=='none').length; return `<span class="cw-a ${done===past.length ? 'on' : done ? 'part' : ''}" title="Days covered by a valid analysis (written or still standing)">A ${done}/${past.length}</span>`; })()}
     </button>`;
     for(const dt of days){
       const ds = iso(dt), e = S.daily.get(dk(p, ds)) || {};
@@ -3442,11 +3465,11 @@ function journalHero(p){
   const open = [...S.trades.values()].filter(e => e.pair===p && e.direction && !e.result && !e.exit_date), olv = open.map(e => livePL(e)).filter(Boolean), oR = olv.reduce((t, x) => t + x.R, 0);
   const b = wr?.bias, arrow = b==='bullish' ? '▲' : b==='bearish' ? '▼' : '◆';
   const tk = isoWeek(new Date()), wDays = [0,1,2,3,4].map(i => { const d0 = mondayOf(tk.year, tk.week); d0.setDate(d0.getDate() + i); return iso(d0); }).filter(x => x <= iso(new Date()));
-  const waDone = wDays.filter(x => calWaState(p, x).k==='done').length, nSu = suList(p, x => x.status==='open').length;
+  const waDone = wDays.filter(x => calWaState(p, x).k!=='none').length, nSu = suList(p, x => x.status==='open').length;
   const pill = (cls, lbl, val, sub, attr = '') => `<div class="jp ${cls}" ${attr}><span class="kick">${lbl}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
   return `<section class="jh2">
     ${pill('b-' + (b || 'none'), `W${k.week} bias`, `${arrow} ${b ? BIAS_LBL[b] : 'No bias'}`, [wr?.conviction ? esc(wr.conviction) : '', d.base_score!=null && d.quote_score!=null ? `${base(p)} ${d.base_score > 0 ? '+' : ''}${d.base_score} vs ${quote(p)} ${d.quote_score > 0 ? '+' : ''}${d.quote_score}` : ''].filter(Boolean).join(' · '))}
-    ${pill(wDays.length && waDone===wDays.length ? 'up' : wDays.length ? 'warn' : '', 'Analysis · this week', `${waDone}/${wDays.length || 0}`, 'days written')}
+    ${pill(wDays.length && waDone===wDays.length ? 'up' : wDays.length ? 'warn' : '', 'Analysis · this week', `${waDone}/${wDays.length || 0}`, 'days covered')}
     ${pill(nSu ? 'up' : '', 'Setups', nSu || '–', nSu ? 'active' : 'none active')}
     ${pill(tr.length ? (R >= 0 ? 'up' : 'dn') : '', `Trades · ${MONTHS[m].slice(0, 3)}`, tr.length ? `${R >= 0 ? '+' : ''}${fmt(R, 2)}R` : '–', tr.length ? `${W}W / ${L}L` : 'no closed trades')}
     ${pill(checked.length ? (hits / checked.length >= .5 ? 'up' : 'dn') : '', 'Bias hit · 8 wks', checked.length ? Math.round(hits / checked.length * 100) + '%' : '–', `<span class="jh-dots">${hist.map(h => `<button class="jh-d ${h.hit==null ? '' : h.hit ? 'ok' : 'no'}" data-jhw="${h.kk.year}|${h.kk.week}" title="W${h.kk.week}: ${h.bias ? BIAS_LBL[h.bias] : 'no bias'}${h.re ? ' · ' + pct(h.re.sum) : ''}"></button>`).join('')}</span>`)}
