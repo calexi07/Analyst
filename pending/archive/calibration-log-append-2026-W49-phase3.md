@@ -1,0 +1,32 @@
+
+## 2026-W49 — PHASE 3 weekly review (review cutoff 2026-12-05 ~08:04 Europe/Bucharest = 06:04 UTC; automatic scheduled run)
+- Inputs: frozen archive/vintage-2026-W49-phase1.json and archive/vintage-2026-W49-final.json (FINAL = PHASE 1), read from Project knowledge; raw values recomputed from the frozen factors (match); Daily Observer JSONs imports/2026-W49-phase1.json (654f9d7a…) and imports/2026-W49-final.json (523e962b…) re-verified. W44–W47 FINAL vintages and W44–W46 prices from engine/archive; W47 prices from exports/price-action-2026-W47.json (SHA 44887cf4…, re-verified); W48 prices from the repo export (regenerated 2026-11-28T13:23Z, SHA 587e9182…; values spot-checked equal to archive/prices-2026-W48.json). Daily Observer export v2 exports/price-action-2026-W49.json generated 2026-12-05T03:47:39.372Z (file SHA-256 e1770a4f5d735a04c8d5ee673ea50be2db036ea39e1def66320118fc88bd51c5); export and fx-vol-latest (baseline_friday 2026-12-04) already current — no workflow dispatch needed. No vintage, score or JSON was changed.
+- Export validation: 29 instruments × 5/5 sessions, ISO week 49, no duplicates, week totals = sums — PASS. pairs_not_logged = ['6B','6E'] (futures codes, not engine instruments). 2 decimals. Triangular check FAIL vs 0.05% (minor, rounding): GBPNZD +0.075%, GBPCHF −0.065%, CADJPY +0.058%, CADCHF −0.051%; 17 of 21 ≤ 0.05%; max daily 0.039 pp; NZDCHF clean (−0.013%). Archived as archive/prices-2026-W49.json (SHA-256 77312c8a2c71c42f825994def50437d7433ec43154a64c8351a4b460b1e79fdd).
+- Track A, 1-week (insufficient sample throughout):
+  - Realised strength (7 crosses): CAD +1.12%, USD +1.00%, JPY +0.16%, GBP +0.04%, AUD -0.12%, EUR -0.14%, NZD -0.83%, CHF -1.25%.
+  - Spearman ρ: FINAL +0.18 = PHASE 1; single-week permutation p = 0.34. Mean ρ across live vintages (W44–W49 FINAL: -0.12, -0.47, +0.18, -0.19, -0.08, +0.18) = -0.08, permutation p = 0.69 (n = 6).
+  - Top-3 minus bottom-3 (ties pro rata): +0.63%.
+  - Directional FX pairs (uncalibrated σ, flat ±0.25σu): 12 hit / 6 miss / 5 flat (medium 5/0/0; low 7/6/5; no high). Misses (all CAD leg): EURCAD, GBPCAD, AUDCAD, NZDCAD (−1.43σu), CADJPY, CADCHF (+1.70σu). XAUUSD two-sided, +3.80% (not scored). Yahoo-σ supplementary: 13/6/4.
+  - 2-week, W48 FINAL (23 Nov – 4 Dec): ρ +0.16; pairs 6/7/0 (σu·√2). 2-week mean W44–W48 -0.12.
+  - 4-week, W46 FINAL (9 Nov – 4 Dec): ρ +0.09; pairs 10/12/0 (σu·√4); 4-week mean W44–W46 -0.06.
+  - Benchmarks ρ: carry (R1) +0.16; equal-weight +0.18; persistence (W48 realised) +0.10; momentum (W45–W48) +0.40.
+  - Momentum overlay 4-week (W46–W49, σu·√4): USD +1.13, CAD +0.78, JPY +0.46, GBP -0.19, EUR -0.24, NZD -0.33, CHF -0.73, AUD -0.88.
+- Shadow slow bias (shadow, not published; first live week of W49–W56): S-slow W49 = USD +7, EUR -2, GBP +7, JPY -5, CHF -4, CAD -4, AUD +9, NZD +0; 1-week ρ -0.04 vs live +0.18; pair sign-hit 11/19 vs live 14/23; bias changes vs W48 3 vs live 10. Variant B: ρ -0.01, 12/22, 5 changes. 4-week (W46 vintage): slow ρ +0.12 (13/24) vs live +0.09 (10/22). Insufficient sample.
+- Attribution (post-cutoff explanations; P3-S1–S21 in the report = W49 checks-log C-items + two Friday pages):
+  - CAD (−6 rank 8 → rank 1, +1.12%): N1 — Q3 GDP +2.2% vs ~1.5% (30 Nov), BoC 9 Dec hike odds ~83% → ~90% (resolving the cutoff's 46%/~80% conflict hawkishly), November LFS +24k / 6.4% (4 Dec). Oil inactive (Brent ~$93 vs $95.44 baseline). Second week running as strongest currency while scored weakest.
+  - AUD (+4 rank 2 → rank 5, −0.12%): N1 — Q3 GDP 0.3% vs 0.5% (written invalidation met), Bullock 'restrictive'; Friday −0.67.
+  - Pairs ≥1σu against bias: NZDCAD (N1: CAD data + GDT event 417, no NZ coalition) and CADCHF (N1: CAD data; CHF soft CPI m/m, calm markets vs G1 +2 — I note on regime lag).
+  - Friday: US payrolls −6k vs +90k (revisions −78k), wages 3.0% y/y; December Fed still fully priced, January 67%.
+  - No M. I notes: G1 regime −2 with VIX already < 25 at the cutoff (CHF G1 +2); Ueda speech scored R2 vs R3 without post-event pricing.
+- §8.4 reviews: no currency ≥1σu against its bias three weeks running (CAD W47–W49: −0.06, −0.57, −0.93σu). Recurrence counts: N1 on G1 stays 3 of 4 (measured regime flip to be confirmed at W50 PHASE 1); N1 on factor N1 stays 3 of 4 (no oil reversal); N1 on R2 at a CRITICAL meeting stays 3 (none in W49). Nothing proposed.
+- Intermediary checks (CHECK.md §5; 10 W49 checks; 46 distinct runs W46–W49, correlated — descriptive): 5 right / 0 wrong / 0 flat (JPY INVALIDATED bullish C2 +0.16%; EURJPY → bearish C2 −0.27%; CHFJPY → bearish C2 −1.25%; CAD WEAKENED toward stronger C3 +0.94%; AUD INVALIDATED C6 −0.39%).
+- Calibration hypotheses (no change; 6 of 26 live vintages):
+  - H14 (new): CAD scored weakest, strongest two weeks running (W48 oil/tariff relief, W49 GDP/BoC/LFS); watch for a third.
+  - H8: oil drifted lower; CAD ignored N1 −2 entirely.
+  - H6: regime −2 at a cutoff with VIX 23.8; VIX ~19 in-week; CHF last with G1 +2 — confirm the flip from closes at W50.
+  - H12: USD R2 +1 at ~96–100% December pricing; USD 2nd this week (W48 5th) — mixed.
+  - H11: AUD judgement R2 +1 exposed again (GDP miss).
+  - H1: W50 holds RBA 8 Dec, FOMC/BoC/RBNZ 9 Dec, SNB 10 Dec — PHASE 1 must record pricing, dispersion and vote-split risk.
+- Handoff for W50 (7–11 Dec): frozen W49 FINAL factors, re-check list, disproof questions and catalyst checklist — in the report.
+- Deliverables: claude/Forex_Fundamental_Bias_Engine_2026-12-05_Week49_PHASE3_WEEKLY_REVIEW.html (SHA 5808fe783c867173…) + _EASY; TradingView Week 49 page republished with the 🏁 Wrap-up tab (29 notes, 8-word overlap check 0; artifact version 12; text claude/tradingview/tv-2026-W49-wrapup.md).
+- Storage: Project knowledge was 2.05 MB of 2.0 MB at the start of this run; the Project save was refused (over the size cap). This entry, archive/prices-2026-W49.json, both reports and the wrap-up text were committed to calexi07/Analyst under pending/ (same relative paths) and must be copied into Project knowledge once space is freed.
