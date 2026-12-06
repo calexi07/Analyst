@@ -16,3 +16,4 @@ They are not part of engine/ (the frozen byte-for-byte archive).
   archive/vintage-2026-W50-final.json, archive/dobs-2026-W50-final.json (= imports/2026-W50-final.json, SHA-256 1c87c3dd…), archive/calibration-log-append-2026-W50-final.md (append to archive/calibration-log.md),
   claude/Forex_Fundamental_Bias_Engine_2026-12-06_Week50_FINAL_DELTA.html + _EASY.html, claude/discord/discord-bias.json (= exports/discord-bias.json), claude/tradingview/tv-2026-W50.md, claude/tradingview/vol-2026-W50.json.
 - Result: no correction, PHASE 1 promoted to FINAL.
+- TradingView Ideas Week 50: artifact https://claude.ai/artifact/EwpaL5ngrE7jNdNAgUMzhg (created by the W50 PHASE 2 run, 6 Dec 2026) — add this line to claude/prompts/TV_POSTS.md §7 if the Project save was refused.
