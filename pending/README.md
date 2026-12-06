@@ -10,3 +10,9 @@ They are not part of engine/ (the frozen byte-for-byte archive).
   archive/vintage-2026-W50-phase1.json, archive/dobs-2026-W50-phase1.json (= imports/2026-W50-phase1.json, SHA-256 ffdfd323…), archive/calibration-log-append-2026-W50-phase1.md (append to archive/calibration-log.md),
   claude/Forex_Fundamental_Bias_Engine_2026-12-05_Week50_PHASE1.html + _EASY.html, claude/discord/discord-bias.json (= exports/discord-bias.json).
 - The Phase 2 delta check needs archive/vintage-2026-W50-phase1.json: read it from pending/archive/ until it is moved into Project knowledge.
+
+## 2026-W50 — PHASE 2 delta check / FINAL (Sun 6 Dec 2026 10:53 Europe/Bucharest = 08:53 UTC; automatic scheduled run)
+- Project knowledge still over its cap (2.05 MB of 2.0 MB); the Project save of archive/vintage-2026-W50-final.json was refused. Files kept here at their intended Project paths:
+  archive/vintage-2026-W50-final.json, archive/dobs-2026-W50-final.json (= imports/2026-W50-final.json, SHA-256 1c87c3dd…), archive/calibration-log-append-2026-W50-final.md (append to archive/calibration-log.md),
+  claude/Forex_Fundamental_Bias_Engine_2026-12-06_Week50_FINAL_DELTA.html + _EASY.html, claude/discord/discord-bias.json (= exports/discord-bias.json), claude/tradingview/tv-2026-W50.md, claude/tradingview/vol-2026-W50.json.
+- Result: no correction, PHASE 1 promoted to FINAL.

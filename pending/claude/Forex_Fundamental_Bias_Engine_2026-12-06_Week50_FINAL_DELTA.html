@@ -1,0 +1,2720 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Bias Engine W50 Final</title><style>:root{--bg:#f6f7f9;--card:#fff;--fg:#1b1f24;--sub:#5b6573;--line:#dfe3e8;--acc:#2f6fdb;--pos:#16794a;--neg:#b3261e;--neu:#7a6a00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1318;--card:#171c23;--fg:#e6eaf0;--sub:#9aa4b2;--line:#2a323d;--acc:#6aa0ff;--pos:#4cc38a;--neg:#ff7a70;--neu:#d8c25a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1318;--card:#171c23;--fg:#e6eaf0;--sub:#9aa4b2;--line:#2a323d;--acc:#6aa0ff;--pos:#4cc38a;--neg:#ff7a70;--neu:#d8c25a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px}
+.wrap{max-width:1040px;margin:0 auto}h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:12px 0 6px}
+.sub{color:var(--sub);font-size:13px}section{overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}th{color:var(--sub);font-weight:600;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.neu{color:var(--neu)}.box{border-left:3px solid var(--acc);padding:6px 10px;background:rgba(47,111,219,.07);border-radius:4px;margin:8px 0}
+textarea{width:100%;height:220px;font:12px monospace;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--acc);color:#fff;cursor:pointer}</style></head><body><div class='wrap'>
+<h1>Forex Fundamental Bias Engine — Week 50 · FINAL (delta check)</h1><div class='sub'>Method v2.1 · target ISO 2026-W50, Mon 7 – Fri 11 Dec 2026 · short addendum to Forex_Fundamental_Bias_Engine_2026-12-05_Week50_PHASE1.html (the full analysis of record) · fundamental analysis only, no trade signals</div>
+<section><h2>1 Check time and scope</h2><ul><li><b>Delta check:</b> Sun 6 Dec 2026 10:53 Europe/Bucharest = 08:53 UTC (automatic scheduled run, before the Monday open).</li><li><b>Checked against:</b> PHASE 1 cutoff Sat 5 Dec 2026 11:00 Europe/Bucharest = 09:00 UTC; archive/vintage-2026-W50-phase1.json and archive/dobs-2026-W50-phase1.json (SHA-256 ffdfd323… re-verified, byte-identical to imports/2026-W50-phase1.json). Both are kept in calexi07/Analyst pending/archive/ because Project knowledge is over its size cap.</li><li><b>Hysteresis base for any correction:</b> archive/vintage-2026-W49-final.json. All §5.4/§6 values were recomputed in code from the frozen PHASE 1 factors and reproduce the vintage exactly (9 scores, gold G −3, 29 pairs and caps).</li><li><b>Alignment source:</b> archive/prices-2026-W49.json (Daily Observer export, 30 Nov–4 Dec 2026; v1 thresholds as 1σ, uncalibrated). Price never changes a score.</li></ul></section>
+<section><h2>2 Items reviewed</h2><div class='tw'><table><tr><th>Code</th><th>Item</th><th>Outcome</th></tr><tr><td>N1</td><td>Central-bank statements, unscheduled decisions or official comments (Fed, ECB, BoE, BoJ, SNB, BoC, RBA, RBNZ), 5 Dec 09:00 UTC → check time</td><td>None found dated inside the window (weekend; Fed in blackout before the 8–9 Dec FOMC). Searches returned only pre-cutoff items (Katayama/Bessent warnings of 3–4 Dec, already S42). No correction.</td></tr><tr><td>N1</td><td>Japan MoF / intervention after the cutoff</td><td>No new statement or intervention report after 4 Dec (latest coverage: Katayama 4 Dec, already scored in JPY N2 +1). No correction.</td></tr><tr><td>N1</td><td>US government funding deadline (11 Dec) — USD N2, grade C</td><td>No deal or stopgap text found after the cutoff: shutdown tracker latest entry 1 Dec (&quot;no new continuing-resolution text&quot;); Yahoo/Hill coverage of 2 Dec: talks on a CR into Feb–Mar, no vote scheduled. Status unchanged from PHASE 1 (S21). No correction.</td></tr><tr><td>N1</td><td>Weekend politics and trade: NZ government formation, French budget, US tariffs</td><td>NZ: Ani O’Brien’s 5 Dec column (written before the check, no dated binary step) — talks unresolved, recounts requested in two seats, no deal; NZD N2 −1 (grade C) stands. France: no new step before the 9 Dec Senate vote. Tariffs: only coverage of the 25 Nov proposals, no new action. No correction.</td></tr><tr><td>N1</td><td>Weekend commodity / geopolitical shocks (Iran blockade, oil)</td><td>CIA Director Ratcliffe (Reagan Defense Forum, Sat 5 Dec) said Iran would have no oil to export by end-December under the existing US blockade (newsminimalist, 6 Dec 04:01 UTC). Commentary on an existing blockade, no new supply action; N1 is computed from closes only, so CAD/EUR/JPY N1 stay as published. No correction.</td></tr><tr><td>N1</td><td>Refreshed priced paths for the CRITICAL decisions inside W50 (RBA, RBNZ, BoC, FOMC, SNB)</td><td>No pricing tool updates over a weekend with markets shut; the PHASE 1 paths (S16–S17, S25, S38, S46, S50) remain the latest. Also: US equities move to 23/5 trading from 6 Dec (context only, not scored).</td></tr><tr><td>M</td><td>VIX Friday close (S3: 21.67, grade C)</td><td>FRED VIXCLS opened: latest value 18.46 (3 Dec), 4 Dec not yet posted. Either value gives v = 0 (between 15 and 25); regime stays 0. No correction.</td></tr><tr><td>M</td><td>SPDR GLD tonnage on 4 Dec (S12, X3 grade C)</td><td>24k99 ETF page opened: latest entry still 30 Nov (1,032.44t). 4 Dec figure still unavailable; X3 0 (mixed) stands.</td></tr><tr><td>M</td><td>Judgement calls flagged in PHASE 1 (USD R2, GBP R2, JPY N2, CAD N1, AUD R2, NZD N2)</td><td>No evidence dated before the cutoff that the research missed or misread was found; the sensitivity table stays as published. No correction.</td></tr><tr><td>M</td><td>Revisions to scored numbers (payrolls, ISM, Canada GDP/LFS, HICP flash, AU GDP, Brent, DFII10, T10YIE, HY OAS)</td><td>No revision or corrected release dated before the cutoff surfaced in the searches run (scored pages not re-opened one by one this run).</td></tr><tr><td>—</td><td>archive/checks-log.md</td><td>Last entry W49 Check 10 (4 Dec 04:35 UTC) predates the PHASE 1 cutoff and is reflected in PHASE 1; no check after the cutoff.</td></tr></table></div><h3>Sources opened in this check</h3><ul class='sub'><li>https://governmentshutdowntracker.com/</li><li>https://www.yahoo.com/news/politics/articles/government-shutdown-2026-latest-updates-181031414.html</li><li>https://aniobrien.substack.com/p/a-week-is-a-long-time-5-december</li><li>https://en.wikipedia.org/wiki/2026_New_Zealand_general_election</li><li>https://www.newsminimalist.com/articles/us-blockade-will-cut-off-irans-oil-revenue-by-end-of-december-cia-chief-says-aa9bc7a3</li><li>https://fred.stlouisfed.org/series/VIXCLS</li><li>https://www.24k99.com/data/etf</li><li>blocked: https://aninews.in/news/world/us/there-will-be-no-iranian-oil-to-export-by-end-of-december-cia-director-john-ratcliffe20261206131624/ (site client error)</li></ul></section>
+<section><h2>3 Corrections</h2><div class='box'><b>No correction — PHASE 1 promoted to FINAL.</b> No N1 or M item qualified, so no factor, score, pair bias or conviction changed. The FINAL JSON differs from PHASE 1 only in <code>report_date</code>, <code>alignment</code>, <code>alignment_note</code>, <code>changed</code> ("; Delta check: no correction"), the chart kits added to <code>stories</code> (DO_IMPORT §1) and four story wording edits for the originality rule (USDCHF, EURGBP, EURAUD, XAUUSD; same facts).</div>
+<h3>Published scores (unchanged)</h3><div class='tw'><table><tr><th>Asset</th><th>W50 FINAL S</th><th>W49 FINAL S</th><th>State</th></tr><tr><td><b>USD</b></td><td><b data-score-ccy='USD' data-score='2' class='pos'>+2</b></td><td>+7</td><td>Weakening</td></tr><tr><td><b>EUR</b></td><td><b data-score-ccy='EUR' data-score='-2' class='neg'>−2</b></td><td>0</td><td>Weakening</td></tr><tr><td><b>GBP</b></td><td><b data-score-ccy='GBP' data-score='1' class='pos'>+1</b></td><td>+3</td><td>Weakening</td></tr><tr><td><b>JPY</b></td><td><b data-score-ccy='JPY' data-score='0' class='neu'>0</b></td><td>0</td><td>Neutral</td></tr><tr><td><b>CHF</b></td><td><b data-score-ccy='CHF' data-score='-4' class='neg'>−4</b></td><td>−1</td><td>Weakening</td></tr><tr><td><b>CAD</b></td><td><b data-score-ccy='CAD' data-score='-2' class='neg'>−2</b></td><td>−6</td><td>Improving</td></tr><tr><td><b>AUD</b></td><td><b data-score-ccy='AUD' data-score='2' class='pos'>+2</b></td><td>+4</td><td>Weakening</td></tr><tr><td><b>NZD</b></td><td><b data-score-ccy='NZD' data-score='-3' class='neg'>−3</b></td><td>−3</td><td>Neutral</td></tr><tr><td><b>XAU</b></td><td><b data-score-ccy='XAU' data-score='-1' class='neg'>−1</b></td><td>+6</td><td>Weakening</td></tr></table></div><p class='sub'>Gold factor G −3; XAU = G + USD = −1; XAUUSD gap = G.</p></section>
+<section><h2>4 Alignment — last week's move vs this week's bias (29 pairs)</h2><p class='sub'>In-sample consistency read, not a test. m = W49 log move ÷ v1 threshold (uncalibrated σ). Two-sided bias or |m| &lt; 0.25 → Neutral. Counts: 9 Aligned, 2 Partial conflict, 1 Conflicting, 17 Neutral. XAUUSD uses the export's daily % changes (no close levels in the export).</p><div class='tw'><table><tr><th>Pair</th><th>W50 bias</th><th>Gap</th><th>W49 move</th><th>m (σu)</th><th>Alignment</th></tr><tr><td><b>EURUSD</b></td><td>bearish · low</td><td class='neg'>−4</td><td>−1.00%</td><td>−0.83</td><td class='pos'>Aligned</td></tr><tr><td><b>GBPUSD</b></td><td>two-sided · low</td><td class='neg'>−1</td><td>−0.83%</td><td>−0.69</td><td class=''>Neutral</td></tr><tr><td><b>USDJPY</b></td><td>two-sided · low</td><td class='pos'>+2</td><td>+0.72%</td><td>+0.60</td><td class=''>Neutral</td></tr><tr><td><b>USDCHF</b></td><td>bullish · medium</td><td class='pos'>+6</td><td>+2.02%</td><td>+1.66</td><td class='pos'>Aligned</td></tr><tr><td><b>USDCAD</b></td><td>bullish · low</td><td class='pos'>+4</td><td>−0.10%</td><td>−0.08</td><td class=''>Neutral</td></tr><tr><td><b>AUDUSD</b></td><td>two-sided · low</td><td class='neu'>0</td><td>−0.98%</td><td>−0.82</td><td class=''>Neutral</td></tr><tr><td><b>NZDUSD</b></td><td>bearish · medium</td><td class='neg'>−5</td><td>−1.56%</td><td>−1.31</td><td class='pos'>Aligned</td></tr><tr><td><b>EURGBP</b></td><td>bearish · low</td><td class='neg'>−3</td><td>−0.14%</td><td>−0.17</td><td class=''>Neutral</td></tr><tr><td><b>EURJPY</b></td><td>two-sided · low</td><td class='neg'>−2</td><td>−0.27%</td><td>−0.23</td><td class=''>Neutral</td></tr><tr><td><b>EURCHF</b></td><td>two-sided · low</td><td class='pos'>+2</td><td>+0.96%</td><td>+1.20</td><td class=''>Neutral</td></tr><tr><td><b>EURAUD</b></td><td>bearish · low</td><td class='neg'>−4</td><td>−0.02%</td><td>−0.02</td><td class=''>Neutral</td></tr><tr><td><b>EURNZD</b></td><td>two-sided · low</td><td class='pos'>+1</td><td>+0.62%</td><td>+0.52</td><td class=''>Neutral</td></tr><tr><td><b>EURCAD</b></td><td>two-sided · low</td><td class='neu'>0</td><td>−1.09%</td><td>−0.91</td><td class=''>Neutral</td></tr><tr><td><b>GBPJPY</b></td><td>two-sided · low</td><td class='pos'>+1</td><td>−0.12%</td><td>−0.07</td><td class=''>Neutral</td></tr><tr><td><b>GBPCHF</b></td><td>bullish · medium</td><td class='pos'>+5</td><td>+1.10%</td><td>+0.92</td><td class='pos'>Aligned</td></tr><tr><td><b>GBPAUD</b></td><td>two-sided · low</td><td class='neg'>−1</td><td>+0.15%</td><td>+0.12</td><td class=''>Neutral</td></tr><tr><td><b>GBPNZD</b></td><td>bullish · low</td><td class='pos'>+4</td><td>+0.82%</td><td>+0.68</td><td class='pos'>Aligned</td></tr><tr><td><b>GBPCAD</b></td><td>bullish · low</td><td class='pos'>+3</td><td>−0.94%</td><td>−0.78</td><td class='neu'>Partial conflict</td></tr><tr><td><b>AUDJPY</b></td><td>two-sided · low</td><td class='pos'>+2</td><td>−0.24%</td><td>−0.20</td><td class=''>Neutral</td></tr><tr><td><b>AUDCHF</b></td><td>bullish · medium</td><td class='pos'>+6</td><td>+0.97%</td><td>+0.80</td><td class='pos'>Aligned</td></tr><tr><td><b>AUDNZD</b></td><td>bullish · medium</td><td class='pos'>+5</td><td>+0.62%</td><td>+0.52</td><td class='pos'>Aligned</td></tr><tr><td><b>AUDCAD</b></td><td>bullish · low</td><td class='pos'>+4</td><td>−1.06%</td><td>−0.89</td><td class='neu'>Partial conflict</td></tr><tr><td><b>NZDJPY</b></td><td>bearish · low</td><td class='neg'>−3</td><td>−0.84%</td><td>−0.70</td><td class='pos'>Aligned</td></tr><tr><td><b>NZDCHF</b></td><td>two-sided · low</td><td class='pos'>+1</td><td>+0.41%</td><td>+0.34</td><td class=''>Neutral</td></tr><tr><td><b>NZDCAD</b></td><td>two-sided · low</td><td class='neg'>−1</td><td>−1.70%</td><td>−1.43</td><td class=''>Neutral</td></tr><tr><td><b>CADJPY</b></td><td>two-sided · low</td><td class='neg'>−2</td><td>+0.88%</td><td>+0.73</td><td class=''>Neutral</td></tr><tr><td><b>CADCHF</b></td><td>two-sided · low</td><td class='pos'>+2</td><td>+2.07%</td><td>+1.70</td><td class=''>Neutral</td></tr><tr><td><b>CHFJPY</b></td><td>bearish · low</td><td class='neg'>−4</td><td>−1.25%</td><td>−1.04</td><td class='pos'>Aligned</td></tr><tr><td><b>XAUUSD</b></td><td>bearish · low</td><td class='neg'>−3</td><td>+3.87%</td><td>+3.17</td><td class='neg'>Conflicting</td></tr></table></div></section>
+<section><h2>5 Daily Observer import (FINAL)</h2><p>Paste into Daily Observer → Import / export → "Import fundamental analysis or daily check" (also delivered automatically as imports/2026-W50-final.json). The copy button copies exactly the text below, including the 29 stories with their chart kits.</p>
+<button onclick="navigator.clipboard.writeText(document.getElementById('dobs').value);this.textContent='Copied'">Copy JSON</button>
+<textarea id='dobs' readonly>{
+ "format": "daily-observer-fundamentals",
+ "version": 1,
+ "report_date": "2026-12-06",
+ "report_title": "Forex Fundamental Bias Engine — Week 50",
+ "valid_week": {
+  "year": 2026,
+  "week": 50
+ },
+ "currencies": {
+  "USD": {
+   "score": 2,
+   "state": "Weakening",
+   "note": "Payrolls −6k vs +90k; ISM beats; Dec Fed hike ~95% priced, 2027 hikes trimmed to two; calm markets end the haven plus. FOMC 9 Dec, CPI 10 Dec."
+  },
+  "EUR": {
+   "score": -2,
+   "state": "Weakening",
+   "note": "HICP 3.7% vs 3.9%, core 2.4%; ECB Dec hike ~92–98% priced; oil relief faded; US tariff plan and French censure risk. Senate budget vote 9 Dec."
+  },
+  "GBP": {
+   "score": 1,
+   "state": "Weakening",
+   "note": "BoE Dec hike ~80% priced; Breeden cautious vs Pill hawkish, so no clear repricing edge; good carry. Bailey 7 Dec, UK GDP 11 Dec."
+  },
+  "JPY": {
+   "score": 0,
+   "state": "Neutral",
+   "note": "BoJ Dec odds 62–75% by source after Ueda's walk-back; US-backed intervention warning near 161 supports. Japan GDP 8 Dec."
+  },
+  "CHF": {
+   "score": -4,
+   "state": "Weakening",
+   "note": "SNB 0%; Dec hike ~17% priced, March 2027 priced; US tariff plan up to 15%; calm markets remove the haven bonus. SNB 10 Dec."
+  },
+  "CAD": {
+   "score": -2,
+   "state": "Improving",
+   "note": "GDP 2.2% vs 1.5%, jobs +23.9k, jobless 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threat. BoC 9 Dec."
+  },
+  "AUD": {
+   "score": 2,
+   "state": "Weakening",
+   "note": "GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, small 2027 easing; top carry; risk mood neutral. RBA 8 Dec."
+  },
+  "NZD": {
+   "score": -3,
+   "state": "Neutral",
+   "note": "RBNZ hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal yet. RBNZ 9 Dec."
+  },
+  "XAU": {
+   "score": -1,
+   "state": "Weakening",
+   "note": "Gold factor −3: real yields +32bp, GLD outflows, no haven bonus; central banks still buy. XAU −1 = G −3 plus USD +2."
+  }
+ },
+ "pairs": [
+  {
+   "pair": "EURUSD",
+   "bias": "bearish",
+   "conviction": "low",
+   "summary": "Bearish (EUR -2 vs USD +2)",
+   "base_state": "Weakening",
+   "base_score": -2,
+   "quote_state": "Weakening",
+   "quote_score": 2,
+   "main_driver": "USD favored: payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus; EUR: flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal",
+   "drivers": [
+    "USD (+2): payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus",
+    "EUR (-2): flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "FOMC decision, projections and press conference",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "French Senate vote on the 2027 state budget (PLF)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "10 Dec",
+     "event": "US November CPI (cons 3.7% y/y)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "ECB decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "EUR: Largely priced — Dec ECB +25bp ~92–98%, one more hike seen in H1 2027 (futures/OIS via press, 1–4 Dec). USD: Largely priced — Dec FOMC +25bp ~95%, January hike ~67–69%, two 2027 hikes (CME FedWatch via press, 4 Dec).",
+   "invalidation": "Bearish view fails if EUR strengthens (ECB speakers signalling more than one 2027 hike, or France passing its budget calmly with the spread below ~130bp) or USD weakens (a dovish FOMC statement or dots after the payroll miss, a soft CPI (10 Dec), or a government shutdown after the 11 Dec deadline).",
+   "horizon": "Swing: mild bearish",
+   "alignment": "Aligned",
+   "alignment_note": "W49 move −1.00% (−0.83σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bearish → bearish; EUR 0 → -2, USD +7 → +2 (gap -7 → -4); Delta check: no correction"
+  },
+  {
+   "pair": "GBPUSD",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (GBP +1 vs USD +2)",
+   "base_state": "Weakening",
+   "base_score": 1,
+   "quote_state": "Weakening",
+   "quote_score": 2,
+   "main_driver": "Close to a wash — GBP: BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry; USD: payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus",
+   "drivers": [
+    "GBP (+1): BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry",
+    "USD (+2): payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "FOMC decision, projections and press conference",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "10 Dec",
+     "event": "US November CPI (cons 3.7% y/y)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "11 Dec",
+     "event": "UK October GDP",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "BoE decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "GBP: Largely priced — Dec BoE hike ~80–82%, ~4.75% by end-2027 (OIS tracker, 3–4 Dec). USD: Largely priced — Dec FOMC +25bp ~95%, January hike ~67–69%, two 2027 hikes (CME FedWatch via press, 4 Dec).",
+   "invalidation": "Two-sided view changes if GBP strengthens (Bailey (7 Dec) or other MPC members backing December firmly, or a strong October GDP (11 Dec)) or USD strengthens (FOMC dots (9 Dec) signalling more 2027 hikes than the two priced, or a hot November CPI (10 Dec) lifting January odds above ~80%).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −0.83% (−0.69σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bearish → two-sided; GBP +3 → +1, USD +7 → +2 (gap -4 → -1); Delta check: no correction"
+  },
+  {
+   "pair": "USDJPY",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (USD +2 vs JPY 0)",
+   "base_state": "Weakening",
+   "base_score": 2,
+   "quote_state": "Neutral",
+   "quote_score": 0,
+   "main_driver": "Close to a wash — USD: payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus; JPY: Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161",
+   "drivers": [
+    "USD (+2): payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus",
+    "JPY (0): Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "Japan Q3 GDP second estimate",
+     "imp": "HIGH"
+    },
+    {
+     "date": "9 Dec",
+     "event": "FOMC decision, projections and press conference",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "10 Dec",
+     "event": "US November CPI (cons 3.7% y/y)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "18 Dec",
+     "event": "BoJ decision (17–18 Dec)",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "USD: Largely priced — Dec FOMC +25bp ~95%, January hike ~67–69%, two 2027 hikes (CME FedWatch via press, 4 Dec). JPY: Largely priced — Dec BoJ hike ~75% (OIS, 30 Nov) vs ~62% (tracker, 4 Dec): level conflict.",
+   "invalidation": "Two-sided view changes if USD strengthens (FOMC dots (9 Dec) signalling more 2027 hikes than the two priced, or a hot November CPI (10 Dec) lifting January odds above ~80%) or JPY strengthens (actual intervention near 161, or BoJ sources confirming a December hike).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move +0.72% (+0.60σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → two-sided; USD +7 → +2, JPY 0 → 0 (gap +7 → +2); Delta check: no correction"
+  },
+  {
+   "pair": "USDCHF",
+   "bias": "bullish",
+   "conviction": "medium",
+   "summary": "Bullish (USD +2 vs CHF -4)",
+   "base_state": "Weakening",
+   "base_score": 2,
+   "quote_state": "Weakening",
+   "quote_score": -4,
+   "main_driver": "USD favored: payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus; CHF: SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets",
+   "drivers": [
+    "USD (+2): payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus",
+    "CHF (-4): SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "FOMC decision, projections and press conference",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "10 Dec",
+     "event": "SNB decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "10 Dec",
+     "event": "US November CPI (cons 3.7% y/y)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "11 Dec",
+     "event": "US government funding deadline",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "USD: Largely priced — Dec FOMC +25bp ~95%, January hike ~67–69%, two 2027 hikes (CME FedWatch via press, 4 Dec). CHF: Not applicable — Dec SNB hike ~17%, March 2027 hike nearly fully priced (press, 2 Dec; source not named).",
+   "invalidation": "Bullish view fails if USD weakens (a dovish FOMC statement or dots after the payroll miss, a soft CPI (10 Dec), or a government shutdown after the 11 Dec deadline) or CHF strengthens (an SNB hike or hawkish guidance on 10 Dec, or markets turning fearful again).",
+   "horizon": "Swing: bullish",
+   "alignment": "Aligned",
+   "alignment_note": "W49 move +2.02% (+1.66σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → bullish; USD +7 → +2, CHF -1 → -4 (gap +8 → +6); Delta check: no correction"
+  },
+  {
+   "pair": "USDCAD",
+   "bias": "bullish",
+   "conviction": "low",
+   "summary": "Bullish (USD +2 vs CAD -2)",
+   "base_state": "Weakening",
+   "base_score": 2,
+   "quote_state": "Improving",
+   "quote_score": -2,
+   "main_driver": "USD favored: payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus; CAD: Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats",
+   "drivers": [
+    "USD (+2): payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus",
+    "CAD (-2): Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "BoC decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "FOMC decision, projections and press conference",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "10 Dec",
+     "event": "US November CPI (cons 3.7% y/y)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "11 Dec",
+     "event": "US government funding deadline",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "USD: Largely priced — Dec FOMC +25bp ~95%, January hike ~67–69%, two 2027 hikes (CME FedWatch via press, 4 Dec). CAD: Largely priced — Dec BoC hike just over 90%, two more hikes priced for 2027 (LSEG via Canadian Press, 4 Dec).",
+   "invalidation": "Bullish view fails if USD weakens (a dovish FOMC statement or dots after the payroll miss, a soft CPI (10 Dec), or a government shutdown after the 11 Dec deadline) or CAD strengthens (a hawkish BoC hike on 9 Dec signalling more, or an interim US trade deal around the G20 (14–15 Dec)).",
+   "horizon": "Swing: mild bullish",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −0.10% (−0.08σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → bullish; USD +7 → +2, CAD -6 → -2 (gap +13 → +4); Delta check: no correction"
+  },
+  {
+   "pair": "AUDUSD",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (AUD +2 vs USD +2)",
+   "base_state": "Weakening",
+   "base_score": 2,
+   "quote_state": "Weakening",
+   "quote_score": 2,
+   "main_driver": "Close to a wash — AUD: Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry; USD: payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus",
+   "drivers": [
+    "AUD (+2): Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry",
+    "USD (+2): payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "RBA decision (statement 14:30 AEDT)",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "FOMC decision, projections and press conference",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "10 Dec",
+     "event": "US November CPI (cons 3.7% y/y)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "11 Dec",
+     "event": "US government funding deadline",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "AUD: Not applicable — 8 Dec hold ~98–99.6%, ~36bp easing over 12 months (OIS via press, 4 Dec). USD: Largely priced — Dec FOMC +25bp ~95%, January hike ~67–69%, two 2027 hikes (CME FedWatch via press, 4 Dec).",
+   "invalidation": "Two-sided view changes if AUD strengthens (a hawkish RBA statement on 8 Dec (February hike risk), or strong Chinese trade and CPI data (8–9 Dec)) or USD strengthens (FOMC dots (9 Dec) signalling more 2027 hikes than the two priced, or a hot November CPI (10 Dec) lifting January odds above ~80%).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −0.98% (−0.82σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bearish → two-sided; AUD +4 → +2, USD +7 → +2 (gap -3 → 0); Delta check: no correction"
+  },
+  {
+   "pair": "NZDUSD",
+   "bias": "bearish",
+   "conviction": "medium",
+   "summary": "Bearish (NZD -3 vs USD +2)",
+   "base_state": "Neutral",
+   "base_score": -3,
+   "quote_state": "Weakening",
+   "quote_score": 2,
+   "main_driver": "USD favored: payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus; NZD: RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal",
+   "drivers": [
+    "USD (+2): payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus",
+    "NZD (-3): RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "RBNZ decision and MPS",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "FOMC decision, projections and press conference",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "10 Dec",
+     "event": "US November CPI (cons 3.7% y/y)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "11 Dec",
+     "event": "US government funding deadline",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "NZD: Largely priced — Dec RBNZ +25bp ~85–88%, ~88bp over 12 months (OIS via press, 1–4 Dec). USD: Largely priced — Dec FOMC +25bp ~95%, January hike ~67–69%, two 2027 hikes (CME FedWatch via press, 4 Dec).",
+   "invalidation": "Bearish view fails if NZD strengthens (an RBNZ hike with a track near market pricing (9 Dec), or a coalition deal) or USD weakens (a dovish FOMC statement or dots after the payroll miss, a soft CPI (10 Dec), or a government shutdown after the 11 Dec deadline).",
+   "horizon": "Swing: bearish",
+   "alignment": "Aligned",
+   "alignment_note": "W49 move −1.56% (−1.31σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bearish → bearish; NZD -3 → -3, USD +7 → +2 (gap -10 → -5); Delta check: no correction"
+  },
+  {
+   "pair": "EURGBP",
+   "bias": "bearish",
+   "conviction": "low",
+   "summary": "Bearish (EUR -2 vs GBP +1)",
+   "base_state": "Weakening",
+   "base_score": -2,
+   "quote_state": "Weakening",
+   "quote_score": 1,
+   "main_driver": "GBP favored: BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry; EUR: flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal",
+   "drivers": [
+    "GBP (+1): BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry",
+    "EUR (-2): flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "French Senate vote on the 2027 state budget (PLF)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "11 Dec",
+     "event": "UK October GDP",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "ECB decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "17 Dec",
+     "event": "BoE decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "EUR: Largely priced — Dec ECB +25bp ~92–98%, one more hike seen in H1 2027 (futures/OIS via press, 1–4 Dec). GBP: Largely priced — Dec BoE hike ~80–82%, ~4.75% by end-2027 (OIS tracker, 3–4 Dec).",
+   "invalidation": "Bearish view fails if EUR strengthens (ECB speakers signalling more than one 2027 hike, or France passing its budget calmly with the spread below ~130bp) or GBP weakens (more MPC members echoing Breeden's downside view, a weak October GDP (11 Dec), or December odds below ~70%).",
+   "horizon": "Swing: mild bearish",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −0.14% (−0.17σu; v1 threshold 0.8% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bearish → bearish; EUR 0 → -2, GBP +3 → +1 (gap -3 → -3); Delta check: no correction"
+  },
+  {
+   "pair": "EURJPY",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (EUR -2 vs JPY 0)",
+   "base_state": "Weakening",
+   "base_score": -2,
+   "quote_state": "Neutral",
+   "quote_score": 0,
+   "main_driver": "Close to a wash — EUR: flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal; JPY: Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161",
+   "drivers": [
+    "EUR (-2): flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal",
+    "JPY (0): Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "Japan Q3 GDP second estimate",
+     "imp": "HIGH"
+    },
+    {
+     "date": "9 Dec",
+     "event": "French Senate vote on the 2027 state budget (PLF)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "ECB decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "18 Dec",
+     "event": "BoJ decision (17–18 Dec)",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "EUR: Largely priced — Dec ECB +25bp ~92–98%, one more hike seen in H1 2027 (futures/OIS via press, 1–4 Dec). JPY: Largely priced — Dec BoJ hike ~75% (OIS, 30 Nov) vs ~62% (tracker, 4 Dec): level conflict.",
+   "invalidation": "Two-sided view changes if EUR strengthens (ECB speakers signalling more than one 2027 hike, or France passing its budget calmly with the spread below ~130bp) or JPY strengthens (actual intervention near 161, or BoJ sources confirming a December hike).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −0.27% (−0.23σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "two-sided → two-sided; EUR 0 → -2, JPY 0 → 0 (gap 0 → -2); Delta check: no correction"
+  },
+  {
+   "pair": "EURCHF",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (EUR -2 vs CHF -4)",
+   "base_state": "Weakening",
+   "base_score": -2,
+   "quote_state": "Weakening",
+   "quote_score": -4,
+   "main_driver": "Close to a wash — EUR: flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal; CHF: SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets",
+   "drivers": [
+    "EUR (-2): flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal",
+    "CHF (-4): SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "French Senate vote on the 2027 state budget (PLF)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "10 Dec",
+     "event": "SNB decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "11 Dec",
+     "event": "KBRA France rating review",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "17 Dec",
+     "event": "ECB decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "EUR: Largely priced — Dec ECB +25bp ~92–98%, one more hike seen in H1 2027 (futures/OIS via press, 1–4 Dec). CHF: Not applicable — Dec SNB hike ~17%, March 2027 hike nearly fully priced (press, 2 Dec; source not named).",
+   "invalidation": "Two-sided view changes if EUR strengthens (ECB speakers signalling more than one 2027 hike, or France passing its budget calmly with the spread below ~130bp) or CHF strengthens (an SNB hike or hawkish guidance on 10 Dec, or markets turning fearful again).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move +0.96% (+1.20σu; v1 threshold 0.8% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "two-sided → two-sided; EUR 0 → -2, CHF -1 → -4 (gap +1 → +2); Delta check: no correction"
+  },
+  {
+   "pair": "EURAUD",
+   "bias": "bearish",
+   "conviction": "low",
+   "summary": "Bearish (EUR -2 vs AUD +2)",
+   "base_state": "Weakening",
+   "base_score": -2,
+   "quote_state": "Weakening",
+   "quote_score": 2,
+   "main_driver": "AUD favored: Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry; EUR: flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal",
+   "drivers": [
+    "AUD (+2): Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry",
+    "EUR (-2): flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "RBA decision (statement 14:30 AEDT)",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "French Senate vote on the 2027 state budget (PLF)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "ECB decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "17 Dec",
+     "event": "Australia November labour force",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "EUR: Largely priced — Dec ECB +25bp ~92–98%, one more hike seen in H1 2027 (futures/OIS via press, 1–4 Dec). AUD: Not applicable — 8 Dec hold ~98–99.6%, ~36bp easing over 12 months (OIS via press, 4 Dec).",
+   "invalidation": "Bearish view fails if EUR strengthens (ECB speakers signalling more than one 2027 hike, or France passing its budget calmly with the spread below ~130bp) or AUD weakens (an RBA statement on 8 Dec opening the door to 2027 cuts, or weak Chinese data).",
+   "horizon": "Swing: mild bearish",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −0.02% (−0.02σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bearish → bearish; EUR 0 → -2, AUD +4 → +2 (gap -4 → -4); Delta check: no correction"
+  },
+  {
+   "pair": "EURNZD",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (EUR -2 vs NZD -3)",
+   "base_state": "Weakening",
+   "base_score": -2,
+   "quote_state": "Neutral",
+   "quote_score": -3,
+   "main_driver": "Close to a wash — EUR: flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal; NZD: RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal",
+   "drivers": [
+    "EUR (-2): flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal",
+    "NZD (-3): RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "China November trade balance",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "9 Dec",
+     "event": "RBNZ decision and MPS",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "French Senate vote on the 2027 state budget (PLF)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "ECB decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "EUR: Largely priced — Dec ECB +25bp ~92–98%, one more hike seen in H1 2027 (futures/OIS via press, 1–4 Dec). NZD: Largely priced — Dec RBNZ +25bp ~85–88%, ~88bp over 12 months (OIS via press, 1–4 Dec).",
+   "invalidation": "Two-sided view changes if EUR strengthens (ECB speakers signalling more than one 2027 hike, or France passing its budget calmly with the spread below ~130bp) or NZD strengthens (an RBNZ hike with a track near market pricing (9 Dec), or a coalition deal).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move +0.62% (+0.52σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → two-sided; EUR 0 → -2, NZD -3 → -3 (gap +3 → +1); Delta check: no correction"
+  },
+  {
+   "pair": "EURCAD",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (EUR -2 vs CAD -2)",
+   "base_state": "Weakening",
+   "base_score": -2,
+   "quote_state": "Improving",
+   "quote_score": -2,
+   "main_driver": "Close to a wash — EUR: flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal; CAD: Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats",
+   "drivers": [
+    "EUR (-2): flash HICP 3.7% vs 3.9% (core 2.4%); ECB Dec hike ~92–98% priced; oil relief faded; French censure risk and a 15% US tariff proposal",
+    "CAD (-2): Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "BoC decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "French Senate vote on the 2027 state budget (PLF)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "11 Dec",
+     "event": "KBRA France rating review",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "17 Dec",
+     "event": "ECB decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "EUR: Largely priced — Dec ECB +25bp ~92–98%, one more hike seen in H1 2027 (futures/OIS via press, 1–4 Dec). CAD: Largely priced — Dec BoC hike just over 90%, two more hikes priced for 2027 (LSEG via Canadian Press, 4 Dec).",
+   "invalidation": "Two-sided view changes if EUR strengthens (ECB speakers signalling more than one 2027 hike, or France passing its budget calmly with the spread below ~130bp) or CAD strengthens (a hawkish BoC hike on 9 Dec signalling more, or an interim US trade deal around the G20 (14–15 Dec)).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −1.09% (−0.91σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → two-sided; EUR 0 → -2, CAD -6 → -2 (gap +6 → 0); Delta check: no correction"
+  },
+  {
+   "pair": "GBPJPY",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (GBP +1 vs JPY 0)",
+   "base_state": "Weakening",
+   "base_score": 1,
+   "quote_state": "Neutral",
+   "quote_score": 0,
+   "main_driver": "Close to a wash — GBP: BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry; JPY: Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161",
+   "drivers": [
+    "GBP (+1): BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry",
+    "JPY (0): Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "Japan Q3 GDP second estimate",
+     "imp": "HIGH"
+    },
+    {
+     "date": "11 Dec",
+     "event": "UK October GDP",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "BoE decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "18 Dec",
+     "event": "BoJ decision (17–18 Dec)",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "GBP: Largely priced — Dec BoE hike ~80–82%, ~4.75% by end-2027 (OIS tracker, 3–4 Dec). JPY: Largely priced — Dec BoJ hike ~75% (OIS, 30 Nov) vs ~62% (tracker, 4 Dec): level conflict.",
+   "invalidation": "Two-sided view changes if GBP strengthens (Bailey (7 Dec) or other MPC members backing December firmly, or a strong October GDP (11 Dec)) or JPY strengthens (actual intervention near 161, or BoJ sources confirming a December hike).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −0.12% (−0.07σu; v1 threshold 1.8% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → two-sided; GBP +3 → +1, JPY 0 → 0 (gap +3 → +1); Delta check: no correction"
+  },
+  {
+   "pair": "GBPCHF",
+   "bias": "bullish",
+   "conviction": "medium",
+   "summary": "Bullish (GBP +1 vs CHF -4)",
+   "base_state": "Weakening",
+   "base_score": 1,
+   "quote_state": "Weakening",
+   "quote_score": -4,
+   "main_driver": "GBP favored: BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry; CHF: SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets",
+   "drivers": [
+    "GBP (+1): BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry",
+    "CHF (-4): SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets"
+   ],
+   "catalysts": [
+    {
+     "date": "7 Dec",
+     "event": "BoE Governor Bailey speaks (tokenised-markets event)",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "10 Dec",
+     "event": "SNB decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "11 Dec",
+     "event": "UK October GDP",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "BoE decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "GBP: Largely priced — Dec BoE hike ~80–82%, ~4.75% by end-2027 (OIS tracker, 3–4 Dec). CHF: Not applicable — Dec SNB hike ~17%, March 2027 hike nearly fully priced (press, 2 Dec; source not named).",
+   "invalidation": "Bullish view fails if GBP weakens (more MPC members echoing Breeden's downside view, a weak October GDP (11 Dec), or December odds below ~70%) or CHF strengthens (an SNB hike or hawkish guidance on 10 Dec, or markets turning fearful again).",
+   "horizon": "Swing: bullish",
+   "alignment": "Aligned",
+   "alignment_note": "W49 move +1.10% (+0.92σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → bullish; GBP +3 → +1, CHF -1 → -4 (gap +4 → +5); Delta check: no correction"
+  },
+  {
+   "pair": "GBPAUD",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (GBP +1 vs AUD +2)",
+   "base_state": "Weakening",
+   "base_score": 1,
+   "quote_state": "Weakening",
+   "quote_score": 2,
+   "main_driver": "Close to a wash — GBP: BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry; AUD: Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry",
+   "drivers": [
+    "GBP (+1): BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry",
+    "AUD (+2): Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "RBA decision (statement 14:30 AEDT)",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "11 Dec",
+     "event": "UK October GDP",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "BoE decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "17 Dec",
+     "event": "Australia November labour force",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "GBP: Largely priced — Dec BoE hike ~80–82%, ~4.75% by end-2027 (OIS tracker, 3–4 Dec). AUD: Not applicable — 8 Dec hold ~98–99.6%, ~36bp easing over 12 months (OIS via press, 4 Dec).",
+   "invalidation": "Two-sided view changes if GBP strengthens (Bailey (7 Dec) or other MPC members backing December firmly, or a strong October GDP (11 Dec)) or AUD strengthens (a hawkish RBA statement on 8 Dec (February hike risk), or strong Chinese trade and CPI data (8–9 Dec)).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move +0.15% (+0.12σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "two-sided → two-sided; GBP +3 → +1, AUD +4 → +2 (gap -1 → -1); Delta check: no correction"
+  },
+  {
+   "pair": "GBPNZD",
+   "bias": "bullish",
+   "conviction": "low",
+   "summary": "Bullish (GBP +1 vs NZD -3)",
+   "base_state": "Weakening",
+   "base_score": 1,
+   "quote_state": "Neutral",
+   "quote_score": -3,
+   "main_driver": "GBP favored: BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry; NZD: RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal",
+   "drivers": [
+    "GBP (+1): BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry",
+    "NZD (-3): RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal"
+   ],
+   "catalysts": [
+    {
+     "date": "7 Dec",
+     "event": "BoE Governor Bailey speaks (tokenised-markets event)",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "9 Dec",
+     "event": "RBNZ decision and MPS",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "11 Dec",
+     "event": "UK October GDP",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "BoE decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "GBP: Largely priced — Dec BoE hike ~80–82%, ~4.75% by end-2027 (OIS tracker, 3–4 Dec). NZD: Largely priced — Dec RBNZ +25bp ~85–88%, ~88bp over 12 months (OIS via press, 1–4 Dec).",
+   "invalidation": "Bullish view fails if GBP weakens (more MPC members echoing Breeden's downside view, a weak October GDP (11 Dec), or December odds below ~70%) or NZD strengthens (an RBNZ hike with a track near market pricing (9 Dec), or a coalition deal).",
+   "horizon": "Swing: mild bullish",
+   "alignment": "Aligned",
+   "alignment_note": "W49 move +0.82% (+0.68σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → bullish; GBP +3 → +1, NZD -3 → -3 (gap +6 → +4); Delta check: no correction"
+  },
+  {
+   "pair": "GBPCAD",
+   "bias": "bullish",
+   "conviction": "low",
+   "summary": "Bullish (GBP +1 vs CAD -2)",
+   "base_state": "Weakening",
+   "base_score": 1,
+   "quote_state": "Improving",
+   "quote_score": -2,
+   "main_driver": "GBP favored: BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry; CAD: Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats",
+   "drivers": [
+    "GBP (+1): BoE Dec hike ~80% priced; Breeden 'in play but not assured' vs Pill hawkish; good carry",
+    "CAD (-2): Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats"
+   ],
+   "catalysts": [
+    {
+     "date": "7 Dec",
+     "event": "BoE Governor Bailey speaks (tokenised-markets event)",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "9 Dec",
+     "event": "BoC decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "11 Dec",
+     "event": "UK October GDP",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "BoE decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "GBP: Largely priced — Dec BoE hike ~80–82%, ~4.75% by end-2027 (OIS tracker, 3–4 Dec). CAD: Largely priced — Dec BoC hike just over 90%, two more hikes priced for 2027 (LSEG via Canadian Press, 4 Dec).",
+   "invalidation": "Bullish view fails if GBP weakens (more MPC members echoing Breeden's downside view, a weak October GDP (11 Dec), or December odds below ~70%) or CAD strengthens (a hawkish BoC hike on 9 Dec signalling more, or an interim US trade deal around the G20 (14–15 Dec)).",
+   "horizon": "Swing: mild bullish",
+   "alignment": "Partial conflict",
+   "alignment_note": "W49 move −0.94% (−0.78σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → bullish; GBP +3 → +1, CAD -6 → -2 (gap +9 → +3); Delta check: no correction"
+  },
+  {
+   "pair": "AUDJPY",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (AUD +2 vs JPY 0)",
+   "base_state": "Weakening",
+   "base_score": 2,
+   "quote_state": "Neutral",
+   "quote_score": 0,
+   "main_driver": "Close to a wash — AUD: Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry; JPY: Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161",
+   "drivers": [
+    "AUD (+2): Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry",
+    "JPY (0): Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "RBA decision (statement 14:30 AEDT)",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "8 Dec",
+     "event": "Japan Q3 GDP second estimate",
+     "imp": "HIGH"
+    },
+    {
+     "date": "17 Dec",
+     "event": "Australia November labour force",
+     "imp": "HIGH"
+    },
+    {
+     "date": "18 Dec",
+     "event": "BoJ decision (17–18 Dec)",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "AUD: Not applicable — 8 Dec hold ~98–99.6%, ~36bp easing over 12 months (OIS via press, 4 Dec). JPY: Largely priced — Dec BoJ hike ~75% (OIS, 30 Nov) vs ~62% (tracker, 4 Dec): level conflict.",
+   "invalidation": "Two-sided view changes if AUD strengthens (a hawkish RBA statement on 8 Dec (February hike risk), or strong Chinese trade and CPI data (8–9 Dec)) or JPY strengthens (actual intervention near 161, or BoJ sources confirming a December hike).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −0.24% (−0.20σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → two-sided; AUD +4 → +2, JPY 0 → 0 (gap +4 → +2); Delta check: no correction"
+  },
+  {
+   "pair": "AUDCHF",
+   "bias": "bullish",
+   "conviction": "medium",
+   "summary": "Bullish (AUD +2 vs CHF -4)",
+   "base_state": "Weakening",
+   "base_score": 2,
+   "quote_state": "Weakening",
+   "quote_score": -4,
+   "main_driver": "AUD favored: Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry; CHF: SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets",
+   "drivers": [
+    "AUD (+2): Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry",
+    "CHF (-4): SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "RBA decision (statement 14:30 AEDT)",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "8 Dec",
+     "event": "China November trade balance",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "10 Dec",
+     "event": "SNB decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "17 Dec",
+     "event": "Australia November labour force",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "AUD: Not applicable — 8 Dec hold ~98–99.6%, ~36bp easing over 12 months (OIS via press, 4 Dec). CHF: Not applicable — Dec SNB hike ~17%, March 2027 hike nearly fully priced (press, 2 Dec; source not named).",
+   "invalidation": "Bullish view fails if AUD weakens (an RBA statement on 8 Dec opening the door to 2027 cuts, or weak Chinese data) or CHF strengthens (an SNB hike or hawkish guidance on 10 Dec, or markets turning fearful again).",
+   "horizon": "Swing: bullish",
+   "alignment": "Aligned",
+   "alignment_note": "W49 move +0.97% (+0.80σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → bullish; AUD +4 → +2, CHF -1 → -4 (gap +5 → +6); Delta check: no correction"
+  },
+  {
+   "pair": "AUDNZD",
+   "bias": "bullish",
+   "conviction": "medium",
+   "summary": "Bullish (AUD +2 vs NZD -3)",
+   "base_state": "Weakening",
+   "base_score": 2,
+   "quote_state": "Neutral",
+   "quote_score": -3,
+   "main_driver": "AUD favored: Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry; NZD: RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal",
+   "drivers": [
+    "AUD (+2): Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry",
+    "NZD (-3): RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "RBA decision (statement 14:30 AEDT)",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "8 Dec",
+     "event": "China November trade balance",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "9 Dec",
+     "event": "RBNZ decision and MPS",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "17 Dec",
+     "event": "Australia November labour force",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "AUD: Not applicable — 8 Dec hold ~98–99.6%, ~36bp easing over 12 months (OIS via press, 4 Dec). NZD: Largely priced — Dec RBNZ +25bp ~85–88%, ~88bp over 12 months (OIS via press, 1–4 Dec).",
+   "invalidation": "Bullish view fails if AUD weakens (an RBA statement on 8 Dec opening the door to 2027 cuts, or weak Chinese data) or NZD strengthens (an RBNZ hike with a track near market pricing (9 Dec), or a coalition deal).",
+   "horizon": "Swing: bullish",
+   "alignment": "Aligned",
+   "alignment_note": "W49 move +0.62% (+0.52σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → bullish; AUD +4 → +2, NZD -3 → -3 (gap +7 → +5); Delta check: no correction"
+  },
+  {
+   "pair": "AUDCAD",
+   "bias": "bullish",
+   "conviction": "low",
+   "summary": "Bullish (AUD +2 vs CAD -2)",
+   "base_state": "Weakening",
+   "base_score": 2,
+   "quote_state": "Improving",
+   "quote_score": -2,
+   "main_driver": "AUD favored: Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry; CAD: Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats",
+   "drivers": [
+    "AUD (+2): Q3 GDP 0.3% vs 0.5% and soft spending; RBA hold ~98% priced, little easing by mid-2027; top carry",
+    "CAD (-2): Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "RBA decision (statement 14:30 AEDT)",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "8 Dec",
+     "event": "China November trade balance",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "9 Dec",
+     "event": "BoC decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "17 Dec",
+     "event": "Australia November labour force",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "AUD: Not applicable — 8 Dec hold ~98–99.6%, ~36bp easing over 12 months (OIS via press, 4 Dec). CAD: Largely priced — Dec BoC hike just over 90%, two more hikes priced for 2027 (LSEG via Canadian Press, 4 Dec).",
+   "invalidation": "Bullish view fails if AUD weakens (an RBA statement on 8 Dec opening the door to 2027 cuts, or weak Chinese data) or CAD strengthens (a hawkish BoC hike on 9 Dec signalling more, or an interim US trade deal around the G20 (14–15 Dec)).",
+   "horizon": "Swing: mild bullish",
+   "alignment": "Partial conflict",
+   "alignment_note": "W49 move −1.06% (−0.89σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → bullish; AUD +4 → +2, CAD -6 → -2 (gap +10 → +4); Delta check: no correction"
+  },
+  {
+   "pair": "NZDJPY",
+   "bias": "bearish",
+   "conviction": "low",
+   "summary": "Bearish (NZD -3 vs JPY 0)",
+   "base_state": "Neutral",
+   "base_score": -3,
+   "quote_state": "Neutral",
+   "quote_score": 0,
+   "main_driver": "JPY favored: Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161; NZD: RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal",
+   "drivers": [
+    "JPY (0): Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161",
+    "NZD (-3): RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "Japan Q3 GDP second estimate",
+     "imp": "HIGH"
+    },
+    {
+     "date": "8 Dec",
+     "event": "China November trade balance",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "9 Dec",
+     "event": "RBNZ decision and MPS",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "18 Dec",
+     "event": "BoJ decision (17–18 Dec)",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "NZD: Largely priced — Dec RBNZ +25bp ~85–88%, ~88bp over 12 months (OIS via press, 1–4 Dec). JPY: Largely priced — Dec BoJ hike ~75% (OIS, 30 Nov) vs ~62% (tracker, 4 Dec): level conflict.",
+   "invalidation": "Bearish view fails if NZD strengthens (an RBNZ hike with a track near market pricing (9 Dec), or a coalition deal) or JPY weakens (December BoJ odds below ~50% after the GDP revision (8 Dec), or the US dropping its support for Tokyo's FX line).",
+   "horizon": "Swing: mild bearish",
+   "alignment": "Aligned",
+   "alignment_note": "W49 move −0.84% (−0.70σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bearish → bearish; NZD -3 → -3, JPY 0 → 0 (gap -3 → -3); Delta check: no correction"
+  },
+  {
+   "pair": "NZDCHF",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (NZD -3 vs CHF -4)",
+   "base_state": "Neutral",
+   "base_score": -3,
+   "quote_state": "Weakening",
+   "quote_score": -4,
+   "main_driver": "Close to a wash — NZD: RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal; CHF: SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets",
+   "drivers": [
+    "NZD (-3): RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal",
+    "CHF (-4): SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "China November trade balance",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "9 Dec",
+     "event": "RBNZ decision and MPS",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "China November CPI and PPI",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "10 Dec",
+     "event": "SNB decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "NZD: Largely priced — Dec RBNZ +25bp ~85–88%, ~88bp over 12 months (OIS via press, 1–4 Dec). CHF: Not applicable — Dec SNB hike ~17%, March 2027 hike nearly fully priced (press, 2 Dec; source not named).",
+   "invalidation": "Two-sided view changes if NZD strengthens (an RBNZ hike with a track near market pricing (9 Dec), or a coalition deal) or CHF strengthens (an SNB hike or hawkish guidance on 10 Dec, or markets turning fearful again).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move +0.41% (+0.34σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "two-sided → two-sided; NZD -3 → -3, CHF -1 → -4 (gap -2 → +1); Delta check: no correction"
+  },
+  {
+   "pair": "NZDCAD",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (NZD -3 vs CAD -2)",
+   "base_state": "Neutral",
+   "base_score": -3,
+   "quote_state": "Improving",
+   "quote_score": -2,
+   "main_driver": "Close to a wash — NZD: RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal; CAD: Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats",
+   "drivers": [
+    "NZD (-3): RBNZ Dec hike ~85–88% priced but its track may undershoot; GDT −3.6%; no coalition deal",
+    "CAD (-2): Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "China November trade balance",
+     "imp": "MEDIUM"
+    },
+    {
+     "date": "9 Dec",
+     "event": "RBNZ decision and MPS",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "BoC decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "9 Dec",
+     "event": "China November CPI and PPI",
+     "imp": "MEDIUM"
+    }
+   ],
+   "priced": "NZD: Largely priced — Dec RBNZ +25bp ~85–88%, ~88bp over 12 months (OIS via press, 1–4 Dec). CAD: Largely priced — Dec BoC hike just over 90%, two more hikes priced for 2027 (LSEG via Canadian Press, 4 Dec).",
+   "invalidation": "Two-sided view changes if NZD strengthens (an RBNZ hike with a track near market pricing (9 Dec), or a coalition deal) or CAD strengthens (a hawkish BoC hike on 9 Dec signalling more, or an interim US trade deal around the G20 (14–15 Dec)).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move −1.70% (−1.43σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bullish → two-sided; NZD -3 → -3, CAD -6 → -2 (gap +3 → -1); Delta check: no correction"
+  },
+  {
+   "pair": "CADJPY",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (CAD -2 vs JPY 0)",
+   "base_state": "Improving",
+   "base_score": -2,
+   "quote_state": "Neutral",
+   "quote_score": 0,
+   "main_driver": "Close to a wash — CAD: Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats; JPY: Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161",
+   "drivers": [
+    "CAD (-2): Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats",
+    "JPY (0): Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "Japan Q3 GDP second estimate",
+     "imp": "HIGH"
+    },
+    {
+     "date": "9 Dec",
+     "event": "BoC decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "18 Dec",
+     "event": "BoJ decision (17–18 Dec)",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "CAD: Largely priced — Dec BoC hike just over 90%, two more hikes priced for 2027 (LSEG via Canadian Press, 4 Dec). JPY: Largely priced — Dec BoJ hike ~75% (OIS, 30 Nov) vs ~62% (tracker, 4 Dec): level conflict.",
+   "invalidation": "Two-sided view changes if CAD strengthens (a hawkish BoC hike on 9 Dec signalling more, or an interim US trade deal around the G20 (14–15 Dec)) or JPY strengthens (actual intervention near 161, or BoJ sources confirming a December hike).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move +0.88% (+0.73σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bearish → two-sided; CAD -6 → -2, JPY 0 → 0 (gap -6 → -2); Delta check: no correction"
+  },
+  {
+   "pair": "CADCHF",
+   "bias": "two-sided",
+   "conviction": "low",
+   "summary": "Two-sided (CAD -2 vs CHF -4)",
+   "base_state": "Improving",
+   "base_score": -2,
+   "quote_state": "Weakening",
+   "quote_score": -4,
+   "main_driver": "Close to a wash — CAD: Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats; CHF: SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets",
+   "drivers": [
+    "CAD (-2): Q3 GDP 2.2% vs 1.5%, jobs +23.9k, unemployment 6.4%; BoC Dec hike ~90% priced; Brent −6.8% in 4 weeks; US tariff threats",
+    "CHF (-4): SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "BoC decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "10 Dec",
+     "event": "SNB decision",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "CAD: Largely priced — Dec BoC hike just over 90%, two more hikes priced for 2027 (LSEG via Canadian Press, 4 Dec). CHF: Not applicable — Dec SNB hike ~17%, March 2027 hike nearly fully priced (press, 2 Dec; source not named).",
+   "invalidation": "Two-sided view changes if CAD strengthens (a hawkish BoC hike on 9 Dec signalling more, or an interim US trade deal around the G20 (14–15 Dec)) or CHF strengthens (an SNB hike or hawkish guidance on 10 Dec, or markets turning fearful again).",
+   "horizon": "Swing: two-sided",
+   "alignment": "Neutral",
+   "alignment_note": "W49 move +2.07% (+1.70σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "bearish → two-sided; CAD -6 → -2, CHF -1 → -4 (gap -5 → +2); Delta check: no correction"
+  },
+  {
+   "pair": "CHFJPY",
+   "bias": "bearish",
+   "conviction": "low",
+   "summary": "Bearish (CHF -4 vs JPY 0)",
+   "base_state": "Weakening",
+   "base_score": -4,
+   "quote_state": "Neutral",
+   "quote_score": 0,
+   "main_driver": "JPY favored: Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161; CHF: SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets",
+   "drivers": [
+    "JPY (0): Ueda's 'including the next meeting' walked back; BoJ Dec odds 62–75% by source; US-backed intervention warning near 161",
+    "CHF (-4): SNB at 0%, Dec hike ~17% priced, March 2027 priced; US tariff proposal up to 15%; no haven bonus in calm markets"
+   ],
+   "catalysts": [
+    {
+     "date": "8 Dec",
+     "event": "Japan Q3 GDP second estimate",
+     "imp": "HIGH"
+    },
+    {
+     "date": "10 Dec",
+     "event": "SNB decision",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "18 Dec",
+     "event": "BoJ decision (17–18 Dec)",
+     "imp": "CRITICAL"
+    }
+   ],
+   "priced": "CHF: Not applicable — Dec SNB hike ~17%, March 2027 hike nearly fully priced (press, 2 Dec; source not named). JPY: Largely priced — Dec BoJ hike ~75% (OIS, 30 Nov) vs ~62% (tracker, 4 Dec): level conflict.",
+   "invalidation": "Bearish view fails if CHF strengthens (an SNB hike or hawkish guidance on 10 Dec, or markets turning fearful again) or JPY weakens (December BoJ odds below ~50% after the GDP revision (8 Dec), or the US dropping its support for Tokyo's FX line).",
+   "horizon": "Swing: mild bearish",
+   "alignment": "Aligned",
+   "alignment_note": "W49 move −1.25% (−1.04σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "two-sided → bearish; CHF -1 → -4, JPY 0 → 0 (gap -1 → -4); Delta check: no correction"
+  },
+  {
+   "pair": "XAUUSD",
+   "bias": "bearish",
+   "conviction": "low",
+   "summary": "Bearish (XAU -1 vs USD +2)",
+   "base_state": "Weakening",
+   "base_score": -1,
+   "quote_state": "Weakening",
+   "quote_score": 2,
+   "main_driver": "USD favored: payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus; XAU: gold factor −3: real yields +32bp in 4 weeks, GLD outflows, no haven bonus; central banks still buying",
+   "drivers": [
+    "USD (+2): payrolls −6k vs +90k (revisions −78k) against ISM beats; Dec Fed hike ~95% priced, 2027 hikes cut to two; calm markets end the haven plus",
+    "XAU (-1): gold factor −3: real yields +32bp in 4 weeks, GLD outflows, no haven bonus; central banks still buying"
+   ],
+   "catalysts": [
+    {
+     "date": "9 Dec",
+     "event": "FOMC decision, projections and press conference",
+     "imp": "CRITICAL"
+    },
+    {
+     "date": "10 Dec",
+     "event": "US November CPI (cons 3.7% y/y)",
+     "imp": "HIGH"
+    },
+    {
+     "date": "11 Dec",
+     "event": "US government funding deadline",
+     "imp": "HIGH"
+    }
+   ],
+   "priced": "XAU: n/a — US 10y real yield +32bp in 4 weeks, breakeven −10bp (FRED, to 3 Dec). USD: Largely priced — Dec FOMC +25bp ~95%, January hike ~67–69%, two 2027 hikes (CME FedWatch via press, 4 Dec).",
+   "invalidation": "Bearish view fails if XAU strengthens (real yields falling after a dovish FOMC (9 Dec) or a soft CPI (10 Dec), or ETF inflows returning) or USD weakens (a dovish FOMC statement or dots after the payroll miss, a soft CPI (10 Dec), or a government shutdown after the 11 Dec deadline).",
+   "horizon": "Swing: mild bearish",
+   "alignment": "Conflicting",
+   "alignment_note": "W49 move +3.87% (+3.17σu; v1 threshold 1.2% = 1σ, uncalibrated); Daily Observer export, 30 Nov–4 Dec 2026; in-sample consistency read, not a test",
+   "changed": "two-sided → bearish; XAU +6 → -1, USD +7 → +2 (gap -1 → -3); Delta check: no correction"
+  }
+ ],
+ "news": [
+  {
+   "date": "2026-12-07",
+   "currency": "GBP",
+   "event": "BoE Governor Bailey speaks (tokenised-markets event)",
+   "importance": "MEDIUM"
+  },
+  {
+   "date": "2026-12-08",
+   "currency": "JPY",
+   "event": "Japan Q3 GDP second estimate",
+   "importance": "HIGH"
+  },
+  {
+   "date": "2026-12-08",
+   "currency": "AUD",
+   "event": "RBA decision (statement 14:30 AEDT)",
+   "importance": "CRITICAL"
+  },
+  {
+   "date": "2026-12-08",
+   "currency": "AUD",
+   "event": "China November trade balance",
+   "importance": "MEDIUM"
+  },
+  {
+   "date": "2026-12-08",
+   "currency": "NZD",
+   "event": "China November trade balance",
+   "importance": "MEDIUM"
+  },
+  {
+   "date": "2026-12-09",
+   "currency": "NZD",
+   "event": "RBNZ decision and MPS",
+   "importance": "CRITICAL"
+  },
+  {
+   "date": "2026-12-09",
+   "currency": "AUD",
+   "event": "China November CPI and PPI",
+   "importance": "MEDIUM"
+  },
+  {
+   "date": "2026-12-09",
+   "currency": "NZD",
+   "event": "China November CPI and PPI",
+   "importance": "MEDIUM"
+  },
+  {
+   "date": "2026-12-09",
+   "currency": "CAD",
+   "event": "BoC decision",
+   "importance": "CRITICAL"
+  },
+  {
+   "date": "2026-12-09",
+   "currency": "EUR",
+   "event": "French Senate vote on the 2027 state budget (PLF)",
+   "importance": "HIGH"
+  },
+  {
+   "date": "2026-12-09",
+   "currency": "USD",
+   "event": "FOMC decision, projections and press conference",
+   "importance": "CRITICAL"
+  },
+  {
+   "date": "2026-12-09",
+   "currency": "XAU",
+   "event": "FOMC decision, projections and press conference",
+   "importance": "CRITICAL"
+  },
+  {
+   "date": "2026-12-10",
+   "currency": "CHF",
+   "event": "SNB decision",
+   "importance": "CRITICAL"
+  },
+  {
+   "date": "2026-12-10",
+   "currency": "USD",
+   "event": "US November CPI (cons 3.7% y/y)",
+   "importance": "HIGH"
+  },
+  {
+   "date": "2026-12-10",
+   "currency": "XAU",
+   "event": "US November CPI (cons 3.7% y/y)",
+   "importance": "HIGH"
+  },
+  {
+   "date": "2026-12-11",
+   "currency": "GBP",
+   "event": "UK October GDP",
+   "importance": "HIGH"
+  },
+  {
+   "date": "2026-12-11",
+   "currency": "USD",
+   "event": "US government funding deadline",
+   "importance": "HIGH"
+  },
+  {
+   "date": "2026-12-11",
+   "currency": "EUR",
+   "event": "KBRA France rating review",
+   "importance": "MEDIUM"
+  },
+  {
+   "date": "2026-12-15",
+   "currency": "NZD",
+   "event": "Global Dairy Trade auction (event 418)",
+   "importance": "MEDIUM"
+  },
+  {
+   "date": "2026-12-17",
+   "currency": "EUR",
+   "event": "ECB decision",
+   "importance": "CRITICAL"
+  },
+  {
+   "date": "2026-12-17",
+   "currency": "GBP",
+   "event": "BoE decision",
+   "importance": "CRITICAL"
+  },
+  {
+   "date": "2026-12-17",
+   "currency": "AUD",
+   "event": "Australia November labour force",
+   "importance": "HIGH"
+  },
+  {
+   "date": "2026-12-18",
+   "currency": "JPY",
+   "event": "BoJ decision (17–18 Dec)",
+   "importance": "CRITICAL"
+  }
+ ],
+ "stories": {
+  "EURUSD": {
+   "title": "EURUSD: Split-Data Dollar vs Soft-Print Euro | W50",
+   "text": "$FOREXCOM:EURUSD\n\n[b]🎬 Soft-Print Euro vs Split-Data Dollar[/b]\n\nBoth sides lost something this week — a soft euro inflation print and a US jobs report in the red — but the dollar still has more left in its pocket.\n\n[quote][b]🔴 Week 50 bias: BEARISH (USD favoured)  |  🔥 Low conviction[/b]\n💶 EUR −2  vs  💵 USD +2   (scale −18 to +18, gap −4)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💶 EUR · Inflation cools in Frankfurt's backyard[/b]  [i](score −2)[/i]\nNovember's euro-area flash came in at 3.7% against a 3.9% forecast, with core at 2.4%. The ECB still talks up a December hike, but that move is almost fully in the price, and the oil discount Europe enjoyed in November has faded.\n\n[b]💵 USD · Washington's labour wobble[/b]  [i](score +2)[/i]\nUS payrolls slipped by 6,000 when 90,000 were expected. Even so, both ISM surveys beat and the Fed's December hike sits near 95% in futures, so the greenback keeps a small edge in rates.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The single currency perks up if ECB speakers start pencilling in more than one 2027 hike and Paris gets its budget through quietly.\n[*]The dollar slips if Wednesday's FOMC dots lean dovish or Thursday's CPI comes in soft.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Wed 9 Dec: French Senate vote on the 2027 state budget (PLF) (EUR)\n[*]Wed 9 Dec: FOMC decision, projections and press conference (USD)\n[*]Thu 10 Dec: US November CPI (cons 3.7% y/y) (USD)\n[*]Fri 11 Dec: US government funding deadline (USD)\n[*]Fri 11 Dec: KBRA France rating review (EUR)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🗳️ Your turn:[/b] which side of the EURUSD story are you on? Drop it in the comments 👇\n\n[i]⚠️ This is my fundamental bias, not a trade signal. The story tells me which side to favour; the chart tells me when.[/i]",
+   "tags": "fundamentalanalysis, forex, eur, usd, ecb, fed",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 1.08307,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.654,
+    "dec": 5,
+    "bias": "bearish",
+    "pins": [
+     {
+      "day": "Wed 9 Dec",
+      "time": "17:30",
+      "label": "French Senate budget vote"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "21:00",
+      "label": "FOMC decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "15:30",
+      "label": "US CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "US funding deadline"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "KBRA France review"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💶 The single currency perks up if ECB speakers start pencilling in more than one 2027 hike and Paris gets its budget through quietly.\n\n💵 The dollar slips if Wednesday's FOMC dots lean dovish or Thursday's CPI comes in soft.\n\n👀 Until then, the story stays on track.",
+    "legend_head": "🗺️ HOW TO READ THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close, where the week begins.",
+     "🟦 Typical week: a normal week for EURUSD.",
+     "⬛ Big-news week: how far it can stretch when headlines hit.",
+     "🟥 Bias side: the half the fundamental bias favours. A direction, not a target."
+    ]
+   }
+  },
+  "GBPUSD": {
+   "title": "GBPUSD: Hedging Sterling vs Split-Data Dollar | W50",
+   "text": "$FOREXCOM:GBPUSD\n\n[b]🎬 Hedging Sterling vs Split-Data Dollar[/b]\n\nSterling and the dollar both shed points this week; what is left is a near tie with a sliver for the greenback.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n💷 GBP +1  vs  💵 USD +2   (scale −18 to +18, gap −1)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💷 GBP · A split MPC[/b]  [i](score +1)[/i]\nBank of England pricing still gives December a hike about four times in five. Breeden, though, spoke of plenty of downside inflation news, while Pill stays hawkish — no clear edge for the pound.\n\n[b]💵 USD · Jobs miss, surveys beat[/b]  [i](score +2)[/i]\nAmerica lost 6,000 payroll jobs in November, but factory and service surveys both topped forecasts. Futures trimmed 2027 Fed hikes from three to two, which takes the shine off the dollar's story.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]Cable firms if Bailey on Monday or Friday's UK GDP makes a December BoE hike look locked in.\n[*]The US side weakens if the Fed's projections on 9 Dec show fewer hikes than the market's two for 2027.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Mon 7 Dec: BoE Governor Bailey speaks (tokenised-markets event) (GBP)\n[*]Wed 9 Dec: FOMC decision, projections and press conference (USD)\n[*]Thu 10 Dec: US November CPI (cons 3.7% y/y) (USD)\n[*]Fri 11 Dec: UK October GDP (GBP)\n[*]Fri 11 Dec: US government funding deadline (USD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💬 Over to you:[/b] does GBPUSD follow the fundamentals this week, or does the chart disagree?\n\n[i]⚠️ Fundamental view only — not a trade signal and not financial advice.[/i]",
+   "tags": "fundamentalanalysis, forex, gbp, usd, boe, fed",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 1.29873,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.704,
+    "dec": 5,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Mon 7 Dec",
+      "time": "11:15",
+      "label": "Bailey speaks"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "21:00",
+      "label": "FOMC decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "15:30",
+      "label": "US CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": "09:00",
+      "label": "UK GDP"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "US funding deadline"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💷 Cable firms if Bailey on Monday or Friday's UK GDP makes a December BoE hike look locked in.\n\n💵 The US side weakens if the Fed's projections on 9 Dec show fewer hikes than the market's two for 2027.\n\n🤝 No clear winner until one of these shows up.",
+    "legend_head": "🗺️ READING THE BOXES",
+    "legend": [
+     "🔵 Week starts here = last Friday's close.",
+     "🟦 Typical week = where GBPUSD usually spends a week.",
+     "⬛ Big-news week = the wider zone for surprise weeks."
+    ]
+   }
+  },
+  "USDJPY": {
+   "title": "USDJPY: Split-Data Dollar vs Guarded Yen | W50",
+   "text": "$FOREXCOM:USDJPY\n\n[b]🎬 Split-Data Dollar vs Guarded Yen[/b]\n\nA near stand-off: the dollar's rate edge shrank, and Tokyo and Washington are both watching the yen near 161.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n💵 USD +2  vs  💴 JPY 0   (scale −18 to +18, gap +2)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💵 USD · Hiking, but with less conviction[/b]  [i](score +2)[/i]\nThe Fed looks set to lift rates on Wednesday, yet November's payroll drop of 6,000 and downward revisions cooled talk of a long series of moves into 2027.\n\n[b]💴 JPY · Tokyo on high alert[/b]  [i](score 0)[/i]\nUeda opened the door to a December move, then said he was not signalling it. Finance Minister Katayama and Treasury Secretary Bessent agreed to coordinate closely, a warning that supports the yen.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The dollar regains ground if Thursday's US CPI runs hot and January hike odds climb toward 80%.\n[*]The yen jumps if Japan actually intervenes near 161 or BoJ sources confirm a December hike.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: Japan Q3 GDP second estimate (JPY)\n[*]Wed 9 Dec: FOMC decision, projections and press conference (USD)\n[*]Thu 10 Dec: US November CPI (cons 3.7% y/y) (USD)\n[*]Fri 11 Dec: US government funding deadline (USD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🤔 Question for you:[/b] which leg of USDJPY will crack first?\n\n[i]⚠️ A fundamental bias, not a signal: always check your own chart and risk.[/i]",
+   "tags": "fundamentalanalysis, forex, usd, jpy, fed, boj",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 160.706,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 1.254,
+    "dec": 3,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "01:50",
+      "label": "Japan GDP (rev.)"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "21:00",
+      "label": "FOMC decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "15:30",
+      "label": "US CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "US funding deadline"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💵 The dollar regains ground if Thursday's US CPI runs hot and January hike odds climb toward 80%.\n\n💴 The yen jumps if Japan actually intervenes near 161 or BoJ sources confirm a December hike.\n\n🤝 Until one of these happens, it stays a stand-off.",
+    "legend_head": "🗺️ CHART LEGEND",
+    "legend": [
+     "🔵 Week starts here: the anchor, Friday's close.",
+     "🟦 Typical week: how far USDJPY usually travels in five days.",
+     "⬛ Big-news week: the stretch reached only on big news."
+    ]
+   }
+  },
+  "USDCHF": {
+   "title": "USDCHF: Split-Data Dollar vs Unpaid Franc | W50",
+   "text": "$FOREXCOM:USDCHF\n\n[b]🎬 Split-Data Dollar vs Unpaid Franc[/b]\n\nOne of the clearest gaps of the week: a dollar that still hikes against a franc that pays zero.\n\n[quote][b]🟢 Week 50 bias: BULLISH (USD favoured)  |  🔥🔥 Medium conviction[/b]\n💵 USD +2  vs  🏔️ CHF −4   (scale −18 to +18, gap +6)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💵 USD · Still the higher payer[/b]  [i](score +2)[/i]\nEven after a weak jobs report, the Fed is about 95% priced to hike on 9 Dec and two more moves are pencilled in for 2027. That keeps the rate gap with Switzerland wide.\n\n[b]🏔️ CHF · A haven without a cushion[/b]  [i](score −4)[/i]\nThe SNB is at 0% and markets see only about a 17% chance it moves on 10 Dec. A proposed US duty (up to 15%) now hangs over Swiss exports, and calm markets take away the franc's usual shelter bid.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The greenback's lead narrows if the Fed sounds dovish on Wednesday after the payroll drop.\n[*]The franc recovers if the SNB surprises with a hike on Thursday or fear returns to markets.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Wed 9 Dec: FOMC decision, projections and press conference (USD)\n[*]Thu 10 Dec: SNB decision (CHF)\n[*]Thu 10 Dec: US November CPI (cons 3.7% y/y) (USD)\n[*]Fri 11 Dec: US government funding deadline (USD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]👇 Tell me:[/b] is USDCHF a follow-the-story or a wait-and-see week for you?\n\n[i]⚠️ Educational fundamental analysis — not a trade signal.[/i]",
+   "tags": "fundamentalanalysis, forex, usd, chf, fed, snb",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.8522,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.929,
+    "dec": 5,
+    "bias": "bullish",
+    "pins": [
+     {
+      "day": "Wed 9 Dec",
+      "time": "21:00",
+      "label": "FOMC decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "10:30",
+      "label": "SNB decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "15:30",
+      "label": "US CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "US funding deadline"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💵 The greenback's lead narrows if the Fed sounds dovish on Wednesday after the payroll drop.\n\n🏔️ The franc recovers if the SNB surprises with a hike on Thursday or fear returns to markets.\n\n👀 Watch these. Everything else is noise.",
+    "legend_head": "🗺️ WHAT'S DRAWN ON THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close.",
+     "🟦 Typical week: a quiet, ordinary week for USDCHF.",
+     "⬛ Big-news week: a week with real surprises.",
+     "🟩 Bias side: which way the fundamental lean points. Not a trade level."
+    ]
+   }
+  },
+  "USDCAD": {
+   "title": "USDCAD: Split-Data Dollar vs Jobs-Boost Loonie | W50",
+   "text": "$FOREXCOM:USDCAD\n\n[b]🎬 Split-Data Dollar vs Jobs-Boost Loonie[/b]\n\nLast week this was the widest gap on the board; Canada's jobs and growth beats have cut it by more than half.\n\n[quote][b]🟢 Week 50 bias: BULLISH (USD favoured)  |  🔥 Low conviction[/b]\n💵 USD +2  vs  🛢️ CAD −2   (scale −18 to +18, gap +4)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💵 USD · A Fed that still leans up[/b]  [i](score +2)[/i]\nThe FOMC is expected to hike on Wednesday, and January odds held near two in three after payrolls. Weak hiring and wages, though, mean the dollar no longer looks like a runaway leader.\n\n[b]🛢️ CAD · Canada's data comeback[/b]  [i](score −2)[/i]\nQ3 growth hit 2.2% against 1.5% expected and November added 23,900 jobs, pulling unemployment down to 6.4%. A BoC hike on 9 Dec is about 90% priced; cheaper oil and US tariff threats still hold the loonie back.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The dollar's advantage shrinks if Thursday's US inflation print surprises lower.\n[*]The loonie gains if the BoC signals more hikes after Wednesday's move or an interim trade deal lands near the G20.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Wed 9 Dec: BoC decision (CAD)\n[*]Wed 9 Dec: FOMC decision, projections and press conference (USD)\n[*]Thu 10 Dec: US November CPI (cons 3.7% y/y) (USD)\n[*]Fri 11 Dec: US government funding deadline (USD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]📣 Your call:[/b] what is the one event that decides USDCAD this week?\n\n[i]⚠️ This is my fundamental bias, not a trade signal. The story tells me which side to favour; the chart tells me when.[/i]",
+   "tags": "fundamentalanalysis, forex, usd, cad, fed, boc",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 1.4231,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.667,
+    "dec": 5,
+    "bias": "bullish",
+    "pins": [
+     {
+      "day": "Wed 9 Dec",
+      "time": "16:45",
+      "label": "BoC decision"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "21:00",
+      "label": "FOMC decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "15:30",
+      "label": "US CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "US funding deadline"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💵 The dollar's advantage shrinks if Thursday's US inflation print surprises lower.\n\n🛢️ The loonie gains if the BoC signals more hikes after Wednesday's move or an interim trade deal lands near the G20.\n\n👀 Until then, the story stays on track.",
+    "legend_head": "🗺️ HOW TO READ THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close, where the week begins.",
+     "🟦 Typical week: a normal week for USDCAD.",
+     "⬛ Big-news week: how far it can stretch when headlines hit.",
+     "🟩 Bias side: the half the fundamental bias favours. A direction, not a target."
+    ]
+   }
+  },
+  "AUDUSD": {
+   "title": "AUDUSD: Stalled Aussie vs Split-Data Dollar | W50",
+   "text": "$FOREXCOM:AUDUSD\n\n[b]🎬 Stalled Aussie vs Split-Data Dollar[/b]\n\nDead level: both scores sit at +2, and two central-bank meetings in two days will break the tie.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n🦘 AUD +2  vs  💵 USD +2   (scale −18 to +18, gap 0)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🦘 AUD · Growth stalls down under[/b]  [i](score +2)[/i]\nAustralia's economy grew just 0.3% in the third quarter versus 0.5% expected, and household spending barely moved. The RBA is set to hold on Tuesday; the Aussie keeps the top interest rate of the eight.\n\n[b]💵 USD · A softer jobs picture[/b]  [i](score +2)[/i]\nThe 6,000 payroll drop and soft wages trimmed expected 2027 Fed hikes to two. The dollar still has a near-certain hike coming on Wednesday.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The Aussie pulls ahead if the RBA statement on 8 Dec keeps a February hike on the table.\n[*]The greenback edges ahead if the Fed's new projections show more tightening than markets price.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: RBA decision (statement 14:30 AEDT) (AUD)\n[*]Tue 8 Dec: China November trade balance (AUD)\n[*]Wed 9 Dec: FOMC decision, projections and press conference (USD)\n[*]Wed 9 Dec: China November CPI and PPI (AUD)\n[*]Thu 10 Dec: US November CPI (cons 3.7% y/y) (USD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🗳️ Your turn:[/b] which side of the AUDUSD story are you on? Drop it in the comments 👇\n\n[i]⚠️ Fundamental view only — not a trade signal and not financial advice.[/i]",
+   "tags": "fundamentalanalysis, forex, aud, usd, rba, fed",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.65859,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.983,
+    "dec": 5,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "05:30",
+      "label": "RBA decision"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "21:00",
+      "label": "FOMC decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "15:30",
+      "label": "US CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "US funding deadline"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🦘 The Aussie pulls ahead if the RBA statement on 8 Dec keeps a February hike on the table.\n\n💵 The greenback edges ahead if the Fed's new projections show more tightening than markets price.\n\n🤝 No clear winner until one of these shows up.",
+    "legend_head": "🗺️ READING THE BOXES",
+    "legend": [
+     "🔵 Week starts here = last Friday's close.",
+     "🟦 Typical week = where AUDUSD usually spends a week.",
+     "⬛ Big-news week = the wider zone for surprise weeks."
+    ]
+   }
+  },
+  "NZDUSD": {
+   "title": "NZDUSD: Split-Data Dollar vs Leaderless Kiwi | W50",
+   "text": "$FOREXCOM:NZDUSD\n\n[b]🎬 Leaderless Kiwi vs Split-Data Dollar[/b]\n\nA kiwi with falling dairy prices and no new government faces a dollar that is still set to hike.\n\n[quote][b]🔴 Week 50 bias: BEARISH (USD favoured)  |  🔥🔥 Medium conviction[/b]\n🥝 NZD −3  vs  💵 USD +2   (scale −18 to +18, gap −5)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🥝 NZD · Dairy slips, talks drag[/b]  [i](score −3)[/i]\nThe Global Dairy Trade index fell 3.6% on 1 Dec, and coalition talks are slowed by two recounts. The RBNZ is about 85–88% priced to hike on 9 Dec, but its own forecast track may undershoot market hopes.\n\n[b]💵 USD · Still a hiking Fed[/b]  [i](score +2)[/i]\nWashington's central bank is close to certain to raise rates on Wednesday, even after November's payroll miss. That keeps a gap of five points between these two scores.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The kiwi bounces if the RBNZ hikes and backs the roughly 88bp of tightening markets expect over a year.\n[*]The US leg weakens if Wednesday's dots or Thursday's CPI point to an earlier end to Fed hikes.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: China November trade balance (NZD)\n[*]Wed 9 Dec: RBNZ decision and MPS (NZD)\n[*]Wed 9 Dec: FOMC decision, projections and press conference (USD)\n[*]Wed 9 Dec: China November CPI and PPI (NZD)\n[*]Thu 10 Dec: US November CPI (cons 3.7% y/y) (USD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💬 Over to you:[/b] does NZDUSD follow the fundamentals this week, or does the chart disagree?\n\n[i]⚠️ A fundamental bias, not a signal: always check your own chart and risk.[/i]",
+   "tags": "fundamentalanalysis, forex, nzd, usd, rbnz, fed",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.5381,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 1.1,
+    "dec": 5,
+    "bias": "bearish",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "03:00",
+      "label": "RBNZ decision"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "21:00",
+      "label": "FOMC decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "15:30",
+      "label": "US CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "US funding deadline"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🥝 The kiwi bounces if the RBNZ hikes and backs the roughly 88bp of tightening markets expect over a year.\n\n💵 The US leg weakens if Wednesday's dots or Thursday's CPI point to an earlier end to Fed hikes.\n\n👀 No twist yet? Then the plot stays the same.",
+    "legend_head": "🗺️ CHART LEGEND",
+    "legend": [
+     "🔵 Week starts here: the anchor, Friday's close.",
+     "🟦 Typical week: how far NZDUSD usually travels in five days.",
+     "⬛ Big-news week: the stretch reached only on big news.",
+     "🟥 Bias side: the half of the box the fundamentals point to. No target implied."
+    ]
+   }
+  },
+  "EURGBP": {
+   "title": "EURGBP: Hedging Sterling vs Soft-Print Euro | W50",
+   "text": "$FOREXCOM:EURGBP\n\n[b]🎬 Soft-Print Euro vs Hedging Sterling[/b]\n\nTwo currencies drifting lower, but the euro's inflation miss leaves it a few steps behind sterling.\n\n[quote][b]🔴 Week 50 bias: BEARISH (GBP favoured)  |  🔥 Low conviction[/b]\n💶 EUR −2  vs  💷 GBP +1   (scale −18 to +18, gap −3)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💶 EUR · A miss that matters[/b]  [i](score −2)[/i]\nEuro-area inflation printed 3.7% against 3.9%, and core slowed to 2.4%. Frankfurt still backs a December hike, and France's budget fight and a US tariff plan add a small risk premium.\n\n[b]💷 GBP · Carry still counts[/b]  [i](score +1)[/i]\nUK rates remain among the higher ones of the eight. Bank of England members disagree on the next step, so the pound's lead here rests mostly on yield and steadier politics.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The euro claws back if the 9 Dec Senate vote passes calmly and French spreads keep narrowing.\n[*]Sterling slips if Friday's UK GDP disappoints and December BoE odds fall below 70%.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Mon 7 Dec: BoE Governor Bailey speaks (tokenised-markets event) (GBP)\n[*]Wed 9 Dec: French Senate vote on the 2027 state budget (PLF) (EUR)\n[*]Fri 11 Dec: UK October GDP (GBP)\n[*]Fri 11 Dec: KBRA France rating review (EUR)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🤔 Question for you:[/b] which leg of EURGBP will crack first?\n\n[i]⚠️ Educational fundamental analysis — not a trade signal.[/i]",
+   "tags": "fundamentalanalysis, forex, eur, gbp, ecb, boe",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.83358,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.379,
+    "dec": 5,
+    "bias": "bearish",
+    "pins": [
+     {
+      "day": "Mon 7 Dec",
+      "time": "11:15",
+      "label": "Bailey speaks"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "17:30",
+      "label": "French Senate budget vote"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": "09:00",
+      "label": "UK GDP"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "KBRA France review"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💶 The euro claws back if the 9 Dec Senate vote passes calmly and French spreads keep narrowing.\n\n💷 Sterling slips if Friday's UK GDP disappoints and December BoE odds fall below 70%.\n\n👀 Watch these. Everything else is noise.",
+    "legend_head": "🗺️ WHAT'S DRAWN ON THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close.",
+     "🟦 Typical week: a quiet, ordinary week for EURGBP.",
+     "⬛ Big-news week: a week with real surprises.",
+     "🟥 Bias side: which way the fundamental lean points. Not a trade level."
+    ]
+   }
+  },
+  "EURJPY": {
+   "title": "EURJPY: Soft-Print Euro vs Guarded Yen | W50",
+   "text": "$FOREXCOM:EURJPY\n\n[b]🎬 Soft-Print Euro vs Guarded Yen[/b]\n\nA close contest: the euro's soft inflation print against a yen that Tokyo has promised to defend.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n💶 EUR −2  vs  💴 JPY 0   (scale −18 to +18, gap −2)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💶 EUR · Prices cool in the bloc[/b]  [i](score −2)[/i]\nThe November flash HICP missed at 3.7%, though ECB chief economist Lane still calls a December hike prudent. Oil no longer gives the euro the lift it had a month ago.\n\n[b]💴 JPY · A warning shot from Tokyo[/b]  [i](score 0)[/i]\nJapan's finance minister says decisive action is ready against one-sided moves, and Washington joined the warning. The BoJ's December odds sit between 62% and 75% depending on the source.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The euro gains if France clears its budget and ECB officials talk about more 2027 hikes.\n[*]The yen leaps if Tokyo intervenes or the BoJ confirms a December move.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: Japan Q3 GDP second estimate (JPY)\n[*]Wed 9 Dec: French Senate vote on the 2027 state budget (PLF) (EUR)\n[*]Fri 11 Dec: KBRA France rating review (EUR)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]👇 Tell me:[/b] is EURJPY a follow-the-story or a wait-and-see week for you?\n\n[i]⚠️ This is my fundamental bias, not a trade signal. The story tells me which side to favour; the chart tells me when.[/i]",
+   "tags": "fundamentalanalysis, forex, eur, jpy, ecb, boj",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 173.951,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 1.067,
+    "dec": 3,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "01:50",
+      "label": "Japan GDP (rev.)"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "17:30",
+      "label": "French Senate budget vote"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "KBRA France review"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💶 The euro gains if France clears its budget and ECB officials talk about more 2027 hikes.\n\n💴 The yen leaps if Tokyo intervenes or the BoJ confirms a December move.\n\n🤝 Until one of these happens, it stays a stand-off.",
+    "legend_head": "🗺️ HOW TO READ THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close, where the week begins.",
+     "🟦 Typical week: a normal week for EURJPY.",
+     "⬛ Big-news week: how far it can stretch when headlines hit."
+    ]
+   }
+  },
+  "EURCHF": {
+   "title": "EURCHF: Soft-Print Euro vs Unpaid Franc | W50",
+   "text": "$FOREXCOM:EURCHF\n\n[b]🎬 Soft-Print Euro vs Unpaid Franc[/b]\n\nTwo low-yielders under the same US tariff cloud; the euro's small rate edge keeps it slightly ahead.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n💶 EUR −2  vs  🏔️ CHF −4   (scale −18 to +18, gap +2)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💶 EUR · A hike that is already in the price[/b]  [i](score −2)[/i]\nThe ECB looks set to raise rates on 17 Dec, but markets are 92–98% there already. Softer November inflation removes any extra hawkish push.\n\n[b]🏔️ CHF · Zero yield, fading shelter[/b]  [i](score −4)[/i]\nThe SNB sits at 0%, Swiss inflation came in on forecast at 1.4%, and Washington proposed duties of up to 15% on Swiss exports. Calm markets remove the haven premium.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The euro side gains if French politics calm down after the 9 Dec Senate vote.\n[*]The franc side gains if the SNB turns hawkish on 10 Dec.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Wed 9 Dec: French Senate vote on the 2027 state budget (PLF) (EUR)\n[*]Thu 10 Dec: SNB decision (CHF)\n[*]Fri 11 Dec: KBRA France rating review (EUR)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]📣 Your call:[/b] what is the one event that decides EURCHF this week?\n\n[i]⚠️ Fundamental view only — not a trade signal and not financial advice.[/i]",
+   "tags": "fundamentalanalysis, forex, eur, chf, ecb, snb",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.9228,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.579,
+    "dec": 5,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Wed 9 Dec",
+      "time": "17:30",
+      "label": "French Senate budget vote"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "10:30",
+      "label": "SNB decision"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "KBRA France review"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💶 The euro side gains if French politics calm down after the 9 Dec Senate vote.\n\n🏔️ The franc side gains if the SNB turns hawkish on 10 Dec.\n\n🤝 No clear winner until one of these shows up.",
+    "legend_head": "🗺️ READING THE BOXES",
+    "legend": [
+     "🔵 Week starts here = last Friday's close.",
+     "🟦 Typical week = where EURCHF usually spends a week.",
+     "⬛ Big-news week = the wider zone for surprise weeks."
+    ]
+   }
+  },
+  "EURAUD": {
+   "title": "EURAUD: Stalled Aussie vs Soft-Print Euro | W50",
+   "text": "$FOREXCOM:EURAUD\n\n[b]🎬 Soft-Print Euro vs Stalled Aussie[/b]\n\nThe Aussie lost its CPI glow this week, but it still pays far more than the euro.\n\n[quote][b]🔴 Week 50 bias: BEARISH (AUD favoured)  |  🔥 Low conviction[/b]\n💶 EUR −2  vs  🦘 AUD +2   (scale −18 to +18, gap −4)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💶 EUR · No fresh lift for the single currency[/b]  [i](score −2)[/i]\nA 3.7% inflation print below forecast and an already-priced ECB hike leave the euro without a new catalyst. France's censure risk keeps a small discount on it.\n\n[b]🦘 AUD · Yield over growth[/b]  [i](score +2)[/i]\nAustralia's GDP missed, yet Australia still pays more than any of the other seven central banks, and markets expect only modest easing by mid-2027.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The euro recovers if the French budget passes and ECB hawks get louder.\n[*]The Aussie's lead fades if Tuesday's RBA statement opens the door to cuts.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: RBA decision (statement 14:30 AEDT) (AUD)\n[*]Tue 8 Dec: China November trade balance (AUD)\n[*]Wed 9 Dec: French Senate vote on the 2027 state budget (PLF) (EUR)\n[*]Wed 9 Dec: China November CPI and PPI (AUD)\n[*]Fri 11 Dec: KBRA France rating review (EUR)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🗳️ Your turn:[/b] which side of the EURAUD story are you on? Drop it in the comments 👇\n\n[i]⚠️ A fundamental bias, not a signal: always check your own chart and risk.[/i]",
+   "tags": "fundamentalanalysis, forex, eur, aud, ecb, rba",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 1.6435,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.805,
+    "dec": 5,
+    "bias": "bearish",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "05:30",
+      "label": "RBA decision"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "17:30",
+      "label": "French Senate budget vote"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "KBRA France review"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💶 The euro recovers if the French budget passes and ECB hawks get louder.\n\n🦘 The Aussie's lead fades if Tuesday's RBA statement opens the door to cuts.\n\n👀 No twist yet? Then the plot stays the same.",
+    "legend_head": "🗺️ CHART LEGEND",
+    "legend": [
+     "🔵 Week starts here: the anchor, Friday's close.",
+     "🟦 Typical week: how far EURAUD usually travels in five days.",
+     "⬛ Big-news week: the stretch reached only on big news.",
+     "🟥 Bias side: the half of the box the fundamentals point to. No target implied."
+    ]
+   }
+  },
+  "EURNZD": {
+   "title": "EURNZD: Soft-Print Euro vs Leaderless Kiwi | W50",
+   "text": "$FOREXCOM:EURNZD\n\n[b]🎬 Soft-Print Euro vs Leaderless Kiwi[/b]\n\nA near stand-off between two weak scores: the euro's inflation miss against the kiwi's dairy and politics problems.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n💶 EUR −2  vs  🥝 NZD −3   (scale −18 to +18, gap +1)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💶 EUR · Softer prices, steady ECB[/b]  [i](score −2)[/i]\nThe euro area's November inflation undershot, but the ECB is still expected to hike in December. Paris remains the main political risk.\n\n[b]🥝 NZD · Waiting on Wellington[/b]  [i](score −3)[/i]\nNo coalition deal yet, recounts under way, and dairy prices down 3.6%. The RBNZ hike on 9 Dec is largely priced.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The euro edges ahead if French spreads keep narrowing after the Senate vote.\n[*]The kiwi edges ahead if the RBNZ backs market pricing with a firm track.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: China November trade balance (NZD)\n[*]Wed 9 Dec: RBNZ decision and MPS (NZD)\n[*]Wed 9 Dec: French Senate vote on the 2027 state budget (PLF) (EUR)\n[*]Wed 9 Dec: China November CPI and PPI (NZD)\n[*]Fri 11 Dec: KBRA France rating review (EUR)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💬 Over to you:[/b] does EURNZD follow the fundamentals this week, or does the chart disagree?\n\n[i]⚠️ Educational fundamental analysis — not a trade signal.[/i]",
+   "tags": "fundamentalanalysis, forex, eur, nzd, ecb, rbnz",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 2.01157,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.726,
+    "dec": 5,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "03:00",
+      "label": "RBNZ decision"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "17:30",
+      "label": "French Senate budget vote"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "KBRA France review"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💶 The euro edges ahead if French spreads keep narrowing after the Senate vote.\n\n🥝 The kiwi edges ahead if the RBNZ backs market pricing with a firm track.\n\n🤝 No clear winner until one of these shows up.",
+    "legend_head": "🗺️ WHAT'S DRAWN ON THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close.",
+     "🟦 Typical week: a quiet, ordinary week for EURNZD.",
+     "⬛ Big-news week: a week with real surprises."
+    ]
+   }
+  },
+  "EURCAD": {
+   "title": "EURCAD: Soft-Print Euro vs Jobs-Boost Loonie | W50",
+   "text": "$FOREXCOM:EURCAD\n\n[b]🎬 Soft-Print Euro vs Jobs-Boost Loonie[/b]\n\nLast week a clear euro lead; this week Canada's strong data turned it into a tie.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n💶 EUR −2  vs  🛢️ CAD −2   (scale −18 to +18, gap 0)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💶 EUR · The oil help is gone[/b]  [i](score −2)[/i]\nWith Brent only about 7% lower than a month ago, the euro area's energy relief has faded. Softer inflation and French politics leave it at −2.\n\n[b]🛢️ CAD · Canada catches up[/b]  [i](score −2)[/i]\nStrong growth and a jobs beat lifted the loonie, and the BoC is about 90% priced to hike on Wednesday. US tariff threats and cheaper oil still weigh.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The euro pulls ahead if ECB officials hint at more hikes in early 2027.\n[*]The loonie pulls ahead if the BoC signals a series of hikes or oil rebounds.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Wed 9 Dec: BoC decision (CAD)\n[*]Wed 9 Dec: French Senate vote on the 2027 state budget (PLF) (EUR)\n[*]Fri 11 Dec: KBRA France rating review (EUR)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🤔 Question for you:[/b] which leg of EURCAD will crack first?\n\n[i]⚠️ This is my fundamental bias, not a trade signal. The story tells me which side to favour; the chart tells me when.[/i]",
+   "tags": "fundamentalanalysis, forex, eur, cad, ecb, boc",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 1.5404,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.559,
+    "dec": 5,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Wed 9 Dec",
+      "time": "16:45",
+      "label": "BoC decision"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "17:30",
+      "label": "French Senate budget vote"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "KBRA France review"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💶 The euro pulls ahead if ECB officials hint at more hikes in early 2027.\n\n🛢️ The loonie pulls ahead if the BoC signals a series of hikes or oil rebounds.\n\n🤝 Until one of these happens, it stays a stand-off.",
+    "legend_head": "🗺️ HOW TO READ THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close, where the week begins.",
+     "🟦 Typical week: a normal week for EURCAD.",
+     "⬛ Big-news week: how far it can stretch when headlines hit."
+    ]
+   }
+  },
+  "GBPJPY": {
+   "title": "GBPJPY: Hedging Sterling vs Guarded Yen | W50",
+   "text": "$FOREXCOM:GBPJPY\n\n[b]🎬 Hedging Sterling vs Guarded Yen[/b]\n\nA narrow gap: sterling's carry against a yen with official protection.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n💷 GBP +1  vs  💴 JPY 0   (scale −18 to +18, gap +1)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💷 GBP · Pound on hold-or-hike watch[/b]  [i](score +1)[/i]\nMarkets put a BoE December hike at about 80%, but MPC members are split. The pound's yield keeps it slightly ahead.\n\n[b]💴 JPY · Officials guard the yen[/b]  [i](score 0)[/i]\nThe US and Japan agreed to watch FX markets closely, and Katayama warned of decisive action. Calm markets remove the yen's usual safe-haven support.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]Sterling gains if Bailey sounds firm on December on Monday.\n[*]The yen gains if Japan intervenes or the BoJ commits to a December hike.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Mon 7 Dec: BoE Governor Bailey speaks (tokenised-markets event) (GBP)\n[*]Tue 8 Dec: Japan Q3 GDP second estimate (JPY)\n[*]Fri 11 Dec: UK October GDP (GBP)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]👇 Tell me:[/b] is GBPJPY a follow-the-story or a wait-and-see week for you?\n\n[i]⚠️ Fundamental view only — not a trade signal and not financial advice.[/i]",
+   "tags": "fundamentalanalysis, forex, gbp, jpy, boe, boj",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 208.707,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 1.154,
+    "dec": 3,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Mon 7 Dec",
+      "time": "11:15",
+      "label": "Bailey speaks"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": "01:50",
+      "label": "Japan GDP (rev.)"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": "09:00",
+      "label": "UK GDP"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💷 Sterling gains if Bailey sounds firm on December on Monday.\n\n💴 The yen gains if Japan intervenes or the BoJ commits to a December hike.\n\n🤝 No clear winner until one of these shows up.",
+    "legend_head": "🗺️ READING THE BOXES",
+    "legend": [
+     "🔵 Week starts here = last Friday's close.",
+     "🟦 Typical week = where GBPJPY usually spends a week.",
+     "⬛ Big-news week = the wider zone for surprise weeks."
+    ]
+   }
+  },
+  "GBPCHF": {
+   "title": "GBPCHF: Hedging Sterling vs Unpaid Franc | W50",
+   "text": "$FOREXCOM:GBPCHF\n\n[b]🎬 Hedging Sterling vs Unpaid Franc[/b]\n\nSterling's yield against a franc that pays nothing and faces a tariff threat — a clear lean to the pound.\n\n[quote][b]🟢 Week 50 bias: BULLISH (GBP favoured)  |  🔥🔥 Medium conviction[/b]\n💷 GBP +1  vs  🏔️ CHF −4   (scale −18 to +18, gap +5)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💷 GBP · Steady carry[/b]  [i](score +1)[/i]\nUK policy rates sit well above Switzerland's, and markets still expect a BoE hike this month. Split MPC voices stop the pound from scoring higher.\n\n[b]🏔️ CHF · Bern's double problem[/b]  [i](score −4)[/i]\nA 0% SNB and a proposed US duty of up to 15% weigh on the franc. With markets calm, there is no flight to safety to lean on.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The pound fades if Friday's October GDP is weak and BoE odds drop.\n[*]The franc rebounds if the SNB signals a hike on 10 Dec or markets turn fearful.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Mon 7 Dec: BoE Governor Bailey speaks (tokenised-markets event) (GBP)\n[*]Thu 10 Dec: SNB decision (CHF)\n[*]Fri 11 Dec: UK October GDP (GBP)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]📣 Your call:[/b] what is the one event that decides GBPCHF this week?\n\n[i]⚠️ A fundamental bias, not a signal: always check your own chart and risk.[/i]",
+   "tags": "fundamentalanalysis, forex, gbp, chf, boe, snb",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 1.1064,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.527,
+    "dec": 5,
+    "bias": "bullish",
+    "pins": [
+     {
+      "day": "Mon 7 Dec",
+      "time": "11:15",
+      "label": "Bailey speaks"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "10:30",
+      "label": "SNB decision"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": "09:00",
+      "label": "UK GDP"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💷 The pound fades if Friday's October GDP is weak and BoE odds drop.\n\n🏔️ The franc rebounds if the SNB signals a hike on 10 Dec or markets turn fearful.\n\n👀 No twist yet? Then the plot stays the same.",
+    "legend_head": "🗺️ CHART LEGEND",
+    "legend": [
+     "🔵 Week starts here: the anchor, Friday's close.",
+     "🟦 Typical week: how far GBPCHF usually travels in five days.",
+     "⬛ Big-news week: the stretch reached only on big news.",
+     "🟩 Bias side: the half of the box the fundamentals point to. No target implied."
+    ]
+   }
+  },
+  "GBPAUD": {
+   "title": "GBPAUD: Hedging Sterling vs Stalled Aussie | W50",
+   "text": "$FOREXCOM:GBPAUD\n\n[b]🎬 Hedging Sterling vs Stalled Aussie[/b]\n\nTwo higher-yielders that both cooled this week — close to even.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n💷 GBP +1  vs  🦘 AUD +2   (scale −18 to +18, gap −1)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💷 GBP · Sterling's mixed messages[/b]  [i](score +1)[/i]\nBoE speakers disagree on the next hike, and markets price about 80% for December. Carry still helps the pound.\n\n[b]🦘 AUD · The Aussie's slower economy[/b]  [i](score +2)[/i]\nQ3 growth missed at 0.3% and spending stalled. The RBA's high rate keeps the Aussie just ahead on score.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The pound pulls ahead if Friday's UK GDP surprises up.\n[*]The Aussie pulls ahead if the RBA sounds hawkish on Tuesday.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Mon 7 Dec: BoE Governor Bailey speaks (tokenised-markets event) (GBP)\n[*]Tue 8 Dec: RBA decision (statement 14:30 AEDT) (AUD)\n[*]Tue 8 Dec: China November trade balance (AUD)\n[*]Wed 9 Dec: China November CPI and PPI (AUD)\n[*]Fri 11 Dec: UK October GDP (GBP)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🗳️ Your turn:[/b] which side of the GBPAUD story are you on? Drop it in the comments 👇\n\n[i]⚠️ Educational fundamental analysis — not a trade signal.[/i]",
+   "tags": "fundamentalanalysis, forex, gbp, aud, boe, rba",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 1.97285,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.731,
+    "dec": 5,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Mon 7 Dec",
+      "time": "11:15",
+      "label": "Bailey speaks"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": "05:30",
+      "label": "RBA decision"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": "09:00",
+      "label": "UK GDP"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💷 The pound pulls ahead if Friday's UK GDP surprises up.\n\n🦘 The Aussie pulls ahead if the RBA sounds hawkish on Tuesday.\n\n🤝 No clear winner until one of these shows up.",
+    "legend_head": "🗺️ WHAT'S DRAWN ON THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close.",
+     "🟦 Typical week: a quiet, ordinary week for GBPAUD.",
+     "⬛ Big-news week: a week with real surprises."
+    ]
+   }
+  },
+  "GBPNZD": {
+   "title": "GBPNZD: Hedging Sterling vs Leaderless Kiwi | W50",
+   "text": "$FOREXCOM:GBPNZD\n\n[b]🎬 Hedging Sterling vs Leaderless Kiwi[/b]\n\nSterling's steady carry against a kiwi with political and dairy headaches.\n\n[quote][b]🟢 Week 50 bias: BULLISH (GBP favoured)  |  🔥 Low conviction[/b]\n💷 GBP +1  vs  🥝 NZD −3   (scale −18 to +18, gap +4)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💷 GBP · The pound keeps its footing[/b]  [i](score +1)[/i]\nA December BoE hike is about 80% priced, and UK carry stays among the best of the eight. Breeden's caution keeps the score modest.\n\n[b]🥝 NZD · Kiwi under a cloud[/b]  [i](score −3)[/i]\nDairy auction prices fell 3.6%, and the coalition talks have no end date. A 9 Dec RBNZ hike is mostly priced.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]Sterling's lead fades if MPC doves gain ground before 17 Dec.\n[*]The kiwi recovers if a coalition deal is announced or the RBNZ sounds firm.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Mon 7 Dec: BoE Governor Bailey speaks (tokenised-markets event) (GBP)\n[*]Tue 8 Dec: China November trade balance (NZD)\n[*]Wed 9 Dec: RBNZ decision and MPS (NZD)\n[*]Wed 9 Dec: China November CPI and PPI (NZD)\n[*]Fri 11 Dec: UK October GDP (GBP)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💬 Over to you:[/b] does GBPNZD follow the fundamentals this week, or does the chart disagree?\n\n[i]⚠️ This is my fundamental bias, not a trade signal. The story tells me which side to favour; the chart tells me when.[/i]",
+   "tags": "fundamentalanalysis, forex, gbp, nzd, boe, rbnz",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 2.41417,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.697,
+    "dec": 5,
+    "bias": "bullish",
+    "pins": [
+     {
+      "day": "Mon 7 Dec",
+      "time": "11:15",
+      "label": "Bailey speaks"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "03:00",
+      "label": "RBNZ decision"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": "09:00",
+      "label": "UK GDP"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💷 Sterling's lead fades if MPC doves gain ground before 17 Dec.\n\n🥝 The kiwi recovers if a coalition deal is announced or the RBNZ sounds firm.\n\n👀 Until then, the story stays on track.",
+    "legend_head": "🗺️ HOW TO READ THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close, where the week begins.",
+     "🟦 Typical week: a normal week for GBPNZD.",
+     "⬛ Big-news week: how far it can stretch when headlines hit.",
+     "🟩 Bias side: the half the fundamental bias favours. A direction, not a target."
+    ]
+   }
+  },
+  "GBPCAD": {
+   "title": "GBPCAD: Hedging Sterling vs Jobs-Boost Loonie | W50",
+   "text": "$FOREXCOM:GBPCAD\n\n[b]🎬 Hedging Sterling vs Jobs-Boost Loonie[/b]\n\nThe loonie closed most of the gap this week, but the pound keeps a small lead.\n\n[quote][b]🟢 Week 50 bias: BULLISH (GBP favoured)  |  🔥 Low conviction[/b]\n💷 GBP +1  vs  🛢️ CAD −2   (scale −18 to +18, gap +3)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💷 GBP · Sterling holds steady[/b]  [i](score +1)[/i]\nBoE pricing has not moved from about 80% for December, and the pound's carry is intact. Speakers are split, so no repricing push.\n\n[b]🛢️ CAD · A loonie on the mend[/b]  [i](score −2)[/i]\nCanada added 23,900 jobs and growth beat forecasts. Oil is still lower than a month ago, and US tariff threats remain.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The pound weakens if Friday's GDP is soft.\n[*]The loonie strengthens if the BoC hikes and hints at more on 9 Dec.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Mon 7 Dec: BoE Governor Bailey speaks (tokenised-markets event) (GBP)\n[*]Wed 9 Dec: BoC decision (CAD)\n[*]Fri 11 Dec: UK October GDP (GBP)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🤔 Question for you:[/b] which leg of GBPCAD will crack first?\n\n[i]⚠️ Fundamental view only — not a trade signal and not financial advice.[/i]",
+   "tags": "fundamentalanalysis, forex, gbp, cad, boe, boc",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 1.84864,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.518,
+    "dec": 5,
+    "bias": "bullish",
+    "pins": [
+     {
+      "day": "Mon 7 Dec",
+      "time": "11:15",
+      "label": "Bailey speaks"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "16:45",
+      "label": "BoC decision"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": "09:00",
+      "label": "UK GDP"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n💷 The pound weakens if Friday's GDP is soft.\n\n🛢️ The loonie strengthens if the BoC hikes and hints at more on 9 Dec.\n\n👀 Until one of these shows up, the bias holds.",
+    "legend_head": "🗺️ READING THE BOXES",
+    "legend": [
+     "🔵 Week starts here = last Friday's close.",
+     "🟦 Typical week = where GBPCAD usually spends a week.",
+     "⬛ Big-news week = the wider zone for surprise weeks.",
+     "🟩 Bias side = where the fundamentals lean, not a price goal."
+    ]
+   }
+  },
+  "AUDJPY": {
+   "title": "AUDJPY: Stalled Aussie vs Guarded Yen | W50",
+   "text": "$FOREXCOM:AUDJPY\n\n[b]🎬 Stalled Aussie vs Guarded Yen[/b]\n\nHigh yield against official protection — close to even this week.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n🦘 AUD +2  vs  💴 JPY 0   (scale −18 to +18, gap +2)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🦘 AUD · Carry without momentum[/b]  [i](score +2)[/i]\nAustralia's growth missed, but the RBA's high rate still pays. A hold on Tuesday is expected.\n\n[b]💴 JPY · The yen has guardians[/b]  [i](score 0)[/i]\nTokyo and Washington both warned against yen weakness. BoJ December odds are 62–75% depending on the source.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The Aussie gains if strong Chinese data arrive on 8–9 Dec.\n[*]The yen gains on intervention or a firm BoJ signal.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: Japan Q3 GDP second estimate (JPY)\n[*]Tue 8 Dec: RBA decision (statement 14:30 AEDT) (AUD)\n[*]Tue 8 Dec: China November trade balance (AUD)\n[*]Wed 9 Dec: China November CPI and PPI (AUD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]👇 Tell me:[/b] is AUDJPY a follow-the-story or a wait-and-see week for you?\n\n[i]⚠️ A fundamental bias, not a signal: always check your own chart and risk.[/i]",
+   "tags": "fundamentalanalysis, forex, aud, jpy, rba, boj",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 105.712,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 1.403,
+    "dec": 3,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "01:50",
+      "label": "Japan GDP (rev.)"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": "05:30",
+      "label": "RBA decision"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🦘 The Aussie gains if strong Chinese data arrive on 8–9 Dec.\n\n💴 The yen gains on intervention or a firm BoJ signal.\n\n🤝 Until one of these happens, it stays a stand-off.",
+    "legend_head": "🗺️ CHART LEGEND",
+    "legend": [
+     "🔵 Week starts here: the anchor, Friday's close.",
+     "🟦 Typical week: how far AUDJPY usually travels in five days.",
+     "⬛ Big-news week: the stretch reached only on big news."
+    ]
+   }
+  },
+  "AUDCHF": {
+   "title": "AUDCHF: Stalled Aussie vs Unpaid Franc | W50",
+   "text": "$FOREXCOM:AUDCHF\n\n[b]🎬 Stalled Aussie vs Unpaid Franc[/b]\n\nThe widest Aussie gap of the week: high yield against zero yield and a tariff threat.\n\n[quote][b]🟢 Week 50 bias: BULLISH (AUD favoured)  |  🔥🔥 Medium conviction[/b]\n🦘 AUD +2  vs  🏔️ CHF −4   (scale −18 to +18, gap +6)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🦘 AUD · The best payer of the eight[/b]  [i](score +2)[/i]\nThe RBA keeps the highest policy rate, and markets expect only small cuts by mid-2027. The GDP miss trimmed the score but not the carry.\n\n[b]🏔️ CHF · Franc without its shield[/b]  [i](score −4)[/i]\nThe SNB pays 0% and the US plans tariffs on Swiss goods. In calm markets the franc gets no safe-haven bid.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The Aussie's lead shrinks if the RBA opens the door to cuts on 8 Dec.\n[*]The franc recovers if the SNB hikes or fear returns.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: RBA decision (statement 14:30 AEDT) (AUD)\n[*]Tue 8 Dec: China November trade balance (AUD)\n[*]Wed 9 Dec: China November CPI and PPI (AUD)\n[*]Thu 10 Dec: SNB decision (CHF)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]📣 Your call:[/b] what is the one event that decides AUDCHF this week?\n\n[i]⚠️ Educational fundamental analysis — not a trade signal.[/i]",
+   "tags": "fundamentalanalysis, forex, aud, chf, rba, snb",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.5608,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.982,
+    "dec": 5,
+    "bias": "bullish",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "05:30",
+      "label": "RBA decision"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "10:30",
+      "label": "SNB decision"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🦘 The Aussie's lead shrinks if the RBA opens the door to cuts on 8 Dec.\n\n🏔️ The franc recovers if the SNB hikes or fear returns.\n\n👀 Watch these. Everything else is noise.",
+    "legend_head": "🗺️ WHAT'S DRAWN ON THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close.",
+     "🟦 Typical week: a quiet, ordinary week for AUDCHF.",
+     "⬛ Big-news week: a week with real surprises.",
+     "🟩 Bias side: which way the fundamental lean points. Not a trade level."
+    ]
+   }
+  },
+  "AUDNZD": {
+   "title": "AUDNZD: Stalled Aussie vs Leaderless Kiwi | W50",
+   "text": "$FOREXCOM:AUDNZD\n\n[b]🎬 Stalled Aussie vs Leaderless Kiwi[/b]\n\nA trans-Tasman gap of five points: Australia's carry against New Zealand's dairy and politics.\n\n[quote][b]🟢 Week 50 bias: BULLISH (AUD favoured)  |  🔥🔥 Medium conviction[/b]\n🦘 AUD +2  vs  🥝 NZD −3   (scale −18 to +18, gap +5)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🦘 AUD · Australia pays more[/b]  [i](score +2)[/i]\nThe RBA is set to hold at 4.85% on Tuesday, far above the RBNZ's rate. Weak GDP took off some of the shine.\n\n[b]🥝 NZD · Kiwi waits for a government[/b]  [i](score −3)[/i]\nCoalition talks drag on, and dairy prices fell 3.6%. A 9 Dec RBNZ hike is about 85–88% priced.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The Aussie's edge fades if the RBA turns dovish on Tuesday.\n[*]The kiwi catches up if the RBNZ hikes with a hawkish track.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: RBA decision (statement 14:30 AEDT) (AUD)\n[*]Tue 8 Dec: China November trade balance (AUD/NZD)\n[*]Wed 9 Dec: RBNZ decision and MPS (NZD)\n[*]Wed 9 Dec: China November CPI and PPI (AUD/NZD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🗳️ Your turn:[/b] which side of the AUDNZD story are you on? Drop it in the comments 👇\n\n[i]⚠️ This is my fundamental bias, not a trade signal. The story tells me which side to favour; the chart tells me when.[/i]",
+   "tags": "fundamentalanalysis, forex, aud, nzd, rba, rbnz",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 1.22384,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.875,
+    "dec": 5,
+    "bias": "bullish",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "05:30",
+      "label": "RBA decision"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "03:00",
+      "label": "RBNZ decision"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🦘 The Aussie's edge fades if the RBA turns dovish on Tuesday.\n\n🥝 The kiwi catches up if the RBNZ hikes with a hawkish track.\n\n👀 Until then, the story stays on track.",
+    "legend_head": "🗺️ HOW TO READ THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close, where the week begins.",
+     "🟦 Typical week: a normal week for AUDNZD.",
+     "⬛ Big-news week: how far it can stretch when headlines hit.",
+     "🟩 Bias side: the half the fundamental bias favours. A direction, not a target."
+    ]
+   }
+  },
+  "AUDCAD": {
+   "title": "AUDCAD: Stalled Aussie vs Jobs-Boost Loonie | W50",
+   "text": "$FOREXCOM:AUDCAD\n\n[b]🎬 Stalled Aussie vs Jobs-Boost Loonie[/b]\n\nThe Aussie still leads, but Canada's data beats cut the gap from ten to four.\n\n[quote][b]🟢 Week 50 bias: BULLISH (AUD favoured)  |  🔥 Low conviction[/b]\n🦘 AUD +2  vs  🛢️ CAD −2   (scale −18 to +18, gap +4)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🦘 AUD · Aussie keeps the yield[/b]  [i](score +2)[/i]\nAustralia's growth disappointed, yet its policy rate remains the highest of the eight.\n\n[b]🛢️ CAD · Canada's jobs surprise[/b]  [i](score −2)[/i]\nNovember jobs beat and unemployment fell to 6.4%. Traders give Wednesday's BoC move roughly nine chances in ten.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The Aussie fades if the RBA hints at cuts.\n[*]The loonie gains if the BoC signals a hiking run.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: RBA decision (statement 14:30 AEDT) (AUD)\n[*]Tue 8 Dec: China November trade balance (AUD)\n[*]Wed 9 Dec: BoC decision (CAD)\n[*]Wed 9 Dec: China November CPI and PPI (AUD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💬 Over to you:[/b] does AUDCAD follow the fundamentals this week, or does the chart disagree?\n\n[i]⚠️ Fundamental view only — not a trade signal and not financial advice.[/i]",
+   "tags": "fundamentalanalysis, forex, aud, cad, rba, boc",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.93603,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.686,
+    "dec": 5,
+    "bias": "bullish",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "05:30",
+      "label": "RBA decision"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "16:45",
+      "label": "BoC decision"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🦘 The Aussie fades if the RBA hints at cuts.\n\n🛢️ The loonie gains if the BoC signals a hiking run.\n\n👀 Until one of these shows up, the bias holds.",
+    "legend_head": "🗺️ READING THE BOXES",
+    "legend": [
+     "🔵 Week starts here = last Friday's close.",
+     "🟦 Typical week = where AUDCAD usually spends a week.",
+     "⬛ Big-news week = the wider zone for surprise weeks.",
+     "🟩 Bias side = where the fundamentals lean, not a price goal."
+    ]
+   }
+  },
+  "NZDJPY": {
+   "title": "NZDJPY: Guarded Yen vs Leaderless Kiwi | W50",
+   "text": "$FOREXCOM:NZDJPY\n\n[b]🎬 Leaderless Kiwi vs Guarded Yen[/b]\n\nA kiwi under pressure against a yen with official backing — the yen is favoured.\n\n[quote][b]🔴 Week 50 bias: BEARISH (JPY favoured)  |  🔥 Low conviction[/b]\n🥝 NZD −3  vs  💴 JPY 0   (scale −18 to +18, gap −3)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🥝 NZD · Dairy and politics drag[/b]  [i](score −3)[/i]\nGDT prices fell 3.6% and New Zealand has no new government. The RBNZ hike is mostly priced.\n\n[b]💴 JPY · Protected yen[/b]  [i](score 0)[/i]\nJapan's finance minister promised decisive action, with US support. That outweighs the soft BoJ signal.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The kiwi rebounds if a coalition deal lands quickly.\n[*]The yen weakens if BoJ December odds fall below 50%.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: Japan Q3 GDP second estimate (JPY)\n[*]Tue 8 Dec: China November trade balance (NZD)\n[*]Wed 9 Dec: RBNZ decision and MPS (NZD)\n[*]Wed 9 Dec: China November CPI and PPI (NZD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🤔 Question for you:[/b] which leg of NZDJPY will crack first?\n\n[i]⚠️ A fundamental bias, not a signal: always check your own chart and risk.[/i]",
+   "tags": "fundamentalanalysis, forex, nzd, jpy, rbnz, boj",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 86.417,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 1.323,
+    "dec": 3,
+    "bias": "bearish",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "01:50",
+      "label": "Japan GDP (rev.)"
+     },
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "03:00",
+      "label": "RBNZ decision"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🥝 The kiwi rebounds if a coalition deal lands quickly.\n\n💴 The yen weakens if BoJ December odds fall below 50%.\n\n👀 No twist yet? Then the plot stays the same.",
+    "legend_head": "🗺️ CHART LEGEND",
+    "legend": [
+     "🔵 Week starts here: the anchor, Friday's close.",
+     "🟦 Typical week: how far NZDJPY usually travels in five days.",
+     "⬛ Big-news week: the stretch reached only on big news.",
+     "🟥 Bias side: the half of the box the fundamentals point to. No target implied."
+    ]
+   }
+  },
+  "NZDCHF": {
+   "title": "NZDCHF: Leaderless Kiwi vs Unpaid Franc | W50",
+   "text": "$FOREXCOM:NZDCHF\n\n[b]🎬 Leaderless Kiwi vs Unpaid Franc[/b]\n\nTwo weak scores close together — a stand-off.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n🥝 NZD −3  vs  🏔️ CHF −4   (scale −18 to +18, gap +1)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🥝 NZD · Kiwi's double drag[/b]  [i](score −3)[/i]\nLower dairy prices and stalled coalition talks keep the kiwi at −3.\n\n[b]🏔️ CHF · Franc pays nothing[/b]  [i](score −4)[/i]\nA 0% SNB and a US tariff proposal leave the franc at −4.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The kiwi gains if the RBNZ track is firm on 9 Dec.\n[*]The franc gains if the SNB hikes on 10 Dec.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: China November trade balance (NZD)\n[*]Wed 9 Dec: RBNZ decision and MPS (NZD)\n[*]Wed 9 Dec: China November CPI and PPI (NZD)\n[*]Thu 10 Dec: SNB decision (CHF)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]👇 Tell me:[/b] is NZDCHF a follow-the-story or a wait-and-see week for you?\n\n[i]⚠️ Educational fundamental analysis — not a trade signal.[/i]",
+   "tags": "fundamentalanalysis, forex, nzd, chf, rbnz, snb",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.458,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.924,
+    "dec": 5,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "03:00",
+      "label": "RBNZ decision"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "10:30",
+      "label": "SNB decision"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🥝 The kiwi gains if the RBNZ track is firm on 9 Dec.\n\n🏔️ The franc gains if the SNB hikes on 10 Dec.\n\n🤝 No clear winner until one of these shows up.",
+    "legend_head": "🗺️ WHAT'S DRAWN ON THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close.",
+     "🟦 Typical week: a quiet, ordinary week for NZDCHF.",
+     "⬛ Big-news week: a week with real surprises."
+    ]
+   }
+  },
+  "NZDCAD": {
+   "title": "NZDCAD: Leaderless Kiwi vs Jobs-Boost Loonie | W50",
+   "text": "$FOREXCOM:NZDCAD\n\n[b]🎬 Leaderless Kiwi vs Jobs-Boost Loonie[/b]\n\nTwo commodity currencies at −3 and −2 — a near tie.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n🥝 NZD −3  vs  🛢️ CAD −2   (scale −18 to +18, gap −1)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🥝 NZD · Kiwi still waiting[/b]  [i](score −3)[/i]\nThe RBNZ is set to hike, but politics and dairy prices weigh.\n\n[b]🛢️ CAD · Loonie lifted by data[/b]  [i](score −2)[/i]\nStrong GDP and jobs data lifted Canada's score to −2; oil and tariffs still hold it back.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The kiwi edges ahead on a coalition deal.\n[*]The loonie edges ahead if the BoC signals more hikes.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: China November trade balance (NZD)\n[*]Wed 9 Dec: RBNZ decision and MPS (NZD)\n[*]Wed 9 Dec: BoC decision (CAD)\n[*]Wed 9 Dec: China November CPI and PPI (NZD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]📣 Your call:[/b] what is the one event that decides NZDCAD this week?\n\n[i]⚠️ This is my fundamental bias, not a trade signal. The story tells me which side to favour; the chart tells me when.[/i]",
+   "tags": "fundamentalanalysis, forex, nzd, cad, rbnz, boc",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.76535,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.792,
+    "dec": 5,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": null,
+      "label": "China trade"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "03:00",
+      "label": "RBNZ decision"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": null,
+      "label": "China CPI"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "16:45",
+      "label": "BoC decision"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🥝 The kiwi edges ahead on a coalition deal.\n\n🛢️ The loonie edges ahead if the BoC signals more hikes.\n\n🤝 Until one of these happens, it stays a stand-off.",
+    "legend_head": "🗺️ HOW TO READ THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close, where the week begins.",
+     "🟦 Typical week: a normal week for NZDCAD.",
+     "⬛ Big-news week: how far it can stretch when headlines hit."
+    ]
+   }
+  },
+  "CADJPY": {
+   "title": "CADJPY: Jobs-Boost Loonie vs Guarded Yen | W50",
+   "text": "$FOREXCOM:CADJPY\n\n[b]🎬 Jobs-Boost Loonie vs Guarded Yen[/b]\n\nCanada's data comeback against a guarded yen — two-sided.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n🛢️ CAD −2  vs  💴 JPY 0   (scale −18 to +18, gap −2)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🛢️ CAD · Data beats, oil drags[/b]  [i](score −2)[/i]\nCanada's growth and jobs beat forecasts, and a BoC hike is about 90% priced. Oil and tariffs keep the score at −2.\n\n[b]💴 JPY · Yen with a backstop[/b]  [i](score 0)[/i]\nTokyo and Washington are watching the yen closely. Calm markets remove its haven bonus.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The loonie gains if oil rebounds or the BoC sounds hawkish.\n[*]The yen gains if Japan intervenes.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: Japan Q3 GDP second estimate (JPY)\n[*]Wed 9 Dec: BoC decision (CAD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🗳️ Your turn:[/b] which side of the CADJPY story are you on? Drop it in the comments 👇\n\n[i]⚠️ Fundamental view only — not a trade signal and not financial advice.[/i]",
+   "tags": "fundamentalanalysis, forex, cad, jpy, boc, boj",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 112.891,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 1.19,
+    "dec": 3,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "01:50",
+      "label": "Japan GDP (rev.)"
+     },
+     {
+      "day": "Wed 9 Dec",
+      "time": "16:45",
+      "label": "BoC decision"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🛢️ The loonie gains if oil rebounds or the BoC sounds hawkish.\n\n💴 The yen gains if Japan intervenes.\n\n🤝 No clear winner until one of these shows up.",
+    "legend_head": "🗺️ READING THE BOXES",
+    "legend": [
+     "🔵 Week starts here = last Friday's close.",
+     "🟦 Typical week = where CADJPY usually spends a week.",
+     "⬛ Big-news week = the wider zone for surprise weeks."
+    ]
+   }
+  },
+  "CADCHF": {
+   "title": "CADCHF: Jobs-Boost Loonie vs Unpaid Franc | W50",
+   "text": "$FOREXCOM:CADCHF\n\n[b]🎬 Jobs-Boost Loonie vs Unpaid Franc[/b]\n\nCanada's improving data against a franc that pays nothing — close to even.\n\n[quote][b]🟡 Week 50 bias: TWO-SIDED  |  🔥 Low conviction[/b]\n🛢️ CAD −2  vs  🏔️ CHF −4   (scale −18 to +18, gap +2)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🛢️ CAD · Momentum in Canada[/b]  [i](score −2)[/i]\nJobs and growth surprised up, and the BoC is set to hike.\n\n[b]🏔️ CHF · Franc without yield[/b]  [i](score −4)[/i]\nThe SNB is at 0% and faces a US tariff threat.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]The loonie gains on a hawkish BoC.\n[*]The franc gains if the SNB hikes.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Wed 9 Dec: BoC decision (CAD)\n[*]Thu 10 Dec: SNB decision (CHF)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]💬 Over to you:[/b] does CADCHF follow the fundamentals this week, or does the chart disagree?\n\n[i]⚠️ A fundamental bias, not a signal: always check your own chart and risk.[/i]",
+   "tags": "fundamentalanalysis, forex, cad, chf, boc, snb",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 0.5986,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 0.789,
+    "dec": 5,
+    "bias": "two-sided",
+    "pins": [
+     {
+      "day": "Wed 9 Dec",
+      "time": "16:45",
+      "label": "BoC decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "10:30",
+      "label": "SNB decision"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🛢️ The loonie gains on a hawkish BoC.\n\n🏔️ The franc gains if the SNB hikes.\n\n🤝 Until one of these happens, it stays a stand-off.",
+    "legend_head": "🗺️ CHART LEGEND",
+    "legend": [
+     "🔵 Week starts here: the anchor, Friday's close.",
+     "🟦 Typical week: how far CADCHF usually travels in five days.",
+     "⬛ Big-news week: the stretch reached only on big news."
+    ]
+   }
+  },
+  "CHFJPY": {
+   "title": "CHFJPY: Guarded Yen vs Unpaid Franc | W50",
+   "text": "$FOREXCOM:CHFJPY\n\n[b]🎬 Unpaid Franc vs Guarded Yen[/b]\n\nTwo havens without a crisis — the yen has the edge thanks to official support.\n\n[quote][b]🔴 Week 50 bias: BEARISH (JPY favoured)  |  🔥 Low conviction[/b]\n🏔️ CHF −4  vs  💴 JPY 0   (scale −18 to +18, gap −4)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🏔️ CHF · No yield, new tariff[/b]  [i](score −4)[/i]\nThe SNB pays zero and the US floated duties of up to 15% on Swiss goods.\n\n[b]💴 JPY · Tokyo's promise[/b]  [i](score 0)[/i]\nJapan and the US agreed to coordinate on the yen, and Katayama warned of action.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]Zurich takes the lead if Thursday's SNB statement turns hawkish.\n[*]The yen weakens if the BoJ steps back from December.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Tue 8 Dec: Japan Q3 GDP second estimate (JPY)\n[*]Thu 10 Dec: SNB decision (CHF)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🤔 Question for you:[/b] which leg of CHFJPY will crack first?\n\n[i]⚠️ Educational fundamental analysis — not a trade signal.[/i]",
+   "tags": "fundamentalanalysis, forex, chf, jpy, snb, boj",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 188.413,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 1.229,
+    "dec": 3,
+    "bias": "bearish",
+    "pins": [
+     {
+      "day": "Tue 8 Dec",
+      "time": "01:50",
+      "label": "Japan GDP (rev.)"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "10:30",
+      "label": "SNB decision"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🏔️ Zurich takes the lead if Thursday's SNB statement turns hawkish.\n\n💴 The yen weakens if the BoJ steps back from December.\n\n👀 Watch these. Everything else is noise.",
+    "legend_head": "🗺️ WHAT'S DRAWN ON THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close.",
+     "🟦 Typical week: a quiet, ordinary week for CHFJPY.",
+     "⬛ Big-news week: a week with real surprises.",
+     "🟥 Bias side: which way the fundamental lean points. Not a trade level."
+    ]
+   }
+  },
+  "XAUUSD": {
+   "title": "XAUUSD: Split-Data Dollar vs Real-Yield Gold | W50",
+   "text": "$FOREXCOM:XAUUSD\n\n[b]🎬 Real-Yield Gold vs Split-Data Dollar[/b]\n\nGold's own drivers turned negative: higher real yields, ETF outflows and no fear premium.\n\n[quote][b]🔴 Week 50 bias: BEARISH (USD favoured)  |  🔥 Low conviction[/b]\n🥇 XAU −1  vs  💵 USD +2   (scale −18 to +18, gap −3)\n🗓️ 7 Dec – 11 Dec 2026[/quote]\n\n📸 &gt;&gt;&gt; PASTE CHART HERE &lt;&lt;&lt;\n\n━━━━━━━━━━━━━━━━━━\n\n[b]🥇 XAU · Real yields bite[/b]  [i](score −1)[/i]\nThe US 10-year real yield rose 32bp in four weeks, and SPDR holdings fell about 9 tonnes. Central banks still buy, but calm markets remove the haven bid.\n\n[b]💵 USD · A dollar that cooled[/b]  [i](score +2)[/i]\nThe dollar's score fell to +2 after weak payrolls. Here the gap between the two legs is simply gold's own factor score, now −3.\n\n━━━━━━━━━━━━━━━━━━\n\n[b]⚡ PLOT TWIST: what could flip the story[/b]\n[list]\n[*]Gold recovers if the FOMC sounds dovish and real yields fall.\n[*]The dollar presses gold if hot CPI pushes real yields higher.\n[/list]\n\n[b]📅 DATES TO CIRCLE[/b]\n[list=1]\n[*]Wed 9 Dec: FOMC decision, projections and press conference (USD/XAU)\n[*]Thu 10 Dec: US November CPI (cons 3.7% y/y) (USD/XAU)\n[*]Fri 11 Dec: US government funding deadline (USD)\n[/list]\n\n━━━━━━━━━━━━━━━━━━\n\n[b]👇 Tell me:[/b] is XAUUSD a follow-the-story or a wait-and-see week for you?\n\n[i]⚠️ This is my fundamental bias, not a trade signal. The story tells me which side to favour; the chart tells me when.[/i]",
+   "tags": "fundamentalanalysis, gold, usd, fed, safehaven",
+   "kit": {
+    "week": 50,
+    "monday": "Mon 7 Dec",
+    "bars": "Mon 7 Dec → Fri 11 Dec (5 daily candles)",
+    "close": 3783.3,
+    "close_date": "Fri 4 Dec",
+    "sigma_pct": 3.756,
+    "dec": 2,
+    "bias": "bearish",
+    "pins": [
+     {
+      "day": "Wed 9 Dec",
+      "time": "21:00",
+      "label": "FOMC decision"
+     },
+     {
+      "day": "Thu 10 Dec",
+      "time": "15:30",
+      "label": "US CPI"
+     },
+     {
+      "day": "Fri 11 Dec",
+      "time": null,
+      "label": "US funding deadline"
+     }
+    ],
+    "twist": "⚡ PLOT TWIST WATCH ⚡\n\n🥇 Gold recovers if the FOMC sounds dovish and real yields fall.\n\n💵 The dollar presses gold if hot CPI pushes real yields higher.\n\n👀 Until then, the story stays on track.",
+    "legend_head": "🗺️ HOW TO READ THE CHART",
+    "legend": [
+     "🔵 Week starts here: Friday's close, where the week begins.",
+     "🟦 Typical week: a normal week for XAUUSD.",
+     "⬛ Big-news week: how far it can stretch when headlines hit.",
+     "🟥 Bias side: the half the fundamental bias favours. A direction, not a target."
+    ]
+   }
+  }
+ }
+}</textarea>
+<h3>Validation (run in code on the decoded copy-button text)</h3><div class='tw'><table><tr><th>#</th><th>Result</th><th>Detail</th></tr><tr><td>1</td><td><b class='pos'>pass</b></td><td>strict parse, UTF-8, no raw line breaks inside strings</td></tr><tr><td>2</td><td><b class='pos'>pass</b></td><td>no duplicate keys</td></tr><tr><td>3</td><td><b class='pos'>pass</b></td><td>copy-button text (decoded textarea) = JSON text; not inside an HTML comment</td></tr><tr><td>4</td><td><b class='pos'>pass</b></td><td>keys/order; &quot;stories&quot; is the only approved extra key</td></tr><tr><td>5</td><td><b class='pos'>pass</b></td><td>nine codes, integer scores, valid states, notes 1–200 chars</td></tr><tr><td>6</td><td><b class='pos'>pass</b></td><td>29 pairs in order, 17 fields each</td></tr><tr><td>7</td><td><b class='pos'>pass</b></td><td>enums (bias, conviction, alignment, imp, importance, currency)</td></tr><tr><td>8</td><td><b class='pos'>pass</b></td><td>dates valid; valid_week = ISO week of Mon 7 Dec (50); report_date 2026-12-06 ≤ Monday; news sorted, from report date, no duplicates</td></tr><tr><td>9</td><td><b class='pos'>pass</b></td><td>pair legs = currencies block</td></tr><tr><td>10</td><td><b class='pos'>pass</b></td><td>bias/conviction per §6.2; summary, horizon, changed agree </td></tr><tr><td>11</td><td><b class='pos'>pass</b></td><td>XAU -1 − USD 2 = G -3</td></tr><tr><td>12</td><td><b class='pos'>pass</b></td><td>JSON = HTML score table = page script constants</td></tr><tr><td>13</td><td><b class='pos'>pass</b></td><td>note/priced/main_driver identical to PHASE 1 (traced there to S-IDs: PHASE 1 check 13 pass); alignment_note figures trace to the W49 Daily Observer export</td></tr><tr><td>14</td><td><b class='pos'>pass</b></td><td>SHA-256 recorded in archive/vintage-2026-W50-final.json: 1c87c3dd98fd8614264288021720d72fd6c053fff5a491cab6a6c30ad46263ab</td></tr></table></div>
+<h3>Story checks (DO_IMPORT §1)</h3><div class='tw'><table><tr><th>Check</th><th>Result</th></tr><tr><td>29 stories, keys = pairs</td><td><b class='pos'>pass</b></td></tr><tr><td>text starts with $FOREXCOM:&lt;PAIR&gt;</td><td><b class='pos'>pass</b></td></tr><tr><td>titles ≤ 58 chars</td><td><b class='pos'>pass</b></td></tr><tr><td>8-word originality (cross-pair overlaps)</td><td><b class='pos'>pass</b></td></tr><tr><td>unique section headers (58)</td><td><b class='pos'>pass</b></td></tr><tr><td>kit bias = pair bias</td><td><b class='pos'>pass</b></td></tr><tr><td>kit close/σ = vol-2026-W50.json</td><td><b class='pos'>pass</b></td></tr><tr><td>stories = PHASE 1 text except 4 originality edits (USDCHF, EURGBP, EURAUD, XAUUSD)</td><td><b class='pos'>pass</b></td></tr><tr><td>no 8-word run reused from the W49 ideas</td><td><b class='pos'>pass</b></td></tr></table></div></section>
+<p class='sub'>Fundamental analysis only, not a trade signal. Forex Fundamental Bias Engine · method v2.1 · FINAL generated 2026-12-06.</p></div>
+<script>const SCORES = {"USD": 2, "EUR": -2, "GBP": 1, "JPY": 0, "CHF": -4, "CAD": -2, "AUD": 2, "NZD": -3, "XAU": -1};</script></body></html>
