@@ -2413,6 +2413,16 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .pz-tr{ display:flex; gap:6px; align-items:center; width:100%; text-align:left; margin-top:6px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font-size:13px; cursor:pointer; }
   .pz-sec .vw-mh .btn + .btn{ margin-left:0; }
   [data-lvhide][hidden], [data-lvshow][hidden], [data-lvres][hidden]{ display:none !important; }
+  /* prop account distribution */
+  .pa-card{ margin-bottom:14px; } .pa-h{ display:flex; gap:10px; align-items:flex-start; justify-content:space-between; } .pa-h h3{ margin:0; font-size:16px; } .pa-h p{ margin:2px 0 10px; font-size:12.5px; font-weight:600; }
+  .pa-in{ display:grid; grid-template-columns:1fr auto 1fr 1fr; gap:8px; margin-bottom:10px; } @media (max-width:640px){ .pa-in{ grid-template-columns:1fr 1fr; } }
+  .pa-list{ display:grid; gap:6px; } .pa-row{ display:grid; grid-template-columns:auto 1.5fr .8fr 1.2fr; gap:10px; align-items:center; padding:8px 10px; border:1px solid var(--line, #e5e7eb); border-radius:10px; cursor:pointer; }
+  .pa-row:not(:has(input)){ grid-template-columns:1.5fr .8fr 1.2fr; } .pa-row.on{ border-color:#22AB94; background:color-mix(in srgb, #22AB94 7%, transparent); } .pa-row.off{ opacity:.6; }
+  .pa-n, .pa-r{ display:flex; flex-direction:column; min-width:0; } .pa-n small, .pa-r small{ font-size:11.5px; color:var(--muted, #6b7280); font-weight:600; } .pa-n b{ overflow-wrap:anywhere; line-height:1.2; }
+  .pa-buf{ position:relative; height:18px; border-radius:9px; background:color-mix(in srgb, currentColor 10%, transparent); overflow:hidden; } .pa-buf i{ position:absolute; inset:0 auto 0 0; border-radius:9px; } .pa-buf i.ok{ background:#22AB9455; } .pa-buf i.mid{ background:#F5A62366; } .pa-buf i.low{ background:#F2364555; }
+  .pa-buf em{ position:relative; font-style:normal; font-size:11px; font-weight:800; padding-left:8px; line-height:18px; }
+  .pa-form{ margin-top:10px; display:grid; gap:6px; } .pa-fh{ display:flex; gap:8px; align-items:baseline; } .pa-fh .muted{ font-size:12px; font-weight:600; }
+  .pa-dlg .g3{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:4px; }
   .cd-wa{ font-size:11px; line-height:1; padding:2px 4px; border-radius:6px; margin-left:4px; margin-right:auto; }
   .cd-wa.new{ background:color-mix(in srgb,var(--accent, #c8f560) 30%,transparent); } .cd-wa.carry{ opacity:.55; } .cd-wa.none{ opacity:.18; filter:grayscale(1); }
   .cd-tr{ font-size:11.5px; font-weight:800; padding:3px 7px; border-radius:7px; margin-top:4px; }
@@ -4787,7 +4797,7 @@ function acctStats(a){
   const size = Number(a.size) || 0;
   const tr = [...S.trades.values()].map(e => { const x = tradeAccts(e).find(t => t.id===a.id); if(!x) return null; const pv = acctProfitOf(e, x, a); return pv ? { ...e, profit:pv.v, profitEst:pv.est } : null; })
     .filter(Boolean)
-    .concat(acctAdj(a).map(m => ({ id:'adj-' + m.id, adj:true, day:m.date, exit_date:m.date, profit:Number(m.amount) || 0, result:null, pair:'Adjustment', note:m.title })))
+    .concat(propLiveTr(a)).concat(acctAdj(a).map(m => ({ id:'adj-' + m.id, adj:true, day:m.date, exit_date:m.date, profit:Number(m.amount) || 0, result:null, pair:'Adjustment', note:m.title })))
     .sort((x,y) => exitDay(x).localeCompare(exitDay(y)));
   let bal = size, low = size; const curve = [{ day:a.start_date || (tr[0]?.day ?? ''), bal:size }], byDay = {};
   tr.forEach(t => { bal += Number(t.profit); low = Math.min(low, bal); curve.push({ day:exitDay(t), bal }); byDay[exitDay(t)] = (byDay[exitDay(t)]||0) + Number(t.profit); });
@@ -5228,6 +5238,7 @@ function renderAccounts(){
       <div class="seg ml-auto" role="group" aria-label="View">${[['board','Board'],['journeys','Journeys'],['cards','Cards']].map(([k, l]) => `<button data-aview="${k}" aria-pressed="${aview===k}">${l}</button>`).join('')}</div>
       <button class="btn btn-primary" id="newAcct">+ New account</button>
     </div>
+    ${KIOSK ? '' : propCardHtml()}
     ${aview==='board' ? '' : `${(() => { const pd = active.filter(a => payDays(a)===0); return pd.length ? `<div class="acc-elig pay">${pd.map(a => `<div><b>💸 ${esc(a.name)}</b> — today is the payout day. Request the payout.
       <button class="btn btn-primary" data-payout="${a.id}">💸 Log payout</button></div>`).join('')}</div>` : ''; })()}
     ${(() => { const el = active.filter(a => acctStats(a).passed); return el.length ? `<div class="acc-elig">${el.map(a => `<div><b>🎯 ${esc(a.name)}</b> is eligible for <b>${acctNextLbl(a)}</b> — target ${acctTargetPct(a)}% reached (${money(acctStats(a).pnl)}).
@@ -5240,6 +5251,7 @@ function renderAccounts(){
         <div class="agrid" style="margin-top:12px">${archived.map(acctCard).join('')}</div></details>` : ''}`
       : `<div class="card empty"><div class="orb" aria-hidden="true"></div><p>No accounts yet. Add a challenge or funded account, then pick it in the Trade section of a day.</p><button class="btn btn-primary" id="newAcct2">+ New account</button></div>`}
     ${aview==='board' ? (sel && (sel.status || 'active')!=='active' ? acctDetail(sel) : '') : sel ? acctDetail(sel) : accs.length ? '<p class="muted" style="margin-top:16px;font-weight:600">Click an account card to see its balance curve, trades, goals, payouts and achievements.</p>' : ''}`;
+  bindPropCard(document.getElementById('main'));
   const open = id => { S.selAcct = S.selAcct===id ? null : id; renderMain(); if(S.selAcct) document.getElementById('acctDetail')?.scrollIntoView({ behavior:'smooth', block:'start' }); };
   document.querySelectorAll('[data-acc]').forEach(c => { c.onclick = () => open(c.dataset.acc); c.onkeydown = e => { if(e.key==='Enter' && e.target===c) open(c.dataset.acc); }; });
   document.querySelectorAll('[data-payout]').forEach(b => b.onclick = ev => { ev.stopPropagation(); openPayout(S.accounts.get(b.dataset.payout)); });
@@ -7916,6 +7928,96 @@ function expoHtml(list, note){ const e = expo(list).filter(x => x.net !== 0); if
   return `<div class="ex-w">${hot.length ? `<div class="ex-msg ${hot.some(x => x.lvl==='bad') ? 'bad' : 'warn'}">⚠️ ${hot.map(x => `${x.net > 0 ? 'Long' : 'Short'} ${x.c} ${Math.abs(x.net)}R (${esc(x.pairs.join(', '))})`).join(' · ')} — these trades are one bet on the same currency.</div>` : ''}
     <div class="ex-chips">${e.map(x => `<span class="ex-c ${x.lvl}" title="${esc(x.pairs.join(', '))}">${x.c} ${x.net > 0 ? '+' : ''}${x.net}R</span>`).join('')}</div>${note ? `<div class="muted" style="font-size:11.5px">${note}</div>` : ''}</div>`; }
 const LIVE_RUN = 'Live';   /* live (executed) trades live in do_backtests with run = 'Live' (Nov 2026) */
+/* ───── prop accounts: split live trades across accounts by drawdown buffer (Dec 2026) ─────
+   buffer = the smaller of (daily room / daily limit) and (total room / max loss), after the risk of trades still open on that account.
+   Funded accounts are protected more: lower base risk and stricter tiers. One open trade per currency per account (AUDJPY ▼ blocks AUDCHF). */
+const PROP_DEF = { base_ch:1, base_f:0.5, tiers_ch:[70, 40, 20], tiers_f:[80, 55, 35], per_trade:1 };
+const propCfg = () => ({ ...PROP_DEF, ...(S.settings?.propcfg || {}) });
+const propFunded = a => /fund/i.test(a.phase || '');
+const propActive = () => [...S.accounts.values()].filter(a => (a.status || 'active')==='active' && a.phase!=='Personal' && Number(a.size) > 0);
+const propAccsOf = x => S.settings?.[`btx:${x.id}`]?.accounts || [];
+const propOpenOn = (id, skip) => [...S.bt.rows.values()].filter(x => x.run===LIVE_RUN && x.result==='O' && x.id!==skip && propAccsOf(x).some(y => y.id===id));
+const propCcys = p => [base(p), quote(p)].filter(c => c && c!=='DXY');
+/* FX rates (units per 1 USD) for crosses whose quote is not USD; cached 12h; the page still works without them */
+let PROP_FX = ls.get('do_fxr', null);
+async function propFx(){ if(PROP_FX && Date.now() - PROP_FX.t < 12*36e5) return PROP_FX.r;
+  try{ const j = await (await fetch('https://open.er-api.com/v6/latest/USD')).json(); if(j?.rates){ PROP_FX = { t:Date.now(), r:j.rates }; ls.set('do_fxr', PROP_FX); } }catch(e){ console.warn('fx', e); }
+  return PROP_FX?.r || null; }
+function propQuoteUsd(p, px){ const q = quote(p), b = base(p); if(q==='USD') return 1;
+  if(b==='USD' && px) return 1/px;
+  const r = PROP_FX?.r?.[q]; return r ? 1/r : null; }
+const propContract = p => FUT[p] || /^(US|NAS|GER|UK|SPX|DJ|JP)/.test(p) ? null : base(p)==='XAU' ? 100 : base(p)==='XAG' ? 5000 : 100000;
+/* one account, one proposed trade → buffer, risk, lots, or why it is excluded */
+function propEval(a, t){
+  const cfg = propCfg(), f = propFunded(a), s = acctStats(a), open = propOpenOn(a.id, t?.id);
+  const openRisk = open.reduce((v, x) => v + (Number(propAccsOf(x).find(y => y.id===a.id)?.risk_usd) || 0), 0);
+  const dayStart = s.bal - s.today;
+  const roomD = s.dailyLim!=null ? s.bal - (dayStart - s.dailyLim) - openRisk : null, roomT = s.floor!=null ? s.bal - s.floor - openRisk : null;
+  const buf = Math.max(0, Math.min(1, roomD!=null ? roomD / s.dailyLim : 1, roomT!=null ? roomT / s.maxLoss : 1));
+  const tiers = f ? cfg.tiers_f : cfg.tiers_ch, b100 = buf*100;
+  const mult = b100 >= tiers[0] ? 1 : b100 >= tiers[1] ? .5 : b100 >= tiers[2] ? .25 : 0;
+  const base0 = f ? cfg.base_f : cfg.base_ch;
+  const clash = t?.pair ? open.filter(x => propCcys(x.pair).some(c => propCcys(t.pair).includes(c))) : [];
+  let riskPct = base0*mult, riskUsd = s.bal*riskPct/100;
+  if(roomD!=null && riskUsd > roomD*.5) riskUsd = Math.max(0, roomD*.5);   /* never more than half of what is left today */
+  riskPct = s.bal ? riskUsd / s.bal * 100 : 0;
+  const e = parseNum(t?.entry), sl = parseNum(t?.sl), k = t?.pair ? propContract(t.pair) : null, qu = t?.pair ? propQuoteUsd(t.pair, e) : null;
+  const perLot = e!=null && sl!=null && e!==sl && k && qu ? Math.abs(e - sl) * k * qu : null;
+  const lots = perLot && riskUsd ? Math.floor(riskUsd / perLot * 100) / 100 : null;
+  const last = [...S.bt.rows.values()].filter(x => x.run===LIVE_RUN && propAccsOf(x).some(y => y.id===a.id)).map(x => x.day).sort().pop() || '';
+  const since = iso(new Date(Date.now() - 30*864e5));
+  const used30 = [...S.bt.rows.values()].filter(x => x.run===LIVE_RUN && x.day >= since).reduce((v, x) => v + (Number(propAccsOf(x).find(y => y.id===a.id)?.risk_usd) || 0), 0) / (Number(a.size) || 1);
+  const why = clash.length ? `has ${[...new Set(clash.flatMap(x => propCcys(x.pair).filter(c => propCcys(t.pair).includes(c))))].join(', ')} open (${clash.map(x => `${x.pair} ${x.direction==='Long' ? '▲' : '▼'}`).join(', ')})`
+    : mult===0 ? `paused — buffer ${Math.round(b100)}% under ${tiers[2]}%` : riskUsd <= 0 ? 'no daily room left' : null;
+  return { a, f, s, buf, mult, riskPct, riskUsd, lots, perLot, noPx:e==null || sl==null || e===sl, open:open.length, last, used30, why, ok:!why };
+}
+function propRank(t){ return propActive().map(a => propEval(a, t)).sort((x, y) => (y.ok - x.ok) || (Math.round(y.buf*20) - Math.round(x.buf*20)) || (x.open - y.open) || x.last.localeCompare(y.last) || (x.used30 - y.used30) || (y.f - x.f)); }
+function propTableHtml(rows, picked, pick){
+  if(!rows.length) return '<p class="hint" style="margin:0">No active prop accounts. Add them in Money → Accounts (phase, size, daily and max loss %).</p>';
+  return `<div class="pa-list">${rows.map(r => `<label class="pa-row ${r.ok ? '' : 'off'} ${picked.includes(r.a.id) ? 'on' : ''}">
+      ${pick ? `<input type="checkbox" data-pacc="${r.a.id}" ${picked.includes(r.a.id) ? 'checked' : ''} ${r.ok || picked.includes(r.a.id) ? '' : 'disabled'}>` : ''}
+      <span class="pa-n"><b>${esc(r.a.name)}</b><small>${r.f ? '🛡 Funded' : '🎯 ' + esc((r.a.phase || '').replace('Challenge – ', ''))} · ${money(r.s.bal)}</small></span>
+      <span class="pa-buf"><i style="width:${Math.round(r.buf*100)}%" class="${r.buf >= .7 ? 'ok' : r.buf >= .4 ? 'mid' : 'low'}"></i><em>${Math.round(r.buf*100)}%</em></span>
+      <span class="pa-r">${r.ok ? `<b>${fmt(r.riskPct, 2)}%</b><small>${money(r.riskUsd)}${r.lots!=null ? ` · <b>${fmt(r.lots, 2)} lots</b>` : r.perLot==null ? (r.noPx ? ' · lots: add entry + SL' : ' · lots: no FX rate') : ''}</small>` : `<small class="neg">✗ ${esc(r.why)}</small>`}</span>
+    </label>`).join('')}</div>`;
+}
+/* closed live trades → $ result on each account (R × the $ risked there) */
+function propLiveTr(a){ return [...S.bt.rows.values()].filter(x => x.run===LIVE_RUN && x.result && x.result!=='O').map(x => { const y = propAccsOf(x).find(z => z.id===a.id); if(!y || !y.risk_usd) return null;
+  const bx = S.settings?.[`btx:${x.id}`] || {}; return { id:'lv-' + x.id, day:x.day, exit_date:bx.exit_day || x.day, profit:Math.round((Number(x.r) || 0) * Number(y.risk_usd) * 100) / 100, result:x.result, pair:x.pair, direction:x.direction, live:true }; }).filter(Boolean); }
+function propCardHtml(){
+  const c = propCfg(), t = S.propT || { pair:S.pair || 'EURUSD', direction:'Short', entry:'', sl:'' };
+  const rows = propRank(t);
+  return `<section class="card pa-card"><div class="pa-h"><div><h3>⚖️ Next trade · which account</h3><p class="muted">Ranked by drawdown buffer. One open trade per currency per account. Funded accounts risk less.</p></div><button class="btn" id="paCfg">⚙ Rules</button></div>
+    <div class="pa-in"><select class="inp" id="paP">${allPairs().map(p => `<option ${p===t.pair ? 'selected' : ''}>${p}</option>`).join('')}</select>
+      <div class="seg">${['Long','Short'].map(d => `<button data-padir="${d}" aria-pressed="${t.direction===d}">${d==='Long' ? '▲ Long' : '▼ Short'}</button>`).join('')}</div>
+      <input class="inp num" id="paE" inputmode="decimal" placeholder="Entry" value="${esc(t.entry)}"><input class="inp num" id="paS" inputmode="decimal" placeholder="Stop loss" value="${esc(t.sl)}"></div>
+    <div id="paTbl">${propTableHtml(rows, rows.filter(r => r.ok).slice(0, c.per_trade).map(r => r.a.id), false)}</div>
+    <p class="hint" style="margin:8px 0 0">Risk: challenge ${c.base_ch}% / funded ${c.base_f}% at full buffer · halves under ${c.tiers_ch[0]}% / ${c.tiers_f[0]}%, quarter under ${c.tiers_ch[1]}% / ${c.tiers_f[1]}%, pause under ${c.tiers_ch[2]}% / ${c.tiers_f[2]}% (challenge / funded). Never more than half of today's room.</p></section>`;
+}
+function bindPropCard(m){
+  const box = m.querySelector('.pa-card'); if(!box) return;
+  const upd = () => { const t = S.propT = { pair:box.querySelector('#paP').value, direction:box.querySelector('[data-padir][aria-pressed="true"]')?.dataset.padir || 'Short', entry:box.querySelector('#paE').value, sl:box.querySelector('#paS').value };
+    const rows = propRank(t); box.querySelector('#paTbl').innerHTML = propTableHtml(rows, rows.filter(r => r.ok).slice(0, propCfg().per_trade).map(r => r.a.id), false); };
+  box.querySelector('#paP').onchange = upd; box.querySelector('#paE').oninput = upd; box.querySelector('#paS').oninput = upd;
+  box.querySelectorAll('[data-padir]').forEach(b => b.onclick = () => { box.querySelectorAll('[data-padir]').forEach(x => x.setAttribute('aria-pressed', String(x===b))); upd(); });
+  box.querySelector('#paCfg').onclick = () => propCfgDlg(() => renderMain());
+  propFx().then(upd);
+}
+function propCfgDlg(done){
+  const c = propCfg(), d = document.createElement('dialog'); d.className = 'dlg pa-dlg';
+  const n = (id, v, l) => `<label><span class="lbl">${l}</span><input class="inp num" id="${id}" inputmode="decimal" value="${v}"></label>`;
+  d.innerHTML = `<form method="dialog"><div class="dlg-head"><h2>Distribution rules</h2></div><div class="dlg-body" style="display:grid;gap:12px">
+    <div class="g3" style="grid-template-columns:1fr 1fr">${n('pcB1', c.base_ch, 'Challenge risk % (full buffer)')}${n('pcB2', c.base_f, 'Funded risk % (full buffer)')}</div>
+    <div><b>Challenge</b> · buffer % for: half risk / quarter risk / pause<div class="g3">${c.tiers_ch.map((v, i) => n('pcC' + i, v, ['Half under', 'Quarter under', 'Pause under'][i])).join('')}</div></div>
+    <div><b>Funded</b> · buffer % for: half risk / quarter risk / pause<div class="g3">${c.tiers_f.map((v, i) => n('pcF' + i, v, ['Half under', 'Quarter under', 'Pause under'][i])).join('')}</div></div>
+    ${n('pcN', c.per_trade, 'Accounts suggested per trade')}</div>
+    <div class="dlg-foot"><button type="button" class="btn" value="x">Cancel</button><button class="btn btn-primary" value="ok">Save</button></div></form>`;
+  document.body.appendChild(d); d.querySelector('[value="x"]').onclick = () => d.close();
+  d.onclose = async () => { if(d.returnValue==='ok'){ const g = id => parseNum(d.querySelector('#' + id).value);
+      await saveSettingKey('propcfg', { base_ch:g('pcB1') ?? c.base_ch, base_f:g('pcB2') ?? c.base_f, tiers_ch:[0,1,2].map(i => g('pcC' + i) ?? c.tiers_ch[i]), tiers_f:[0,1,2].map(i => g('pcF' + i) ?? c.tiers_f[i]), per_trade:Math.max(1, Math.round(g('pcN') ?? 1)) });
+      toast('Rules saved'); done?.(); } d.remove(); };
+  d.showModal();
+}
 function openBacktest(row, keep){
   const dlg = document.getElementById('btDlg'), last = ls.get(BT_RUNS_KEY, {}), r = row || { ...keep, pair:keep?.pair || last.pair || S.pair || 'EURUSD', run:keep?.run || last.run || '', direction:keep?.direction || 'Long', result:keep?.result ?? null, break_type:null, rules_ok:true };
   const runs = [...new Set([...S.bt.rows.values()].map(x => x.run).filter(Boolean))];
@@ -7964,9 +8066,19 @@ function openBacktest(row, keep){
         dlg.querySelector('#btSuView').innerHTML = `<span class="lbl">Setup</span>${x}`; dlg.querySelectorAll('#btSuView button').forEach(b => b.remove()); } }
     dlg.querySelector('#btULbl').innerHTML = F.kind==='live' ? 'Entry snapshot (TradingView) <em>*</em>' : 'Chart link';
     { const box = dlg.querySelector('#btExpo'); if(box){ const me = { id:row?.id ?? '__new', pair:F.pair, direction:F.direction, run:LIVE_RUN, result:'O' };
-      box.innerHTML = F.kind==='live' && F.result==='O' ? expoHtml(openLive(me), 'Exposure with this trade included.') : ''; } }
+      box.innerHTML = F.kind==='live' && F.result==='O' ? expoHtml(openLive(me), 'Exposure with this trade included.') : ''; } paDraw(); }
     const rIn = dlg.querySelector('#btR'); if(rIn && !rIn.dataset.touched && F.result) rIn.value = { W:2, L:-1, BE:0 }[F.result] ?? '';
   };
+  var paPick = Array.isArray(btx.accounts) ? btx.accounts.map(y => y.id) : null;
+  function paDraw(){ const box = dlg.querySelector('#btAccts'); if(!box) return;
+    if(F.kind!=='live' || !propActive().length && !(btx.accounts || []).length){ box.innerHTML = ''; return; }
+    const t = { id:row?.id, pair:F.pair, direction:F.direction, entry:dlg.querySelector('#btE')?.value, sl:dlg.querySelector('#btS')?.value };
+    const rows = propRank(t), picked = paPick ?? rows.filter(r => r.ok).slice(0, propCfg().per_trade).map(r => r.a.id);
+    const saved = new Map((btx.accounts || []).map(y => [y.id, y]));
+    rows.forEach(r => { const y = saved.get(r.a.id); if(y && row){ r.ok = true; r.why = null; r.riskUsd = Number(y.risk_usd) || r.riskUsd; r.riskPct = y.risk_pct ?? r.riskPct; r.lots = y.lots ?? r.lots; } });
+    box.innerHTML = `<div class="pa-form"><div class="pa-fh"><b>⚖️ Accounts</b><span class="muted">${row ? 'saved split' : 'suggested by buffer · tick to change'}</span></div>${propTableHtml(rows, picked, true)}</div>`;
+    box.querySelectorAll('[data-pacc]').forEach(c => c.onchange = () => { paPick = [...box.querySelectorAll('[data-pacc]:checked')].map(x => x.dataset.pacc); paDraw(); });
+    box._rows = rows; box._picked = picked; }
   dlg.innerHTML = `<form id="btForm" method="dialog" class="tf">
     <div class="tf-head">
       <div class="tf-top"><div><h2 id="btTitle"></h2><div class="tf-sum" id="tfSum"></div></div>${chips('kind', [['live','🟢 Live'],['bt','🧪 Backtest']], F.kind)}</div>
@@ -8003,7 +8115,7 @@ function openBacktest(row, keep){
           <label data-lvshow><span class="lbl">Exit price (TP)</span><input class="inp num" id="btX" inputmode="decimal" value="${btx.exit_price ?? ''}" placeholder="1.08700"></label>
           <label data-lvhide><span class="lbl">Max favourable (R)</span><input class="inp num" id="btM" inputmode="decimal" value="${r.mfe_r ?? ''}" placeholder="e.g. 1.6"></label>
           <label data-lvhide><span class="lbl">Max adverse (R)</span><input class="inp num" id="btMae" inputmode="decimal" value="${btx.mae_r ?? ''}" placeholder="e.g. 0.7"></label>
-        </div><div id="btExpo"></div></section>
+        </div><div id="btExpo"></div><div id="btAccts" data-lvshow></div></section>
       <section class="tf-sec" id="tfS5"><header><span class="tf-n">5</span><div><h3>Chart &amp; notes</h3><p>Your entry snapshot, confluences and lessons</p></div></header>
         <div id="btSuView" data-lvshow></div>
         <div class="tf-grid">
@@ -8051,7 +8163,7 @@ function openBacktest(row, keep){
     const miss = [!F.result && !(live && !row) && 'result', !v('#btD') && 'entry day', live && !/^https?:\/\//i.test(v('#btU')) && 'entry snapshot'].filter(Boolean);
     $('#tfMiss').innerHTML = miss.length ? `Still needed: <b>${miss.join(' · ')}</b>` : '<span class="pos">✓ Ready to save</span>';
     $('#tfSum').textContent = `${F.pair} · ${F.direction==='Long' ? '▲ Long' : '▼ Short'} · ${v('#btD') ? fmtDayShort(v('#btD')) : 'no day'}${F.result ? ' · ' + ({ W:'Win', L:'Loss', BE:'Break-even', O:'Open' }[F.result]) : ''}`; };
-  dlg.oninput = tfState; dlg.onclick = () => setTimeout(tfState);
+  dlg.oninput = ev => { tfState(); if(['btE','btS'].includes(ev.target?.id)) paDraw(); }; dlg.onclick = () => setTimeout(tfState);
   $('#btDel')?.addEventListener('click', async () => { if(!confirm('Delete this trade?')) return;
     const { error } = await sb.from('do_backtests').delete().eq('id', row.id); if(error) return toast(error.message);
     S.bt.rows.delete(row.id); dlg.close(); renderMain(); toast('Deleted'); });
@@ -8078,7 +8190,9 @@ function openBacktest(row, keep){
           const dirs = WA_ST.filter(([s2]) => o[s2]?.dir).map(([s2, l]) => `${l} ${WA_DIR[o[s2].dir][0]}`).join(' · ');
           return [t, { url:o.img || null, note:[dirs, waNote(o).trim()].filter(Boolean).join('\n') || null }]; }).filter(([, v]) => v && (v.url || v.note))) : {})
         : Object.fromEntries(HTF_TF.map(([t]) => [t, { url:$('#htfU-' + t).value.trim() || null, note:$('#htfN-' + t).value.trim() || null }]).filter(([, v]) => v.url || v.note));
-      if(mae!=null || ap || cp.length || cc.length || xT || Object.keys(htf).length || suSel || xP!=null || S.settings?.[k]) await saveSettingKey(k, { ...(S.settings?.[k] || {}), mae_r:mae ?? null, aplus:ap, conf_pro:cp, conf_con:cc, htf, exit_day:xD, exit_time:xT, setup:suSel || null, exit_price:xP ?? null, ...(LV && wa ? { analysis_of:wa.day } : {}) });
+      const pb = dlg.querySelector('#btAccts'), old = new Map((btx.accounts || []).map(y => [y.id, y]));
+      const paAcc = LV && pb?._picked ? pb._picked.map(id => old.get(id) || (r2 => r2 ? { id, name:r2.a.name, risk_pct:Math.round(r2.riskPct*100)/100, risk_usd:Math.round(r2.riskUsd*100)/100, lots:r2.lots } : null)(pb._rows.find(r2 => r2.a.id===id))).filter(Boolean) : (btx.accounts || null);
+      if(mae!=null || ap || cp.length || cc.length || xT || Object.keys(htf).length || suSel || xP!=null || (paAcc && paAcc.length) || S.settings?.[k]) await saveSettingKey(k, { ...(S.settings?.[k] || {}), accounts:paAcc, mae_r:mae ?? null, aplus:ap, conf_pro:cp, conf_con:cc, htf, exit_day:xD, exit_time:xT, setup:suSel || null, exit_price:xP ?? null, ...(LV && wa ? { analysis_of:wa.day } : {}) });
       if(suPrev && suPrev!==suSel && S.settings[suPrev]) await saveSettingKey(suPrev, { ...S.settings[suPrev], trade_ids:(S.settings[suPrev].trade_ids || []).filter(t => t!==data.id) });
       if(suSel && S.settings[suSel]){ const ids = new Set(S.settings[suSel].trade_ids || []); ids.add(data.id); await saveSettingKey(suSel, { ...S.settings[suSel], trade_ids:[...ids] }); } }
     if(next){ toast('Saved · next one'); openBacktest(null, { pair:F.pair, run:F.kind==='live' ? '' : rec.run, day:F.day, kind:F.kind }); renderMain(); return; }
