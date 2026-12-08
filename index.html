@@ -4550,9 +4550,13 @@ function consultTrade(t){ const x = S.settings?.[`btx:${t.id}`] || {}, su = x.se
     setup:su, analysis_at_entry:Object.keys(x.htf || {}).length ? Object.fromEntries(HTF_TF.map(([k, l]) => [l, x.htf?.[k] || null]).filter(([, v]) => v)) : null,
     fundamentals:{ bias:t.bias || null, base_score:t.base_score ?? null, quote_score:t.quote_score ?? null }, chart:t.chart_url || null, notes:t.notes || null }; }
 function consultPack(p, ds){
-  const live = [...S.bt.rows.values()].filter(t => t.run===LIVE_RUN), since = iso(new Date(Date.now() - 14*864e5)), cfg = propCfg();
+  const live = [...S.bt.rows.values()].filter(t => t.run===LIVE_RUN && (!p || t.pair===p)), since = iso(new Date(Date.now() - 14*864e5)), cfg = propCfg();
   const exitOf = t => S.settings?.[`btx:${t.id}`]?.exit_day || t.day;
-  const accounts = propActive().map(a => { const r = propEval(a, null), open = propOpenOn(a.id);
+  /* pair export: only this pair's trades; accounts say whether they can take this pair, without listing other pairs' trades */
+  const accounts = propActive().map(a => { const r = propEval(a, p ? { pair:p } : null), open = propOpenOn(a.id);
+    if(p) return { name:a.name, firm:a.firm || null, phase:a.phase || null, balance:Math.round(r.s.bal*100)/100, daily_loss_pct:a.daily_loss_pct ?? null, max_loss_pct:a.max_loss_pct ?? null,
+      buffer_pct:Math.round(r.buf*100), [`can_take_${p}`]:r.ok, reason:r.why ? r.why.replace(/ \(.*\)$/, '') : null, next_trade_risk_pct:r.ok ? Math.round(r.riskPct*100)/100 : 0, next_trade_risk_usd:r.ok ? Math.round(r.riskUsd) : 0,
+      risk_rule:r.ov ? { custom:true, ...r.ov } : { base_pct:r.f ? cfg.base_f : cfg.base_ch, tiers:r.f ? cfg.tiers_f : cfg.tiers_ch }, notes:a.notes || null };
     return { name:a.name, firm:a.firm || null, phase:a.phase || null, size:Number(a.size) || null, balance:Math.round(r.s.bal*100)/100, today_pl:Math.round(r.s.today*100)/100,
       target_pct:a.target_pct ?? null, daily_loss_pct:a.daily_loss_pct ?? null, max_loss_pct:a.max_loss_pct ?? null, floor:r.s.floor ?? null,
       buffer_pct:Math.round(r.buf*100), next_trade_risk_pct:Math.round(r.riskPct*100)/100, next_trade_risk_usd:Math.round(r.riskUsd), risk_rule:r.ov ? { custom:true, ...r.ov } : { base_pct:r.f ? cfg.base_f : cfg.base_ch, tiers:r.f ? cfg.tiers_f : cfg.tiers_ch },
@@ -4560,6 +4564,7 @@ function consultPack(p, ds){
   const pk = p ? tvPack(p, [ds]) : null;
   return { format:'daily-observer-consultant-pack', version:1, generated_at:new Date().toISOString(), date:ds, focus_pair:p || null,
     focus:pk ? { fundamental:pk.fundamental, weekly_analysis:pk.weekly_analysis, setups:pk.setups, days:pk.days } : null,
+    scope:p ? `only ${p}: its analysis, setups and trades; accounts show only whether they can take ${p} (other pairs' trades are left out on purpose)` : 'all pairs and all accounts',
     open_trades:live.filter(t => t.result==='O').map(consultTrade),
     closed_last_14_days:live.filter(t => t.result && t.result!=='O' && exitOf(t) >= since).sort((x, y) => exitOf(y).localeCompare(exitOf(x))).map(consultTrade),
     accounts, distribution_rules:{ ...cfg, one_open_trade_per_currency_per_account:true, daily_cap:'never more than half of the daily room left' } }; }
