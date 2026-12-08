@@ -7982,8 +7982,8 @@ function propTableHtml(rows, picked, pick){
     </label>`).join('')}</div>`;
 }
 /* closed live trades → $ result on each account (R × the $ risked there) */
-function propLiveTr(a){ return [...S.bt.rows.values()].filter(x => x.run===LIVE_RUN && x.result && x.result!=='O').map(x => { const y = propAccsOf(x).find(z => z.id===a.id); if(!y || !y.risk_usd) return null;
-  const bx = S.settings?.[`btx:${x.id}`] || {}; return { id:'lv-' + x.id, day:x.day, exit_date:bx.exit_day || x.day, profit:Math.round((Number(x.r) || 0) * Number(y.risk_usd) * 100) / 100, result:x.result, pair:x.pair, direction:x.direction, live:true }; }).filter(Boolean); }
+function propLiveTr(a){ return [...S.bt.rows.values()].filter(x => x.run===LIVE_RUN && x.result && x.result!=='O').map(x => { const y = propAccsOf(x).find(z => z.id===a.id); if(!y || (!y.risk_usd && y.profit_usd==null)) return null;
+  const bx = S.settings?.[`btx:${x.id}`] || {}; return { id:'lv-' + x.id, day:x.day, exit_date:bx.exit_day || x.day, profit:y.profit_usd!=null ? Number(y.profit_usd) : Math.round((Number(x.r) || 0) * Number(y.risk_usd) * 100) / 100, result:x.result, pair:x.pair, direction:x.direction, live:true }; }).filter(Boolean); }
 function propCardHtml(){
   const c = propCfg(), t = S.propT || { pair:S.pair || 'EURUSD', direction:'Short', entry:'', sl:'' };
   const rows = propRank(t);
