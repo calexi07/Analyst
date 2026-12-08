@@ -3791,7 +3791,7 @@ function waBlockHtml(p, y, w, ds){
   const upDay = ds || waWeekDay(p, y, w), mine = vs.find(x => x.day===upDay && !x.legacy);
   const btn = `<button type="button" class="btn ${v ? '' : 'btn-primary'}" data-waupd="${upDay}">${mine ? `✎ Edit ${esc(fmtDayShort(upDay))} analysis` : v ? `✎ Update for ${esc(fmtDayShort(upDay))}` : ds ? `+ Write analysis for ${esc(fmtDayShort(ds))}` : '+ Write the weekly analysis'}</button>`;
   return `<div class="vsec wa-sec" data-wa="${esc(p)}|${y}|${w}">
-    <div class="vw-mh"><h4>📐 Analysis${v ? ` <small class="muted">active since ${esc(fmtDayShort(v.day))}</small>` : ''}</h4>${btn}${v ? `<button type="button" class="wa-flag ${waFlagOn(p) ? 'on' : ''}" data-waflag="${esc(p)}">${waFlagOn(p) ? `⚑ Re-analysis from ${esc(fmtDayShort(waFlagOn(p).day))}` : '✓ Still valid'}</button>` : ''}${ds ? '<button class="btn" data-tvpack title="Analysis + setups + fundamentals as one JSON, for a TradingView article">📋 TV · Analysis</button><button class="btn" data-tvtrades title="Your live trades of this day, with their setups, as one JSON">📋 TV · Trades</button>' : ''}</div>
+    <div class="vw-mh"><h4>📐 Analysis${v ? ` <small class="muted">active since ${esc(fmtDayShort(v.day))}</small>` : ''}</h4>${btn}${v ? `<button type="button" class="wa-flag ${waFlagOn(p) ? 'on' : ''}" data-waflag="${esc(p)}">${waFlagOn(p) ? `⚑ Re-analysis from ${esc(fmtDayShort(waFlagOn(p).day))}` : '✓ Still valid'}</button>` : ''}${ds ? '<button class="btn" data-tvpack title="Analysis + setups + fundamentals as one JSON, for a TradingView article">📋 TV · Analysis</button><button class="btn" data-tvtrades title="Your live trades of this day, with their setups, as one JSON">📋 TV · Trades</button><button class="btn" data-tvcons title="Analysis, setups, open and recent trades and your prop accounts, for the Trade Consultant project">📋 Consultant</button>' : ''}</div>
     ${vs.length > 1 || (vs.length && v && !v.legacy) ? `<div class="wa-vers"><span class="muted">Versions</span>${vs.map(x => `<button type="button" class="ch" data-waview="${x.day}" aria-pressed="${v && x.day===v.day}">${esc(fmtDayShort(x.day))}${x.legacy ? ' · old' : ''}</button>`).join('')}</div>` : ''}
     ${v ? `${(ds && v.day!==ds) || v._from ? `<p class="hint" style="margin:0 0 8px">${v._from ? `Carried over from week ${v._from}` : 'Last updated'} ${esc(fmtDayShort(v.day))} · still active until you write an update</p>` : ''}${waBodyHtml(v)}`
       : `<p class="muted" style="font-size:13px">${vs.length ? `The first analysis of this week was written on ${esc(fmtDayShort(vs[0].day))}.` : ds ? 'No analysis yet. Write one for this day: it stays active on the next days until you update it.' : 'No weekly analysis yet.'}</p>`}
@@ -3896,6 +3896,7 @@ function bindWaSu(root, p, ds, rerender){
     sec.querySelectorAll('[data-waview]').forEach(b => b.onclick = () => openWaDlg(pp, +y, +w, b.dataset.waview, null, true)); });
   if(ds) root.querySelectorAll('.wa-sec [data-tvpack]').forEach(bt => bt.onclick = () => tvPackDl(p, [ds]));
   if(ds) root.querySelectorAll('.wa-sec [data-tvtrades]').forEach(bt => bt.onclick = () => tvTradesDl(p, [ds]));
+  if(ds) root.querySelectorAll('.wa-sec [data-tvcons]').forEach(bt => bt.onclick = () => consultDl(p, ds));
   root.querySelectorAll('[data-waflag]').forEach(b => b.onclick = () => waFlagClick(b, b.dataset.waflag, () => { rerender && rerender(); if(S.view==='journal') renderCalendar(); }));
   root.querySelectorAll('[data-pztrade]').forEach(b => b.onclick = () => { openBacktest(null, { pair:p, kind:'live', day:ds || iso(new Date()) }); document.getElementById('btDlg').addEventListener('close', () => rerender && rerender(), { once:true }); });
   root.querySelectorAll('[data-pzadd]').forEach(b => b.onclick = () => openSetupDlg(null, 'edit', rerender, { pair:p, from:ds || iso(new Date()) }));
@@ -4540,6 +4541,29 @@ function tvTradesPack(p, days){
   return { format:'daily-observer-trades-pack', version:1, generated_at:new Date().toISOString(), pair:p, base:base(p), quote:quote(p), period:{ from:days[0], to:days[days.length - 1] }, trades:trs.map(out) }; }
 async function tvTradesDl(p, days){ const j = tvTradesPack(p, days); if(!j.trades.length) return toast('No live trades logged on these days');
   await copyTxt(JSON.stringify(j, null, 2)); toast(`Copied ${j.trades.length} trade${j.trades.length > 1 ? 's' : ''} · paste it to Claude for the article`); }
+/* consultant pack: one export for the Trade Consultant project — the pair's analysis + setups (if a pair is given),
+   every open live trade, the last 14 days of closed ones, and each prop account's state, buffer and rules */
+function consultTrade(t){ const x = S.settings?.[`btx:${t.id}`] || {}, su = x.setup && S.settings[x.setup] ? tgOut({ key:x.setup, ...S.settings[x.setup] }) : null;
+  return { pair:t.pair, day:t.day, entry_time:t.entry_time || null, direction:t.direction, status:{ W:'win', L:'loss', BE:'break-even', O:'open' }[t.result] || t.result || null, r:t.r ?? null,
+    entry:t.entry ?? null, stop_loss:t.sl ?? null, take_profit:x.tp ?? null, exit_price:x.exit_price ?? null, exit_day:x.exit_day || null, exit_time:x.exit_time || null,
+    accounts:(x.accounts || []).map(a => ({ account:a.name || S.accounts.get(a.id)?.name || a.id, lots:a.lots ?? null, risk_usd:a.risk_usd ?? null, risk_pct:a.risk_pct ?? null, result_usd:a.profit_usd ?? null, ...(a.entry ? { entry:a.entry, stop_loss:a.sl, take_profit:a.tp } : {}) })),
+    setup:su, analysis_at_entry:Object.keys(x.htf || {}).length ? Object.fromEntries(HTF_TF.map(([k, l]) => [l, x.htf?.[k] || null]).filter(([, v]) => v)) : null,
+    fundamentals:{ bias:t.bias || null, base_score:t.base_score ?? null, quote_score:t.quote_score ?? null }, chart:t.chart_url || null, notes:t.notes || null }; }
+function consultPack(p, ds){
+  const live = [...S.bt.rows.values()].filter(t => t.run===LIVE_RUN), since = iso(new Date(Date.now() - 14*864e5)), cfg = propCfg();
+  const exitOf = t => S.settings?.[`btx:${t.id}`]?.exit_day || t.day;
+  const accounts = propActive().map(a => { const r = propEval(a, null), open = propOpenOn(a.id);
+    return { name:a.name, firm:a.firm || null, phase:a.phase || null, size:Number(a.size) || null, balance:Math.round(r.s.bal*100)/100, today_pl:Math.round(r.s.today*100)/100,
+      target_pct:a.target_pct ?? null, daily_loss_pct:a.daily_loss_pct ?? null, max_loss_pct:a.max_loss_pct ?? null, floor:r.s.floor ?? null,
+      buffer_pct:Math.round(r.buf*100), next_trade_risk_pct:Math.round(r.riskPct*100)/100, next_trade_risk_usd:Math.round(r.riskUsd), risk_rule:r.ov ? { custom:true, ...r.ov } : { base_pct:r.f ? cfg.base_f : cfg.base_ch, tiers:r.f ? cfg.tiers_f : cfg.tiers_ch },
+      open_trades:open.map(t => `${t.pair} ${t.direction==='Long' ? '▲' : '▼'}`), currencies_blocked:[...new Set(open.flatMap(t => propCcys(t.pair)))], notes:a.notes || null }; });
+  const pk = p ? tvPack(p, [ds]) : null;
+  return { format:'daily-observer-consultant-pack', version:1, generated_at:new Date().toISOString(), date:ds, focus_pair:p || null,
+    focus:pk ? { fundamental:pk.fundamental, weekly_analysis:pk.weekly_analysis, setups:pk.setups, days:pk.days } : null,
+    open_trades:live.filter(t => t.result==='O').map(consultTrade),
+    closed_last_14_days:live.filter(t => t.result && t.result!=='O' && exitOf(t) >= since).sort((x, y) => exitOf(y).localeCompare(exitOf(x))).map(consultTrade),
+    accounts, distribution_rules:{ ...cfg, one_open_trade_per_currency_per_account:true, daily_cap:'never more than half of the daily room left' } }; }
+async function consultDl(p, ds){ await copyTxt(JSON.stringify(consultPack(p, ds || iso(new Date())), null, 2)); toast('Copied · paste it into the Trade Consultant project'); }
 async function tvPackDl(p, days){ await copyTxt(JSON.stringify(tvPack(p, days), null, 2)); toast('Copied · paste it to Claude for the TradingView article'); }
 function weekView(panel){
   const { p, y, w, r, re, range, days } = weekHeadInfo();
@@ -7987,7 +8011,7 @@ function propLiveTr(a){ return [...S.bt.rows.values()].filter(x => x.run===LIVE_
 function propCardHtml(){
   const c = propCfg(), t = S.propT || { pair:S.pair || 'EURUSD', direction:'Short', entry:'', sl:'' };
   const rows = propRank(t);
-  return `<section class="card pa-card"><div class="pa-h"><div><h3>⚖️ Next trade · which account</h3><p class="muted">Ranked by drawdown buffer. One open trade per currency per account. Funded accounts risk less.</p></div><button class="btn" id="paCfg">⚙ Rules</button></div>
+  return `<section class="card pa-card"><div class="pa-h"><div><h3>⚖️ Next trade · which account</h3><p class="muted">Ranked by drawdown buffer. One open trade per currency per account. Funded accounts risk less.</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" id="paCons" title="Open and recent trades + every account's state, for the Trade Consultant project">📋 Consultant</button><button class="btn" id="paCfg">⚙ Rules</button></div></div>
     <div class="pa-in"><select class="inp" id="paP">${[...new Set(allPairs())].map(p => `<option ${p===t.pair ? 'selected' : ''}>${p}</option>`).join('')}</select>
       <div class="seg">${['Long','Short'].map(d => `<button data-padir="${d}" aria-pressed="${t.direction===d}">${d==='Long' ? '▲ Long' : '▼ Short'}</button>`).join('')}</div>
       <input class="inp num" id="paE" inputmode="decimal" placeholder="Entry" value="${esc(t.entry)}"><input class="inp num" id="paS" inputmode="decimal" placeholder="Stop loss" value="${esc(t.sl)}"></div>
@@ -8001,6 +8025,7 @@ function bindPropCard(m){
   box.querySelector('#paP').onchange = upd; box.querySelector('#paE').oninput = upd; box.querySelector('#paS').oninput = upd;
   box.querySelectorAll('[data-padir]').forEach(b => b.onclick = () => { box.querySelectorAll('[data-padir]').forEach(x => x.setAttribute('aria-pressed', String(x===b))); upd(); });
   box.querySelector('#paCfg').onclick = () => propCfgDlg(() => renderMain());
+  box.querySelector('#paCons').onclick = () => consultDl(null);
   propFx().then(upd);
 }
 function propCfgDlg(done){
