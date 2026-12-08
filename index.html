@@ -7949,14 +7949,14 @@ function propQuoteUsd(p, px){ const q = quote(p), b = base(p); if(q==='USD') ret
 const propContract = p => FUT[p] || /^(US|NAS|GER|UK|SPX|DJ|JP)/.test(p) ? null : base(p)==='XAU' ? 100 : base(p)==='XAG' ? 5000 : 100000;
 /* one account, one proposed trade → buffer, risk, lots, or why it is excluded */
 function propEval(a, t){
-  const cfg = propCfg(), f = propFunded(a), s = acctStats(a), open = propOpenOn(a.id, t?.id);
+  const cfg = propCfg(), f = propFunded(a), s = acctStats(a), open = propOpenOn(a.id, t?.id), ov = S.settings?.[`propacc:${a.id}`] || null;
   const openRisk = open.reduce((v, x) => v + (Number(propAccsOf(x).find(y => y.id===a.id)?.risk_usd) || 0), 0);
   const dayStart = s.bal - s.today;
   const roomD = s.dailyLim!=null ? s.bal - (dayStart - s.dailyLim) - openRisk : null, roomT = s.floor!=null ? s.bal - s.floor - openRisk : null;
   const buf = Math.max(0, Math.min(1, roomD!=null ? roomD / s.dailyLim : 1, roomT!=null ? roomT / s.maxLoss : 1));
-  const tiers = f ? cfg.tiers_f : cfg.tiers_ch, b100 = buf*100;
+  const tiers = ov?.tiers || (f ? cfg.tiers_f : cfg.tiers_ch), b100 = buf*100;
   const mult = b100 >= tiers[0] ? 1 : b100 >= tiers[1] ? .5 : b100 >= tiers[2] ? .25 : 0;
-  const base0 = f ? cfg.base_f : cfg.base_ch;
+  const base0 = ov?.base ?? (f ? cfg.base_f : cfg.base_ch);
   const clash = t?.pair ? open.filter(x => propCcys(x.pair).some(c => propCcys(t.pair).includes(c))) : [];
   let riskPct = base0*mult, riskUsd = s.bal*riskPct/100;
   if(roomD!=null && riskUsd > roomD*.5) riskUsd = Math.max(0, roomD*.5);   /* never more than half of what is left today */
@@ -7969,14 +7969,14 @@ function propEval(a, t){
   const used30 = [...S.bt.rows.values()].filter(x => x.run===LIVE_RUN && x.day >= since).reduce((v, x) => v + (Number(propAccsOf(x).find(y => y.id===a.id)?.risk_usd) || 0), 0) / (Number(a.size) || 1);
   const why = clash.length ? `has ${[...new Set(clash.flatMap(x => propCcys(x.pair).filter(c => propCcys(t.pair).includes(c))))].join(', ')} open (${clash.map(x => `${x.pair} ${x.direction==='Long' ? '▲' : '▼'}`).join(', ')})`
     : mult===0 ? `paused — buffer ${Math.round(b100)}% under ${tiers[2]}%` : riskUsd <= 0 ? 'no daily room left' : null;
-  return { a, f, s, buf, mult, riskPct, riskUsd, lots, perLot, noPx:e==null || sl==null || e===sl, open:open.length, last, used30, why, ok:!why };
+  return { a, f, ov, s, buf, mult, riskPct, riskUsd, lots, perLot, noPx:e==null || sl==null || e===sl, open:open.length, last, used30, why, ok:!why };
 }
 function propRank(t){ return propActive().map(a => propEval(a, t)).sort((x, y) => (y.ok - x.ok) || (Math.round(y.buf*20) - Math.round(x.buf*20)) || (x.open - y.open) || x.last.localeCompare(y.last) || (x.used30 - y.used30) || (y.f - x.f)); }
 function propTableHtml(rows, picked, pick){
   if(!rows.length) return '<p class="hint" style="margin:0">No active prop accounts. Add them in Money → Accounts (phase, size, daily and max loss %).</p>';
   return `<div class="pa-list">${rows.map(r => `<label class="pa-row ${r.ok ? '' : 'off'} ${picked.includes(r.a.id) ? 'on' : ''}">
       ${pick ? `<input type="checkbox" data-pacc="${r.a.id}" ${picked.includes(r.a.id) ? 'checked' : ''} ${r.ok || picked.includes(r.a.id) ? '' : 'disabled'}>` : ''}
-      <span class="pa-n"><b>${esc(r.a.name)}</b><small>${r.f ? '🛡 Funded' : '🎯 ' + esc((r.a.phase || '').replace('Challenge – ', ''))} · ${money(r.s.bal)}</small></span>
+      <span class="pa-n"><b>${esc(r.a.name)}</b><small>${r.f ? '🛡 Funded' : '🎯 ' + esc((r.a.phase || '').replace('Challenge – ', ''))} · ${money(r.s.bal)}${r.ov ? ` · ⚙ ${r.ov.base}% custom` : ''}</small></span>
       <span class="pa-buf"><i style="width:${Math.round(r.buf*100)}%" class="${r.buf >= .7 ? 'ok' : r.buf >= .4 ? 'mid' : 'low'}"></i><em>${Math.round(r.buf*100)}%</em></span>
       <span class="pa-r">${r.ok ? `<b>${fmt(r.riskPct, 2)}%</b><small>${money(r.riskUsd)}${r.lots!=null ? ` · <b>${fmt(r.lots, 2)} lots</b>` : r.perLot==null ? (r.noPx ? ' · lots: add entry + SL' : ' · lots: no FX rate') : ''}</small>` : `<small class="neg">✗ ${esc(r.why)}</small>`}</span>
     </label>`).join('')}</div>`;
@@ -7988,7 +7988,7 @@ function propCardHtml(){
   const c = propCfg(), t = S.propT || { pair:S.pair || 'EURUSD', direction:'Short', entry:'', sl:'' };
   const rows = propRank(t);
   return `<section class="card pa-card"><div class="pa-h"><div><h3>⚖️ Next trade · which account</h3><p class="muted">Ranked by drawdown buffer. One open trade per currency per account. Funded accounts risk less.</p></div><button class="btn" id="paCfg">⚙ Rules</button></div>
-    <div class="pa-in"><select class="inp" id="paP">${allPairs().map(p => `<option ${p===t.pair ? 'selected' : ''}>${p}</option>`).join('')}</select>
+    <div class="pa-in"><select class="inp" id="paP">${[...new Set(allPairs())].map(p => `<option ${p===t.pair ? 'selected' : ''}>${p}</option>`).join('')}</select>
       <div class="seg">${['Long','Short'].map(d => `<button data-padir="${d}" aria-pressed="${t.direction===d}">${d==='Long' ? '▲ Long' : '▼ Short'}</button>`).join('')}</div>
       <input class="inp num" id="paE" inputmode="decimal" placeholder="Entry" value="${esc(t.entry)}"><input class="inp num" id="paS" inputmode="decimal" placeholder="Stop loss" value="${esc(t.sl)}"></div>
     <div id="paTbl">${propTableHtml(rows, rows.filter(r => r.ok).slice(0, c.per_trade).map(r => r.a.id), false)}</div>
