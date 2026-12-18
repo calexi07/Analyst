@@ -2530,6 +2530,47 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .dv2 .wa-grid{ max-width:560px; grid-template-columns:44px repeat(3,1fr); gap:3px; } .dv2 .wa-c{ padding:3px 2px; font-size:11px; border-radius:6px; }
   .wa-txt .tvlink{ justify-self:start; margin:0; font-size:12.5px; }
   .pz-hit{ font-size:12px; font-weight:700; display:flex; gap:4px; align-items:center; white-space:nowrap; }
+  /* Setup score */
+  .ss-form h4{ margin:18px 0 4px; font-size:15px; font-weight:800; }
+  .ss-hint{ font-size:12.5px; margin:0 0 8px; }
+  .ss-row{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:8px 0; }
+  .ss-row label, .ss-full{ display:flex; flex-direction:column; gap:4px; font-size:12.5px; font-weight:700; color:var(--muted); }
+  .ss-full{ margin:8px 0; } .ss-full input, .ss-full textarea{ width:100%; }
+  .ss-form input:not([type=checkbox]), .ss-form select, .ss-form textarea{ background:var(--surface-2); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:7px 9px; font-size:14px; }
+  .ss-px input{ width:110px; }
+  .ss-lab{ font-size:13px; font-weight:700; min-width:118px; }
+  .ss-chk{ display:inline-flex !important; flex-direction:row !important; align-items:center; gap:5px; font-size:12.5px; font-weight:600; color:var(--ink) !important; cursor:pointer; }
+  .ss-grid{ display:grid; grid-template-columns:52px repeat(3, minmax(0, 1fr)); gap:6px; align-items:center; }
+  .ss-gh{ font-size:12px; font-weight:800; color:var(--muted); }
+  .ss-cell{ display:flex; flex-direction:column; gap:4px; background:var(--surface-2); border-radius:10px; padding:6px; }
+  .ss-cell select{ width:100%; padding:5px 4px !important; font-size:13px !important; }
+  .ss-tg{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+  .ss-tg > div{ display:flex; flex-direction:column; gap:5px; background:var(--surface-2); border-radius:10px; padding:8px; font-size:13px; }
+  .ss-tg select{ width:100%; }
+  .ss-live{ margin-top:16px; padding:12px; border-radius:14px; border:1px solid var(--line); background:var(--surface-2); }
+  .ss-tot{ display:flex; align-items:center; gap:8px; } .ss-tot b{ font-size:30px; font-weight:800; } .ss-tot span{ color:var(--muted); font-weight:700; }
+  .ss-r{ margin-left:auto; font-weight:800; color:var(--ink) !important; }
+  .ss-cls{ display:inline-block; padding:2px 9px; border-radius:999px; color:#fff !important; font-size:12px; font-weight:800; }
+  .ss-gates{ margin:8px 0; display:grid; gap:3px; font-size:13px; }
+  .ss-g i{ display:inline-block; width:18px; font-style:normal; font-weight:800; }
+  .ss-g.ok i{ color:#22AB94; } .ss-g.fail{ color:#F23645; font-weight:700; } .ss-g.wait i{ color:#FF9800; }
+  .ss-bars{ display:grid; gap:5px; }
+  .ss-bar{ display:grid; grid-template-columns:130px 1fr 48px; gap:8px; align-items:center; font-size:12.5px; }
+  .ss-bar div{ height:7px; border-radius:9px; background:var(--line); overflow:hidden; } .ss-bar i{ display:block; height:100%; background:#2962FF; }
+  .ss-bar b{ text-align:right; }
+  .ss-act{ margin-top:14px; }
+  .ss-h3{ font-weight:800; margin:0 0 8px; }
+  .ss-st{ width:100%; border-collapse:collapse; font-size:13px; } .ss-st th{ text-align:left; color:var(--muted); font-weight:700; padding:4px; } .ss-st td{ padding:5px 4px; border-top:1px solid var(--line); }
+  .ss-list{ display:grid; gap:10px; }
+  .ss-item{ cursor:pointer; padding:12px 14px; }
+  .ss-ih{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; }
+  .ss-dir{ font-weight:800; font-size:12.5px; } .ss-dir.long{ color:#22AB94; } .ss-dir.short{ color:#F23645; }
+  .ss-sc{ font-weight:800; font-size:18px; margin-left:auto; }
+  .ss-out{ font-weight:700; font-size:12.5px; width:100%; }
+  .ss-gl{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+  .ss-gp{ font-size:11.5px; padding:2px 7px; border-radius:8px; background:var(--surface-2); } .ss-gp.ok{ color:#0b7a68; } .ss-gp.fail{ color:#F23645; font-weight:700; } .ss-gp.wait{ color:#b25e00; }
+  .ss-note{ font-size:13px; margin-top:6px; white-space:pre-wrap; }
+  @media (max-width:560px){ .ss-tg{ grid-template-columns:1fr; } .ss-grid{ grid-template-columns:40px repeat(3, minmax(0, 1fr)); gap:4px; } .ss-chk span{ font-size:11.5px; } .ss-bar{ grid-template-columns:110px 1fr 44px; } }
 </style>
 </head>
 <body>
@@ -2963,7 +3004,7 @@ const NAV = [
   [null, [['today','Today','home']]],
   ['Fundamental Analyse', [['journal','Calendar','calendar'],['history','History','trend'],['watch','Watchlist','target'],['backtest','Trades','flask']]],
   ['Money', [['accounts','Accounts','wallet'],['portfolio','Portfolio','pie'],['bank','Bank','bank'],['goals','Goals','target']]],
-  ['Tools', [['health','Health','radar'],['prompts','Prompts','spark']]],
+  ['Tools', [['scorer','Setup score','target'],['health','Health','radar'],['prompts','Prompts','spark']]],
 ];
 const navActive = v => S.view===v || (v==='history' && ['overview','analysis'].includes(S.view));
 const GONE_VIEWS = ['trades','analysis','setups','devents','strategies','scanner','forward'];   /* strategies, scanner, forward test removed 27 Nov 2026 */   /* setups (Auto-trader) and devents (Daily events) hidden for now (19 Nov 2026); the ?app=setups PWA still opens the Auto-trader */
@@ -3110,7 +3151,7 @@ function render(){
       </div>
       <nav class="bnav" aria-label="Main navigation">
         ${[['today','Today','home'],['journal','Calendar','calendar'],['history','History','trend'],['backtest','Trades','flask']].map(([v,l,i]) => `<button data-view="${v}" aria-current="${navActive(v) ? 'page' : 'false'}">${ico(i, 20)}<span>${l}</span></button>`).join('')}
-        <button id="bnMore" aria-current="${['accounts','portfolio','bank','goals','prompts'].includes(S.view) ? 'page' : 'false'}">${ico('more', 20)}<span>More</span></button>
+        <button id="bnMore" aria-current="${['accounts','portfolio','bank','goals','prompts','scorer'].includes(S.view) ? 'page' : 'false'}">${ico('more', 20)}<span>More</span></button>
       </nav>
     </div>`;
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => goView(b.dataset.view));
@@ -3130,7 +3171,7 @@ function render(){
 function openMore(){
   const d = document.getElementById('moreDlg'), light = document.documentElement.dataset.theme === 'light';
   d.innerHTML = `<div class="dlg-head"><h2>More</h2></div><div class="dlg-body more-g">
-    ${[['watch','Watchlist','target'],['accounts','Accounts','wallet'],['portfolio','Portfolio','pie'],['bank','Bank','bank'],['goals','Goals','target'],['health','Health','radar'],['prompts','Prompts','spark']].map(([v,l,i]) => `<button class="more-i" data-mv="${v}">${ico(i, 22)}<span>${l}</span></button>`).join('')}
+    ${[['watch','Watchlist','target'],['accounts','Accounts','wallet'],['portfolio','Portfolio','pie'],['bank','Bank','bank'],['goals','Goals','target'],['scorer','Setup score','target'],['health','Health','radar'],['prompts','Prompts','spark']].map(([v,l,i]) => `<button class="more-i" data-mv="${v}">${ico(i, 22)}<span>${l}</span></button>`).join('')}
     <button class="more-i" data-ma="share">${ico('share', 22)}<span>Share</span></button>
     <button class="more-i" data-ma="data">${ico('swap', 22)}<span>Import / export</span></button>
     <button class="more-i" data-ma="theme">${ico(light ? 'moon' : 'sun', 22)}<span>${light ? 'Dark' : 'Light'} theme</span></button></div>`;
@@ -3242,6 +3283,7 @@ function renderMain(){
   else if(S.view === 'scanner') renderScanner();
   else if(S.view === 'forward') renderForward();
   else if(S.view === 'watch') renderWatch();
+  else if(S.view === 'scorer') renderScorer();
   else if(S.view === 'devents') renderDevents();
   else if(S.view === 'health') renderHealth();
   else if(S.view === 'trades') renderTrades();
@@ -7036,6 +7078,153 @@ function bindMtfCards(root, after){
     c.querySelector('[data-mtfno]').onclick = async () => { await mtfReject(x); after(); };
     c.querySelector('[data-mtfed]').onclick = () => { openWatch(null, null, null, { key:mtfKey(x), data:mtfToWl(x) });
       document.getElementById('wlDlg').addEventListener('close', after, { once:true }); }; });
+}
+/* ===== Setup score (Dec 2026): HTF analysis + LTF execution, weighted checklist with gates.
+   Kept in do_settings as scr:<id> (no schema change); settings in scr_cfg { minR }.
+   Weights are starting values, to be calibrated on logged outcomes. ===== */
+const SCR_TF = [['d','Daily'],['4h','4H'],['1h','1H']], SCR_ST = [['sw','Swing'],['in','Internal'],['fr','Fractal']];
+const SCR_W = {
+  htf:{ d:{ sw:9, in:5, fr:4 }, '4h':{ sw:6, in:4, fr:3 }, '1h':{ sw:4, in:3, fr:2 } },        /* 40: aligned adds, against subtracts */
+  pd:{ d:{ sw:3, in:2, fr:1 }, '4h':{ sw:2, in:2, fr:1 }, '1h':{ sw:2, in:1, fr:1 } },          /* 15: price reached premium (short) / discount (long) of that structure */
+  liq:{ none:0, '1h':5, '4h':7, major:10 },                                                    /* 10 */
+  sd:{ none:0, '1h':5, '4h':7, d:10 },                                                         /* 10 */
+  tun:{ d:2, '4h':2, '1h':1 },                                                                 /* 5 */
+  ltf:{ m15:{ sw:3, in:2, fr:1 }, m5:{ sw:2, in:1 }, m1:{ sw:1 } },                            /* 10 */
+  tgt:[0, 3, 6, 10],                                                                           /* 10: HTF targets in the same zone */
+};
+const SCR_LTF = [['m15','15m',['sw','in','fr']],['m5','5m',['sw','in']],['m1','1m (situational)',['sw','in']]];
+const SCR_LIQ = [['none','None taken'],['1h','1H / session (Asia, London…)'],['4h','4H'],['major','Major / old (Daily or old HTF level)']];
+const SCR_SD = [['none','Not in a zone'],['1h','1H zone'],['4h','4H zone'],['d','Daily zone']];
+const SCR_OUT = { pending:['Pending','#787B86'], skipped:['Not taken','#787B86'], W:['Win','#22AB94'], L:['Loss','#F23645'], BE:['Break-even','#FF9800'] };
+const scrAll = () => Object.entries(S.settings || {}).filter(([k, v]) => k.startsWith('scr:') && v && v.pair).map(([k, v]) => ({ key:k, ...v }))
+  .sort((a, b) => (b.day || '').localeCompare(a.day || '') || (b.created || '').localeCompare(a.created || ''));
+const scrMinR = () => +(S.settings?.scr_cfg?.minR ?? 2);
+function scrBlank(){ const htf = {}; for(const [t] of SCR_TF){ htf[t] = {}; for(const [s] of SCR_ST) htf[t][s] = { dir:'', pd:false }; }
+  return { pair:S.pair || 'EURUSD', dir:'short', day:iso(new Date()), htf, tgt:{ d:{ s:'', ok:false }, '4h':{ s:'', ok:false }, '1h':{ s:'', ok:false } },
+    entry:'', sl:'', tp:'', liq:'none', sd:'none', tun:{ d:false, '4h':false, '1h':false }, ltf:{ m15:{}, m5:{}, m1:{} }, out:'pending', r:'', note:'', img:'' }; }
+function scrScore(x){
+  const want = x.dir==='long' ? 'bull' : 'bear', P = { htf:0, pd:0, liq:0, sd:0, tun:0, ltf:0, tgt:0 };
+  for(const [t] of SCR_TF) for(const [s] of SCR_ST){ const c = x.htf?.[t]?.[s] || {};
+    if(c.dir) P.htf += (c.dir===want ? 1 : -1) * SCR_W.htf[t][s];
+    if(c.pd) P.pd += SCR_W.pd[t][s]; }
+  P.liq = SCR_W.liq[x.liq] || 0; P.sd = SCR_W.sd[x.sd] || 0;
+  for(const [t] of SCR_TF) if(x.tun?.[t]) P.tun += SCR_W.tun[t];
+  for(const [k, , ss] of SCR_LTF) for(const s of ss) if(x.ltf?.[k]?.[s]) P.ltf += SCR_W.ltf[k][s] || 0;
+  P.ltf = Math.min(P.ltf, 10);
+  P.tgt = SCR_W.tgt[SCR_TF.filter(([t]) => x.tgt?.[t]?.ok).length];
+  const total = Math.max(0, Object.values(P).reduce((a, b) => a + b, 0));
+  const e = parseFloat(x.entry), sl = parseFloat(x.sl), tp = parseFloat(x.tp), S_ = x.dir==='long' ? 1 : -1;
+  const risk = (e - sl) * S_, rew = (tp - e) * S_, r = [e, sl, tp].every(Number.isFinite) && risk > 0 && rew > 0 ? rew / risk : null;
+  const sw = t => x.htf?.[t]?.sw?.dir, bad = sw('d') && sw('4h') && sw('d')!==want && sw('4h')!==want;
+  const priced = [e, sl, tp].every(Number.isFinite);
+  const G = [
+    ['Liquidity taken', x.liq!=='none' ? 'ok' : 'fail'],
+    ['In a supply / demand zone', x.sd!=='none' ? 'ok' : 'fail'],
+    ['LTF break in the HTF direction (15m or 5m)', ['sw','in','fr'].some(s => x.ltf?.m15?.[s]) || ['sw','in'].some(s => x.ltf?.m5?.[s]) ? 'ok' : 'fail'],
+    ['Daily + 4H swing not both against', bad ? 'fail' : 'ok'],
+    [`Structural target, R ≥ ${scrMinR()}`, !priced ? 'wait' : r==null ? 'fail' : r >= scrMinR() ? 'ok' : 'fail'],
+  ];
+  const fail = G.some(g => g[1]==='fail');
+  const cls = fail ? 'No trade' : total >= 75 ? 'A+' : total >= 60 ? 'A' : total >= 45 ? 'B' : 'Skip';
+  return { P, total, r, G, cls };
+}
+const SCR_CLS = { 'A+':'#22AB94', A:'#2962FF', B:'#FF9800', Skip:'#787B86', 'No trade':'#F23645' };
+const scrBadge = c => `<span class="ss-cls" style="background:${SCR_CLS[c]}">${esc(c)}</span>`;
+function scrPanel(x){
+  const s = scrScore(x), L = [['HTF structure', s.P.htf, 40],['Premium / discount', s.P.pd, 15],['Liquidity', s.P.liq, 10],['Supply / demand', s.P.sd, 10],['MA tunnel', s.P.tun, 5],['LTF trigger', s.P.ltf, 10],['Target confluence', s.P.tgt, 10]];
+  return `<div class="ss-tot"><b class="num">${Math.round(s.total)}</b><span>/ 100</span>${scrBadge(s.cls)}${s.r!=null ? `<span class="ss-r num">${fmt(s.r, 2)}R</span>` : ''}</div>
+    <div class="ss-gates">${s.G.map(([t, st]) => `<div class="ss-g ${st}"><i>${st==='ok' ? '✓' : st==='fail' ? '✗' : '…'}</i>${esc(t)}${st==='wait' ? ' <small>(add entry / SL / target)</small>' : ''}</div>`).join('')}</div>
+    <div class="ss-bars">${L.map(([t, v, m]) => `<div class="ss-bar"><span>${t}</span><div><i style="width:${Math.max(0, Math.min(100, v / m * 100))}%;${v < 0 ? 'background:var(--neg)' : ''}"></i></div><b class="num">${v}/${m}</b></div>`).join('')}</div>`;
+}
+function scrRead(f, base){
+  const x = JSON.parse(JSON.stringify(base)), v = n => f.querySelector(`[name="${n}"]`);
+  x.pair = v('pair').value; x.dir = v('dir').value; x.day = v('day').value || iso(new Date());
+  for(const [t] of SCR_TF){ for(const [s] of SCR_ST) x.htf[t][s] = { dir:v(`h_${t}_${s}`).value, pd:v(`p_${t}_${s}`).checked };
+    x.tgt[t] = { s:v(`ts_${t}`).value, ok:v(`to_${t}`).checked }; x.tun[t] = v(`tu_${t}`).checked; }
+  for(const [k, , ss] of SCR_LTF){ x.ltf[k] = {}; for(const s of ss) x.ltf[k][s] = v(`l_${k}_${s}`).checked; }
+  for(const n of ['entry','sl','tp','liq','sd','out','r','note','img']) x[n] = v(n).value.trim ? v(n).value.trim() : v(n).value;
+  return x;
+}
+function scrForm(x){
+  const pd = x.dir==='long' ? 'Discount' : 'Premium', sel = (n, opts, cur) => `<select name="${n}">${opts.map(([k, l]) => `<option value="${k}" ${k===cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const chk = (n, on, l) => `<label class="ss-chk"><input type="checkbox" name="${n}" ${on ? 'checked' : ''}><span>${l}</span></label>`;
+  return `<form id="ssForm" class="ss-form" autocomplete="off">
+    <div class="ss-row">
+      <label>Pair ${sel('pair', [...new Set([...PAIRS, 'XAUUSD'])].map(p => [p, p]), x.pair)}</label>
+      <label>Direction ${sel('dir', [['short','▼ Short'],['long','▲ Long']], x.dir)}</label>
+      <label>Day <input type="date" name="day" value="${esc(x.day)}"></label>
+      <button type="button" class="btn" id="ssFill" title="Fill the HTF structure from your weekly analysis of this pair">↧ From weekly analysis</button>
+    </div>
+    <h4>1 · Targets first</h4>
+    <p class="muted ss-hint">The structure each HTF targets in your direction. Tick the ones that land in the same zone as your main target.</p>
+    <div class="ss-tg">${SCR_TF.map(([t, l]) => `<div><b>${l}</b>${sel(`ts_${t}`, [['','–'],['fr','Fractal ' + (x.dir==='long' ? 'high' : 'low')],['in','Internal ' + (x.dir==='long' ? 'high' : 'low')],['sw','Swing ' + (x.dir==='long' ? 'high' : 'low')]], x.tgt[t].s)}${chk(`to_${t}`, x.tgt[t].ok, 'same zone')}</div>`).join('')}</div>
+    <div class="ss-row ss-px">
+      <label>Entry <input name="entry" inputmode="decimal" value="${esc(x.entry)}"></label>
+      <label>Stop loss <input name="sl" inputmode="decimal" value="${esc(x.sl)}"></label>
+      <label>Target <input name="tp" inputmode="decimal" value="${esc(x.tp)}"></label>
+    </div>
+    <h4>2 · HTF structure</h4>
+    <p class="muted ss-hint">Direction of each structure, and whether price reached its <b>${pd.toLowerCase()}</b>.</p>
+    <div class="ss-grid"><div></div>${SCR_ST.map(([, l]) => `<div class="ss-gh">${l}</div>`).join('')}
+      ${SCR_TF.map(([t, l]) => `<div class="ss-gh">${l}</div>${SCR_ST.map(([s]) => `<div class="ss-cell">${sel(`h_${t}_${s}`, [['','–'],['bull','▲ Bull'],['bear','▼ Bear']], x.htf[t][s].dir)}${chk(`p_${t}_${s}`, x.htf[t][s].pd, pd)}</div>`).join('')}`).join('')}</div>
+    <h4>3 · Confluences</h4>
+    <div class="ss-row">
+      <label>Liquidity ${sel('liq', SCR_LIQ, x.liq)}</label>
+      <label>Supply / demand ${sel('sd', SCR_SD, x.sd)}</label>
+    </div>
+    <div class="ss-row"><span class="ss-lab">MA tunnel aligned</span>${SCR_TF.map(([t, l]) => chk(`tu_${t}`, x.tun[t], l)).join('')}</div>
+    <h4>4 · LTF execution</h4>
+    <p class="muted ss-hint">Breaks in your direction, after the liquidity was taken.</p>
+    ${SCR_LTF.map(([k, l, ss]) => `<div class="ss-row"><span class="ss-lab">${l}</span>${ss.map(s => chk(`l_${k}_${s}`, x.ltf[k][s], { sw:'Swing', in:'Internal', fr:'Fractal' }[s])).join('')}</div>`).join('')}
+    <h4>5 · Notes & result</h4>
+    <label class="ss-full">Chart link <input name="img" value="${esc(x.img)}" placeholder="https://www.tradingview.com/x/…"></label>
+    <label class="ss-full">Notes <textarea name="note" rows="2">${esc(x.note)}</textarea></label>
+    <div class="ss-row">
+      <label>Result ${sel('out', Object.entries(SCR_OUT).map(([k, v]) => [k, v[0]]), x.out)}</label>
+      <label>R achieved <input name="r" inputmode="decimal" value="${esc(x.r)}" placeholder="e.g. 2.5 or -1"></label>
+    </div>
+    <div class="ss-live" id="ssLive">${scrPanel(x)}</div>
+    <div class="ss-row ss-act"><button type="submit" class="btn btn-primary">Save</button><button type="button" class="btn" id="ssCancel">Cancel</button>${x.key ? '<button type="button" class="btn" id="ssDel" style="color:#F23645;margin-left:auto">Delete</button>' : ''}</div>
+  </form>`;
+}
+function scrStats(all){
+  const rows = ['A+','A','B','Skip','No trade'].map(c => { const L = all.filter(x => scrScore(x).cls===c), done = L.filter(x => ['W','L','BE'].includes(x.out));
+    const w = done.filter(x => x.out==='W').length, rs = done.map(x => parseFloat(x.r)).filter(Number.isFinite);
+    return { c, n:L.length, done:done.length, w, l:done.filter(x => x.out==='L').length, wr:done.length ? w / done.length : null, avg:rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : null }; });
+  return `<table class="ss-st"><thead><tr><th>Class</th><th>Rated</th><th>Closed</th><th>W / L</th><th>Win rate</th><th>Avg R</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${scrBadge(r.c)}</td><td class="num">${r.n}</td><td class="num">${r.done}</td><td class="num">${r.w} / ${r.l}</td><td class="num">${r.wr==null ? '–' : Math.round(r.wr * 100) + '%'}</td><td class="num">${r.avg==null ? '–' : (r.avg >= 0 ? '+' : '') + fmt(r.avg, 2)}</td></tr>`).join('')}</tbody></table>
+    <p class="muted ss-hint">Under ~30 closed setups per class, these numbers are mostly noise. Log the ones you skip too.</p>`;
+}
+function renderScorer(){
+  const m = document.getElementById('main'), all = scrAll(), ed = S.scrEdit;
+  m.innerHTML = `<div class="flex flex-wrap items-end gap-3 mb-4">
+      <div><div class="pairtitle">Setup score</div><div class="muted mt-1" style="font-weight:600">Analyse on HTF, execute on LTF. Gates first, then a weighted score out of 100.</div></div>
+      <div class="flex items-center gap-2 ml-auto"><label class="muted" style="font-size:13px;font-weight:600">Min R <input id="ssMinR" type="number" step="0.5" min="0" value="${scrMinR()}" style="width:64px"></label>
+        ${ed ? '' : '<button class="btn btn-primary" id="ssNew">＋ Rate a setup</button>'}</div></div>
+    ${ed ? `<section class="card mb-4">${scrForm(ed)}</section>` : ''}
+    <section class="card mb-4"><h3 class="ss-h3">By class</h3>${scrStats(all)}</section>
+    <section class="ss-list">${all.length ? all.map(x => { const s = scrScore(x), o = SCR_OUT[x.out] || SCR_OUT.pending;
+      return `<article class="card ss-item" data-ssk="${esc(x.key)}"><div class="ss-ih"><b>${esc(x.pair)}</b><span class="ss-dir ${x.dir}">${x.dir==='long' ? '▲ Long' : '▼ Short'}</span>
+        <span class="muted">${esc(fmtDayShort(x.day))}</span><span class="ss-sc num">${Math.round(s.total)}</span>${scrBadge(s.cls)}${s.r!=null ? `<span class="muted num">${fmt(s.r, 2)}R</span>` : ''}
+        <span class="ss-out" style="color:${o[1]}">${o[0]}${x.r!=='' && x.r!=null && ['W','L','BE'].includes(x.out) ? ' · ' + esc(x.r) + 'R' : ''}</span></div>
+        <div class="ss-gl">${s.G.map(([t, st]) => `<span class="ss-gp ${st}" title="${esc(t)}">${st==='ok' ? '✓' : st==='fail' ? '✗' : '…'} ${esc(t.split(' (')[0])}</span>`).join('')}</div>
+        ${x.note ? `<div class="ss-note">${esc(x.note)}</div>` : ''}</article>`; }).join('') : '<div class="card muted">No rated setups yet. Tap “Rate a setup”.</div>'}</section>`;
+  m.querySelector('#ssMinR').onchange = async e => { await saveSettingKey('scr_cfg', { ...(S.settings.scr_cfg || {}), minR:+e.target.value || 0 }); renderScorer(); };
+  m.querySelector('#ssNew')?.addEventListener('click', () => { S.scrEdit = scrBlank(); renderScorer(); window.scrollTo({ top:0 }); });
+  m.querySelectorAll('[data-ssk]').forEach(a => a.onclick = () => { S.scrEdit = JSON.parse(JSON.stringify(S.settings[a.dataset.ssk])); S.scrEdit.key = a.dataset.ssk; renderScorer(); window.scrollTo({ top:0 }); });
+  const f = m.querySelector('#ssForm'); if(!f) return;
+  const live = () => { const x = scrRead(f, S.scrEdit); m.querySelector('#ssLive').innerHTML = scrPanel(x); return x; };
+  f.addEventListener('input', live); f.addEventListener('change', e => { if(e.target.name==='dir'){ S.scrEdit = scrRead(f, S.scrEdit); renderScorer(); } });
+  f.querySelector('#ssFill').onclick = () => { const x = scrRead(f, S.scrEdit), v = waAt(x.pair, x.day).v;
+    if(!v?.tf) return toast(`No weekly analysis for ${x.pair} yet`);
+    let n = 0; for(const [t] of SCR_TF) for(const [s] of SCR_ST){ const d = v.tf[t]?.[s]?.dir; if(d==='bull' || d==='bear'){ x.htf[t][s].dir = d; n++; } }
+    S.scrEdit = x; renderScorer(); toast(n ? `Filled ${n} structures from the ${fmtDayShort(v.day)} analysis` : 'The weekly analysis has no directions set'); };
+  f.querySelector('#ssCancel').onclick = () => { S.scrEdit = null; renderScorer(); };
+  f.querySelector('#ssDel')?.addEventListener('click', async () => { if(!confirm('Delete this rated setup?')) return; const k = S.scrEdit.key;
+    delete S.settings[k]; try{ await sb.from('do_settings').delete().eq('key', k); }catch(e){ console.warn(e); } S.scrEdit = null; renderScorer(); toast('Deleted'); });
+  f.onsubmit = async e => { e.preventDefault(); const x = scrRead(f, S.scrEdit), k = x.key || `scr:${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`, s = scrScore(x);
+    delete x.key; x.created = x.created || new Date().toISOString(); x.updated = new Date().toISOString(); x.score = Math.round(s.total); x.cls = s.cls; x.rr = s.r;
+    await saveSettingKey(k, x); S.scrEdit = null; renderScorer(); toast(`Saved · ${x.score}/100 · ${s.cls}`); };
 }
 function renderWatch(){
   if(mtfStale()) mtfLoad().then(() => { if(S.view==='watch') renderWatch(); });
