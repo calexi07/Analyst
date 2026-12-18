@@ -2549,6 +2549,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .ss-tg select{ width:100%; }
   .ss-live{ margin-top:16px; padding:12px; border-radius:14px; border:1px solid var(--line); background:var(--surface-2); }
   .ss-tot{ display:flex; align-items:center; gap:8px; } .ss-tot b{ font-size:30px; font-weight:800; } .ss-tot span{ color:var(--muted); font-weight:700; }
+  .ss-tr{ font-size:12px; font-weight:800; padding:2px 8px; border-radius:999px; background:color-mix(in srgb,#2962FF 15%,transparent); color:#2962FF !important; } .ss-tr.counter{ background:color-mix(in srgb,#FF9800 18%,transparent); color:#b25e00 !important; }
   .ss-r{ margin-left:auto; font-weight:800; color:var(--ink) !important; }
   .ss-cls{ display:inline-block; padding:2px 9px; border-radius:999px; color:#fff !important; font-size:12px; font-weight:800; }
   .ss-gates{ margin:8px 0; display:grid; gap:3px; font-size:13px; }
@@ -7090,7 +7091,8 @@ function bindMtfCards(root, after){
 const SCR_TF = [['d','Daily'],['4h','4H'],['1h','1H']], SCR_ST = [['sw','Swing'],['in','Internal'],['fr','Fractal']];
 const SCR_W = {
   htf:{ d:{ sw:9, in:5, fr:4 }, '4h':{ sw:6, in:4, fr:3 }, '1h':{ sw:4, in:3, fr:2 } },        /* 40: aligned adds, against subtracts */
-  pd:{ d:{ sw:3, in:2, fr:1 }, '4h':{ sw:2, in:2, fr:1 }, '1h':{ sw:2, in:1, fr:1 } },          /* 15: price reached premium (short) / discount (long) of that structure */
+  pd:{ d:{ sw:2, in:3, fr:1 }, '4h':{ sw:2, in:2, fr:1 }, '1h':{ sw:1, in:2, fr:1 } },          /* 15: per structure, by phase (SCR_PV): internal weighs most, swing PvD is discretionary */
+  counter:0.8,                                                                                 /* counter-trend: total × 0.8 */
   liq:{ none:0, '1h':5, '4h':7, major:10 },                                                    /* 10 */
   sd:{ d:7, '4h':5, '1h':4, extra:3 },                                                         /* 10: best zone + 3 per extra overlapping zone, capped */
   tun:{ d:2, '4h':2, '1h':1 },                                                                 /* 5 */
@@ -7102,25 +7104,32 @@ const SCR_LIQ = [['none','None taken'],['1h','1H / session (Asia, London…)'],[
 const SCR_SD = [['d','Daily'],['4h','4H'],['1h','1H']];
 const scrSd = x => typeof x.sd==='string' ? (x.sd==='none' ? {} : { [x.sd]:true }) : (x.sd || {});   /* older rows kept one zone as a string */
 function scrSdPts(x){ const z = SCR_SD.map(([k]) => k).filter(k => scrSd(x)[k]); return z.length ? Math.min(10, SCR_W.sd[z[0]] + SCR_W.sd.extra * (z.length - 1)) : 0; }
+/* PvD by phase: a pullback that reached premium (short) / discount (long) earns the full weight; while the move is still a continuation
+   (no change on the structure below yet) PvD does not apply and counts half; a pullback that has not reached PvD yet earns nothing */
+const SCR_PV = { '':['–', 0], cont:['Continuation', 0.5], yes:['Pullback · in PvD', 1], no:['Pullback · not yet', 0] };
+const scrPv = c => c?.pv ?? (c?.pd ? 'yes' : '');
+const scrTrend = x => { if(x.trend==='pro' || x.trend==='counter') return x.trend; const want = x.dir==='long' ? 'bull' : 'bear', t = x.htf?.d?.sw?.dir || x.htf?.['4h']?.sw?.dir; return t && t!==want ? 'counter' : 'pro'; };
 const SCR_IMG = [['d','Daily'],['4h','4H'],['1h','1H'],['m15','15m'],['m5','5m'],['m1','1m']];
 const SCR_OUT = { pending:['Pending','#787B86'], skipped:['Not taken','#787B86'], W:['Win','#22AB94'], L:['Loss','#F23645'], BE:['Break-even','#FF9800'] };
 const scrAll = () => Object.entries(S.settings || {}).filter(([k, v]) => k.startsWith('scr:') && v && v.pair).map(([k, v]) => ({ key:k, ...v }))
   .sort((a, b) => (b.day || '').localeCompare(a.day || '') || (b.created || '').localeCompare(a.created || ''));
 const scrMinR = () => +(S.settings?.scr_cfg?.minR ?? 2);
-function scrBlank(){ const htf = {}; for(const [t] of SCR_TF){ htf[t] = {}; for(const [s] of SCR_ST) htf[t][s] = { dir:'', pd:false }; }
-  return { pair:S.pair || 'EURUSD', dir:'short', day:iso(new Date()), htf, tgt:{ d:{ s:'', ok:false }, '4h':{ s:'', ok:false }, '1h':{ s:'', ok:false } },
+function scrBlank(){ const htf = {}; for(const [t] of SCR_TF){ htf[t] = {}; for(const [s] of SCR_ST) htf[t][s] = { dir:'', pv:'' }; }
+  return { pair:S.pair || 'EURUSD', dir:'short', trend:'auto', day:iso(new Date()), htf, tgt:{ d:{ s:'', ok:false }, '4h':{ s:'', ok:false }, '1h':{ s:'', ok:false } },
     entry:'', sl:'', tp:'', imgs:{}, liq:'none', sd:{}, tun:{ d:false, '4h':false, '1h':false }, ltf:{ m15:{}, m5:{}, m1:{} }, out:'pending', r:'', note:'', img:'' }; }
 function scrScore(x){
-  const want = x.dir==='long' ? 'bull' : 'bear', P = { htf:0, pd:0, liq:0, sd:0, tun:0, ltf:0, tgt:0 };
+  const want = x.dir==='long' ? 'bull' : 'bear', P = { htf:0, pd:0, liq:0, sd:0, tun:0, ltf:0, tgt:0 }, trend = scrTrend(x);
   for(const [t] of SCR_TF) for(const [s] of SCR_ST){ const c = x.htf?.[t]?.[s] || {};
-    if(c.dir) P.htf += (c.dir===want ? 1 : -1) * SCR_W.htf[t][s];
-    if(c.pd) P.pd += SCR_W.pd[t][s]; }
+    /* counter-trend: the Daily / 4H swing against you is the premise of the trade, so it is not subtracted */
+    if(c.dir) P.htf += c.dir===want ? SCR_W.htf[t][s] : (trend==='counter' && s==='sw' && t!=='1h' ? 0 : -SCR_W.htf[t][s]);
+    P.pd += SCR_W.pd[t][s] * (SCR_PV[scrPv(c)] || SCR_PV[''])[1]; }
+  P.pd = Math.round(P.pd * 2) / 2;
   P.liq = SCR_W.liq[x.liq] || 0; P.sd = scrSdPts(x);
   for(const [t] of SCR_TF) if(x.tun?.[t]) P.tun += SCR_W.tun[t];
   for(const [k, , ss] of SCR_LTF) for(const s of ss) if(x.ltf?.[k]?.[s]) P.ltf += SCR_W.ltf[k][s] || 0;
   P.ltf = Math.min(P.ltf, 10);
   P.tgt = SCR_W.tgt[SCR_TF.filter(([t]) => x.tgt?.[t]?.ok).length];
-  const total = Math.max(0, Object.values(P).reduce((a, b) => a + b, 0));
+  const raw = Math.max(0, Object.values(P).reduce((a, b) => a + b, 0)), mult = trend==='counter' ? SCR_W.counter : 1, total = Math.round(raw * mult * 10) / 10;
   const e = parseFloat(x.entry), sl = parseFloat(x.sl), tp = parseFloat(x.tp), S_ = x.dir==='long' ? 1 : -1;
   const risk = (e - sl) * S_, rew = (tp - e) * S_, r = [e, sl, tp].every(Number.isFinite) && risk > 0 && rew > 0 ? rew / risk : null;
   const sw = t => x.htf?.[t]?.sw?.dir, bad = sw('d') && sw('4h') && sw('d')!==want && sw('4h')!==want;
@@ -7129,25 +7138,26 @@ function scrScore(x){
     ['Liquidity taken', x.liq!=='none' ? 'ok' : 'fail'],
     ['In a supply / demand zone', SCR_SD.some(([k]) => scrSd(x)[k]) ? 'ok' : 'fail'],
     ['LTF break in the HTF direction (15m or 5m)', ['sw','in','fr'].some(s => x.ltf?.m15?.[s]) || ['sw','in'].some(s => x.ltf?.m5?.[s]) ? 'ok' : 'fail'],
-    ['Daily + 4H swing not both against', bad ? 'fail' : 'ok'],
+    trend==='counter' ? ['Counter-trend: 1H swing or 4H internal already turned your way', x.htf?.['1h']?.sw?.dir===want || x.htf?.['4h']?.in?.dir===want ? 'ok' : 'fail']
+      : ['Daily + 4H swing not both against', bad ? 'fail' : 'ok'],
     [`Structural target, R ≥ ${scrMinR()}`, !priced ? 'wait' : r==null ? 'fail' : r >= scrMinR() ? 'ok' : 'fail'],
   ];
   const fail = G.some(g => g[1]==='fail');
   const cls = fail ? 'No trade' : total >= 75 ? 'A+' : total >= 60 ? 'A' : total >= 45 ? 'B' : 'Skip';
-  return { P, total, r, G, cls };
+  return { P, total, raw, mult, trend, r, G, cls };
 }
 const SCR_CLS = { 'A+':'#22AB94', A:'#2962FF', B:'#FF9800', Skip:'#787B86', 'No trade':'#F23645' };
 const scrBadge = c => `<span class="ss-cls" style="background:${SCR_CLS[c]}">${esc(c)}</span>`;
 function scrPanel(x){
   const s = scrScore(x), L = [['HTF structure', s.P.htf, 40],['Premium / discount', s.P.pd, 15],['Liquidity', s.P.liq, 10],['Supply / demand', s.P.sd, 10],['MA tunnel', s.P.tun, 5],['LTF trigger', s.P.ltf, 10],['Target confluence', s.P.tgt, 10]];
-  return `<div class="ss-tot"><b class="num">${Math.round(s.total)}</b><span>/ 100</span>${scrBadge(s.cls)}${s.r!=null ? `<span class="ss-r num">${fmt(s.r, 2)}R</span>` : ''}</div>
+  return `<div class="ss-tot"><b class="num">${Math.round(s.total)}</b><span>/ 100</span>${scrBadge(s.cls)}<span class="ss-tr ${s.trend}">${s.trend==='counter' ? `↺ Counter-trend · ${Math.round(s.raw)} × ${SCR_W.counter}` : '→ Pro-trend'}</span>${s.r!=null ? `<span class="ss-r num">${fmt(s.r, 2)}R</span>` : ''}</div>
     <div class="ss-gates">${s.G.map(([t, st]) => `<div class="ss-g ${st}"><i>${st==='ok' ? '✓' : st==='fail' ? '✗' : '…'}</i>${esc(t)}${st==='wait' ? ' <small>(add entry / SL / target)</small>' : ''}</div>`).join('')}</div>
     <div class="ss-bars">${L.map(([t, v, m]) => `<div class="ss-bar"><span>${t}</span><div><i style="width:${Math.max(0, Math.min(100, v / m * 100))}%;${v < 0 ? 'background:var(--neg)' : ''}"></i></div><b class="num">${v}/${m}</b></div>`).join('')}</div>`;
 }
 function scrRead(f, base){
   const x = JSON.parse(JSON.stringify(base)), v = n => f.querySelector(`[name="${n}"]`);
-  x.pair = v('pair').value; x.dir = v('dir').value; x.day = v('day').value || iso(new Date());
-  for(const [t] of SCR_TF){ for(const [s] of SCR_ST) x.htf[t][s] = { dir:v(`h_${t}_${s}`).value, pd:v(`p_${t}_${s}`).checked };
+  x.pair = v('pair').value; x.dir = v('dir').value; x.trend = v('trend').value; x.day = v('day').value || iso(new Date());
+  for(const [t] of SCR_TF){ for(const [s] of SCR_ST) x.htf[t][s] = { dir:v(`h_${t}_${s}`).value, pv:v(`p_${t}_${s}`).value };
     x.tgt[t] = { s:v(`ts_${t}`).value, ok:v(`to_${t}`).checked }; x.tun[t] = v(`tu_${t}`).checked; }
   x.sd = Object.fromEntries(SCR_SD.map(([k]) => [k, v(`sd_${k}`).checked]));
   x.imgs = Object.fromEntries(SCR_IMG.map(([k]) => [k, v(`im_${k}`).value.trim()]).filter(([, u]) => u));
@@ -7162,6 +7172,7 @@ function scrForm(x){
     <div class="ss-row">
       <label>Pair ${sel('pair', [...new Set([...PAIRS, 'XAUUSD'])].map(p => [p, p]), x.pair)}</label>
       <label>Direction ${sel('dir', [['short','▼ Short'],['long','▲ Long']], x.dir)}</label>
+      <label>Trend ${sel('trend', [['auto', `Auto · ${scrTrend({ ...x, trend:'auto' })==='counter' ? 'Counter' : 'Pro'}`],['pro','→ Pro-trend'],['counter','↺ Counter-trend']], x.trend || 'auto')}</label>
       <label>Day <input type="date" name="day" value="${esc(x.day)}"></label>
       <button type="button" class="btn" id="ssFill" title="Fill the HTF structure from your weekly analysis of this pair">↧ From weekly analysis</button>
     </div>
@@ -7174,9 +7185,9 @@ function scrForm(x){
       <label>Target <input name="tp" inputmode="decimal" value="${esc(x.tp)}"></label>
     </div>
     <h4>2 · HTF structure</h4>
-    <p class="muted ss-hint">Direction of each structure, and whether price reached its <b>${pd.toLowerCase()}</b>.</p>
+    <p class="muted ss-hint">Direction of each structure and its phase. <b>Continuation</b>: no change on the structure below yet, so ${pd.toLowerCase()} does not apply (half points). <b>Pullback · in PvD</b>: it retraced and reached ${pd.toLowerCase()} (full). <b>Pullback · not yet</b>: 0. Weights: internal > swing > fractal. Auto trend = Daily swing (or 4H swing); counter-trend scores × ${SCR_W.counter}.</p>
     <div class="ss-grid"><div></div>${SCR_ST.map(([, l]) => `<div class="ss-gh">${l}</div>`).join('')}
-      ${SCR_TF.map(([t, l]) => `<div class="ss-gh">${l}</div>${SCR_ST.map(([s]) => `<div class="ss-cell">${sel(`h_${t}_${s}`, [['','–'],['bull','▲ Bull'],['bear','▼ Bear']], x.htf[t][s].dir)}${chk(`p_${t}_${s}`, x.htf[t][s].pd, pd)}</div>`).join('')}`).join('')}</div>
+      ${SCR_TF.map(([t, l]) => `<div class="ss-gh">${l}</div>${SCR_ST.map(([s]) => `<div class="ss-cell">${sel(`h_${t}_${s}`, [['','–'],['bull','▲ Bull'],['bear','▼ Bear']], x.htf[t][s].dir)}${sel(`p_${t}_${s}`, Object.entries(SCR_PV).map(([k, v]) => [k, k==='yes' ? `Pullback · in ${pd.slice(0, 4)}.` : k==='' ? 'PvD –' : v[0]]), scrPv(x.htf[t][s]))}</div>`).join('')}`).join('')}</div>
     <h4>3 · Confluences</h4>
     <div class="ss-row">
       <label>Liquidity ${sel('liq', SCR_LIQ, x.liq)}</label>
@@ -7238,7 +7249,7 @@ table{ width:100%; border-collapse:collapse; } th,td{ text-align:left; padding:5
 <div class="noprint"><span>Choose “Save as PDF” in the print dialog.</span><button onclick="window.print()">Print / PDF</button></div>
 <div class="top"><h1>${esc(x.pair)} · ${x.dir==='long' ? '▲ Long' : '▼ Short'}</h1><span class="sc">${Math.round(s.total)}<small style="font-size:14px;color:#787b86"> / 100</small></span>
 <span class="cls" style="background:${SCR_CLS[s.cls]}">${esc(s.cls)}</span></div>
-<div class="sub">Setup score · ${esc(fmtDayShort(x.day))} ${esc(x.day.slice(0, 4))} · result: <b style="color:${o[1]}">${o[0]}${x.r!=='' && x.r!=null && ['W','L','BE'].includes(x.out) ? ' ' + esc(x.r) + 'R' : ''}</b></div>
+<div class="sub">${s.trend==='counter' ? `<b>↺ Counter-trend</b> (raw ${Math.round(s.raw)} × ${SCR_W.counter})` : '<b>→ Pro-trend</b>'} · Setup score · ${esc(fmtDayShort(x.day))} ${esc(x.day.slice(0, 4))} · result: <b style="color:${o[1]}">${o[0]}${x.r!=='' && x.r!=null && ['W','L','BE'].includes(x.out) ? ' ' + esc(x.r) + 'R' : ''}</b></div>
 <div class="grid2"><div><h2>Trade plan</h2><table>
 <tr><th>Entry</th><td>${esc(x.entry || '–')}</td></tr><tr><th>Stop loss</th><td>${esc(x.sl || '–')}</td></tr><tr><th>Target</th><td>${esc(x.tp || '–')}</td></tr>
 <tr><th>Reward : risk</th><td>${s.r!=null ? fmt(s.r, 2) + 'R' : '–'} <span class="mu">(min ${scrMinR()}R)</span></td></tr></table></div>
@@ -7246,8 +7257,8 @@ table{ width:100%; border-collapse:collapse; } th,td{ text-align:left; padding:5
 <h2>Score breakdown</h2><table>${parts.map(([t, v, mx]) => `<tr><td style="width:38%">${t}</td><td><div class="bar"><i style="width:${Math.max(0, Math.min(100, v / mx * 100))}%;${v < 0 ? 'background:#f23645' : ''}"></i></div></td><td style="width:60px;text-align:right"><b>${v}</b>/${mx}</td></tr>`).join('')}</table>
 <h2>1 · Targets</h2><table><tr><th>TF</th><th>Structural target</th><th>Same zone as main target</th></tr>
 ${SCR_TF.map(([t, l]) => `<tr><td>${l}</td><td>${esc(TG[x.tgt?.[t]?.s] || '–')}</td><td>${yes(x.tgt?.[t]?.ok)}</td></tr>`).join('')}</table>
-<h2>2 · HTF structure</h2><table><tr><th>TF</th>${SCR_ST.map(([, l]) => `<th>${l}</th><th>${pdl}</th>`).join('')}</tr>
-${SCR_TF.map(([t, l]) => `<tr><td><b>${l}</b></td>${SCR_ST.map(([k]) => { const c = x.htf?.[t]?.[k] || {}; return `<td class="${al(c.dir)}">${dirTxt(c.dir)}</td><td>${yes(c.pd)}</td>`; }).join('')}</tr>`).join('')}</table>
+<h2>2 · HTF structure</h2><table><tr><th>TF</th>${SCR_ST.map(([, l]) => `<th>${l}</th><th>${pdl} phase</th>`).join('')}</tr>
+${SCR_TF.map(([t, l]) => `<tr><td><b>${l}</b></td>${SCR_ST.map(([k]) => { const c = x.htf?.[t]?.[k] || {}; return `<td class="${al(c.dir)}">${dirTxt(c.dir)}</td><td>${esc((SCR_PV[scrPv(c)] || SCR_PV[''])[0])}</td>`; }).join('')}</tr>`).join('')}</table>
 <h2>3 · Confluences</h2><table>
 <tr><th>Liquidity taken</th><td>${esc(liq)}</td></tr>
 <tr><th>${x.dir==='long' ? 'Demand' : 'Supply'} zones</th><td>${zones.length ? esc(zones.join(' + ')) : '–'}</td></tr>
@@ -7288,7 +7299,7 @@ function renderScorer(){
   const f = m.querySelector('#ssForm'); if(!f) return;
   const live = e => { const x = scrRead(f, S.scrEdit); m.querySelector('#ssLive').innerHTML = scrPanel(x);
     const n = e?.target?.name || ''; if(n.startsWith('im_')){ const k = n.slice(3), im = tvImg(e.target.value.trim()); m.querySelector(`[data-th="${k}"]`).innerHTML = im ? `<img src="${esc(im)}" alt="chart">` : ''; } return x; };
-  f.addEventListener('input', live); f.addEventListener('change', e => { if(e.target.name==='dir'){ S.scrEdit = scrRead(f, S.scrEdit); renderScorer(); } });
+  f.addEventListener('input', live); f.addEventListener('change', e => { if(e.target.name==='dir' || /^h_(d|4h)_sw$/.test(e.target.name)){ S.scrEdit = scrRead(f, S.scrEdit); renderScorer(); } });
   f.querySelector('#ssFill').onclick = () => { const x = scrRead(f, S.scrEdit), v = waAt(x.pair, x.day).v;
     if(!v?.tf) return toast(`No weekly analysis for ${x.pair} yet`);
     let n = 0; for(const [t] of SCR_TF) for(const [s] of SCR_ST){ const d = v.tf[t]?.[s]?.dir; if(d==='bull' || d==='bear'){ x.htf[t][s].dir = d; n++; } }
