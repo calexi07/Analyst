@@ -2569,6 +2569,11 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .ss-out{ font-weight:700; font-size:12.5px; width:100%; }
   .ss-gl{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
   .ss-gp{ font-size:11.5px; padding:2px 7px; border-radius:8px; background:var(--surface-2); } .ss-gp.ok{ color:#0b7a68; } .ss-gp.fail{ color:#F23645; font-weight:700; } .ss-gp.wait{ color:#b25e00; }
+  .ss-imgs{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+  .ss-im{ display:flex; flex-direction:column; gap:4px; background:var(--surface-2); border-radius:10px; padding:8px; font-size:12.5px; }
+  .ss-im input{ width:100%; font-size:12.5px !important; } .ss-th img{ width:100%; border-radius:6px; margin-top:2px; display:block; }
+  .ss-ia{ display:flex; align-items:center; justify-content:space-between; margin-top:8px; font-size:12.5px; }
+  @media (max-width:560px){ .ss-imgs{ grid-template-columns:1fr 1fr; } }
   .ss-note{ font-size:13px; margin-top:6px; white-space:pre-wrap; }
   @media (max-width:560px){ .ss-tg{ grid-template-columns:1fr; } .ss-grid{ grid-template-columns:40px repeat(3, minmax(0, 1fr)); gap:4px; } .ss-chk span{ font-size:11.5px; } .ss-bar{ grid-template-columns:110px 1fr 44px; } }
 </style>
@@ -7097,13 +7102,14 @@ const SCR_LIQ = [['none','None taken'],['1h','1H / session (Asia, London…)'],[
 const SCR_SD = [['d','Daily'],['4h','4H'],['1h','1H']];
 const scrSd = x => typeof x.sd==='string' ? (x.sd==='none' ? {} : { [x.sd]:true }) : (x.sd || {});   /* older rows kept one zone as a string */
 function scrSdPts(x){ const z = SCR_SD.map(([k]) => k).filter(k => scrSd(x)[k]); return z.length ? Math.min(10, SCR_W.sd[z[0]] + SCR_W.sd.extra * (z.length - 1)) : 0; }
+const SCR_IMG = [['d','Daily'],['4h','4H'],['1h','1H'],['m15','15m'],['m5','5m'],['m1','1m']];
 const SCR_OUT = { pending:['Pending','#787B86'], skipped:['Not taken','#787B86'], W:['Win','#22AB94'], L:['Loss','#F23645'], BE:['Break-even','#FF9800'] };
 const scrAll = () => Object.entries(S.settings || {}).filter(([k, v]) => k.startsWith('scr:') && v && v.pair).map(([k, v]) => ({ key:k, ...v }))
   .sort((a, b) => (b.day || '').localeCompare(a.day || '') || (b.created || '').localeCompare(a.created || ''));
 const scrMinR = () => +(S.settings?.scr_cfg?.minR ?? 2);
 function scrBlank(){ const htf = {}; for(const [t] of SCR_TF){ htf[t] = {}; for(const [s] of SCR_ST) htf[t][s] = { dir:'', pd:false }; }
   return { pair:S.pair || 'EURUSD', dir:'short', day:iso(new Date()), htf, tgt:{ d:{ s:'', ok:false }, '4h':{ s:'', ok:false }, '1h':{ s:'', ok:false } },
-    entry:'', sl:'', tp:'', liq:'none', sd:{}, tun:{ d:false, '4h':false, '1h':false }, ltf:{ m15:{}, m5:{}, m1:{} }, out:'pending', r:'', note:'', img:'' }; }
+    entry:'', sl:'', tp:'', imgs:{}, liq:'none', sd:{}, tun:{ d:false, '4h':false, '1h':false }, ltf:{ m15:{}, m5:{}, m1:{} }, out:'pending', r:'', note:'', img:'' }; }
 function scrScore(x){
   const want = x.dir==='long' ? 'bull' : 'bear', P = { htf:0, pd:0, liq:0, sd:0, tun:0, ltf:0, tgt:0 };
   for(const [t] of SCR_TF) for(const [s] of SCR_ST){ const c = x.htf?.[t]?.[s] || {};
@@ -7144,6 +7150,7 @@ function scrRead(f, base){
   for(const [t] of SCR_TF){ for(const [s] of SCR_ST) x.htf[t][s] = { dir:v(`h_${t}_${s}`).value, pd:v(`p_${t}_${s}`).checked };
     x.tgt[t] = { s:v(`ts_${t}`).value, ok:v(`to_${t}`).checked }; x.tun[t] = v(`tu_${t}`).checked; }
   x.sd = Object.fromEntries(SCR_SD.map(([k]) => [k, v(`sd_${k}`).checked]));
+  x.imgs = Object.fromEntries(SCR_IMG.map(([k]) => [k, v(`im_${k}`).value.trim()]).filter(([, u]) => u));
   for(const [k, , ss] of SCR_LTF){ x.ltf[k] = {}; for(const s of ss) x.ltf[k][s] = v(`l_${k}_${s}`).checked; }
   for(const n of ['entry','sl','tp','liq','out','r','note','img']) x[n] = v(n).value.trim ? v(n).value.trim() : v(n).value;
   return x;
@@ -7180,15 +7187,19 @@ function scrForm(x){
     <h4>4 · LTF execution</h4>
     <p class="muted ss-hint">Breaks in your direction, after the liquidity was taken.</p>
     ${SCR_LTF.map(([k, l, ss]) => `<div class="ss-row"><span class="ss-lab">${l}</span>${ss.map(s => chk(`l_${k}_${s}`, x.ltf[k][s], { sw:'Swing', in:'Internal', fr:'Fractal' }[s])).join('')}</div>`).join('')}
-    <h4>5 · Notes & result</h4>
-    <label class="ss-full">Chart link <input name="img" value="${esc(x.img)}" placeholder="https://www.tradingview.com/x/…"></label>
+    <h4>5 · Charts</h4>
+    <p class="muted ss-hint">TradingView snapshot links (https://www.tradingview.com/x/…), one per timeframe. They go into the PDF.</p>
+    <div class="ss-imgs">${SCR_IMG.map(([k, l]) => { const u = x.imgs?.[k] || '', im = u ? tvImg(u) : null;
+      return `<label class="ss-im"><b>${l}</b><input name="im_${k}" value="${esc(u)}" placeholder="TradingView link"><span class="ss-th" data-th="${k}">${im ? `<img src="${esc(im)}" alt="${l} chart" loading="lazy">` : ''}</span></label>`; }).join('')}</div>
+    <label class="ss-full">Trade / overall chart <input name="img" value="${esc(x.img)}" placeholder="https://www.tradingview.com/x/…"></label>
+    <h4>6 · Notes & result</h4>
     <label class="ss-full">Notes <textarea name="note" rows="2">${esc(x.note)}</textarea></label>
     <div class="ss-row">
       <label>Result ${sel('out', Object.entries(SCR_OUT).map(([k, v]) => [k, v[0]]), x.out)}</label>
       <label>R achieved <input name="r" inputmode="decimal" value="${esc(x.r)}" placeholder="e.g. 2.5 or -1"></label>
     </div>
     <div class="ss-live" id="ssLive">${scrPanel(x)}</div>
-    <div class="ss-row ss-act"><button type="submit" class="btn btn-primary">Save</button><button type="button" class="btn" id="ssCancel">Cancel</button>${x.key ? '<button type="button" class="btn" id="ssDel" style="color:#F23645;margin-left:auto">Delete</button>' : ''}</div>
+    <div class="ss-row ss-act"><button type="submit" class="btn btn-primary">Save</button><button type="button" class="btn" id="ssSavePdf">Save + 📄 PDF</button><button type="button" class="btn" id="ssCancel">Cancel</button>${x.key ? '<button type="button" class="btn" id="ssDel" style="color:#F23645;margin-left:auto">Delete</button>' : ''}</div>
   </form>`;
 }
 function scrStats(all){
@@ -7198,6 +7209,63 @@ function scrStats(all){
   return `<table class="ss-st"><thead><tr><th>Class</th><th>Rated</th><th>Closed</th><th>W / L</th><th>Win rate</th><th>Avg R</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td>${scrBadge(r.c)}</td><td class="num">${r.n}</td><td class="num">${r.done}</td><td class="num">${r.w} / ${r.l}</td><td class="num">${r.wr==null ? '–' : Math.round(r.wr * 100) + '%'}</td><td class="num">${r.avg==null ? '–' : (r.avg >= 0 ? '+' : '') + fmt(r.avg, 2)}</td></tr>`).join('')}</tbody></table>
     <p class="muted ss-hint">Under ~30 closed setups per class, these numbers are mostly noise. Log the ones you skip too.</p>`;
+}
+/* detailed report, printed to PDF by the browser (Save as PDF): keeps the TradingView images, no library needed */
+function scrPdfWin(){ try{ return window.open('', '_blank'); }catch(e){ return null; } }
+function scrPdfHtml(x){
+  const s = scrScore(x), want = x.dir==='long' ? 'bull' : 'bear', pdl = x.dir==='long' ? 'Discount' : 'Premium', o = SCR_OUT[x.out] || SCR_OUT.pending;
+  const dirTxt = d => d==='bull' ? '▲ Bull' : d==='bear' ? '▼ Bear' : '–', al = d => !d ? '' : d===want ? 'ok' : 'no';
+  const lo = x.dir==='long' ? 'high' : 'low', TG = { fr:'Fractal ' + lo, in:'Internal ' + lo, sw:'Swing ' + lo };
+  const liq = (SCR_LIQ.find(([k]) => k===x.liq) || [, '–'])[1], zones = SCR_SD.filter(([k]) => scrSd(x)[k]).map(([, l]) => l);
+  const parts = [['HTF structure', s.P.htf, 40],['Premium / discount', s.P.pd, 15],['Liquidity', s.P.liq, 10],['Supply / demand', s.P.sd, 10],['MA tunnel', s.P.tun, 5],['LTF trigger', s.P.ltf, 10],['Target confluence', s.P.tgt, 10]];
+  const imgs = [...SCR_IMG.map(([k, l]) => [l, x.imgs?.[k]]), ['Trade / overall', x.img]].filter(([, u]) => u).map(([l, u]) => [l, u, tvImg(u)]);
+  const yes = b => b ? '<span class="ok">✓</span>' : '<span class="mu">–</span>';
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup ${esc(x.pair)} ${x.dir==='long' ? 'Long' : 'Short'} ${esc(x.day)}</title><style>
+@page{ size:A4; margin:14mm; } *{ box-sizing:border-box; } body{ font:12.5px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif; color:#131722; margin:0; padding:16px; }
+h1{ font-size:22px; margin:0; } h2{ font-size:14px; margin:18px 0 6px; padding-bottom:3px; border-bottom:2px solid #e0e3eb; }
+.top{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; } .sub{ color:#787b86; margin-top:2px; }
+.sc{ font-size:30px; font-weight:800; } .cls{ color:#fff; border-radius:999px; padding:3px 11px; font-weight:800; }
+table{ width:100%; border-collapse:collapse; } th,td{ text-align:left; padding:5px 6px; border-bottom:1px solid #e0e3eb; vertical-align:top; } th{ color:#787b86; font-weight:700; font-size:11.5px; }
+.ok{ color:#089981; font-weight:700; } .no{ color:#f23645; font-weight:700; } .wait{ color:#e68a00; font-weight:700; } .mu{ color:#b2b5be; }
+.bar{ height:7px; background:#e0e3eb; border-radius:9px; overflow:hidden; } .bar i{ display:block; height:100%; background:#2962ff; }
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; } .note{ white-space:pre-wrap; background:#f5f6f8; border-radius:8px; padding:8px 10px; }
+.chart{ break-inside:avoid; page-break-inside:avoid; margin:10px 0 14px; } .chart b{ display:block; margin-bottom:4px; } .chart img{ width:100%; border:1px solid #e0e3eb; border-radius:6px; }
+.chart a{ display:block; margin-top:3px; color:#2962ff; word-break:break-all; font-size:11px; } .foot{ color:#787b86; font-size:10.5px; margin-top:18px; }
+.noprint{ position:sticky; top:0; background:#2962ff; color:#fff; padding:10px; border-radius:10px; margin-bottom:12px; display:flex; gap:10px; align-items:center; }
+.noprint button{ background:#fff; color:#2962ff; border:0; border-radius:8px; padding:7px 12px; font-weight:700; } @media print{ .noprint{ display:none; } body{ padding:0; } }
+</style></head><body>
+<div class="noprint"><span>Choose “Save as PDF” in the print dialog.</span><button onclick="window.print()">Print / PDF</button></div>
+<div class="top"><h1>${esc(x.pair)} · ${x.dir==='long' ? '▲ Long' : '▼ Short'}</h1><span class="sc">${Math.round(s.total)}<small style="font-size:14px;color:#787b86"> / 100</small></span>
+<span class="cls" style="background:${SCR_CLS[s.cls]}">${esc(s.cls)}</span></div>
+<div class="sub">Setup score · ${esc(fmtDayShort(x.day))} ${esc(x.day.slice(0, 4))} · result: <b style="color:${o[1]}">${o[0]}${x.r!=='' && x.r!=null && ['W','L','BE'].includes(x.out) ? ' ' + esc(x.r) + 'R' : ''}</b></div>
+<div class="grid2"><div><h2>Trade plan</h2><table>
+<tr><th>Entry</th><td>${esc(x.entry || '–')}</td></tr><tr><th>Stop loss</th><td>${esc(x.sl || '–')}</td></tr><tr><th>Target</th><td>${esc(x.tp || '–')}</td></tr>
+<tr><th>Reward : risk</th><td>${s.r!=null ? fmt(s.r, 2) + 'R' : '–'} <span class="mu">(min ${scrMinR()}R)</span></td></tr></table></div>
+<div><h2>Gates</h2><table>${s.G.map(([t, st]) => `<tr><td class="${st==='ok' ? 'ok' : st==='fail' ? 'no' : 'wait'}">${st==='ok' ? '✓' : st==='fail' ? '✗' : '…'}</td><td>${esc(t)}</td></tr>`).join('')}</table></div></div>
+<h2>Score breakdown</h2><table>${parts.map(([t, v, mx]) => `<tr><td style="width:38%">${t}</td><td><div class="bar"><i style="width:${Math.max(0, Math.min(100, v / mx * 100))}%;${v < 0 ? 'background:#f23645' : ''}"></i></div></td><td style="width:60px;text-align:right"><b>${v}</b>/${mx}</td></tr>`).join('')}</table>
+<h2>1 · Targets</h2><table><tr><th>TF</th><th>Structural target</th><th>Same zone as main target</th></tr>
+${SCR_TF.map(([t, l]) => `<tr><td>${l}</td><td>${esc(TG[x.tgt?.[t]?.s] || '–')}</td><td>${yes(x.tgt?.[t]?.ok)}</td></tr>`).join('')}</table>
+<h2>2 · HTF structure</h2><table><tr><th>TF</th>${SCR_ST.map(([, l]) => `<th>${l}</th><th>${pdl}</th>`).join('')}</tr>
+${SCR_TF.map(([t, l]) => `<tr><td><b>${l}</b></td>${SCR_ST.map(([k]) => { const c = x.htf?.[t]?.[k] || {}; return `<td class="${al(c.dir)}">${dirTxt(c.dir)}</td><td>${yes(c.pd)}</td>`; }).join('')}</tr>`).join('')}</table>
+<h2>3 · Confluences</h2><table>
+<tr><th>Liquidity taken</th><td>${esc(liq)}</td></tr>
+<tr><th>${x.dir==='long' ? 'Demand' : 'Supply'} zones</th><td>${zones.length ? esc(zones.join(' + ')) : '–'}</td></tr>
+<tr><th>MA tunnel aligned</th><td>${SCR_TF.map(([t, l]) => `${l} ${yes(x.tun?.[t])}`).join(' &nbsp; ')}</td></tr></table>
+<h2>4 · LTF execution</h2><table>${SCR_LTF.map(([k, l, ss]) => `<tr><th>${l}</th><td>${ss.map(st => `${{ sw:'Swing', in:'Internal', fr:'Fractal' }[st]} ${yes(x.ltf?.[k]?.[st])}`).join(' &nbsp; ')}</td></tr>`).join('')}</table>
+${x.note ? `<h2>Notes</h2><div class="note">${esc(x.note)}</div>` : ''}
+${imgs.length ? `<h2>Charts</h2>${imgs.map(([l, u, im]) => `<div class="chart"><b>${esc(l)}</b>${im ? `<img src="${esc(im)}" alt="${esc(l)} chart">` : ''}<a href="${esc(u)}">${esc(u)}</a></div>`).join('')}` : ''}
+<div class="foot">Daily Observer · Setup score · weights are starting values, not probabilities · generated ${esc(new Date().toLocaleString('en-GB'))}</div>
+</body></html>`;
+}
+function scrPdf(x, w){
+  if(!x) return; const html = scrPdfHtml(x);
+  if(!w){ const b = new Blob([html], { type:'text/html' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `setup-${x.pair}-${x.day}.html`; a.click(); return toast('Pop-up blocked: downloaded the report, open it and print to PDF'); }
+  w.document.open(); w.document.write(html); w.document.close();
+  const go = () => { try{ w.focus(); w.print(); }catch(e){} };
+  const ims = [...w.document.images]; if(!ims.length) return setTimeout(go, 300);
+  let left = ims.length; const done = () => { if(--left===0) setTimeout(go, 300); };
+  ims.forEach(i => i.complete ? done() : (i.onload = i.onerror = done)); setTimeout(() => { if(left > 0){ left = -1; go(); } }, 8000);
 }
 function renderScorer(){
   const m = document.getElementById('main'), all = scrAll(), ed = S.scrEdit;
@@ -7212,12 +7280,14 @@ function renderScorer(){
         <span class="muted">${esc(fmtDayShort(x.day))}</span><span class="ss-sc num">${Math.round(s.total)}</span>${scrBadge(s.cls)}${s.r!=null ? `<span class="muted num">${fmt(s.r, 2)}R</span>` : ''}
         <span class="ss-out" style="color:${o[1]}">${o[0]}${x.r!=='' && x.r!=null && ['W','L','BE'].includes(x.out) ? ' · ' + esc(x.r) + 'R' : ''}</span></div>
         <div class="ss-gl">${s.G.map(([t, st]) => `<span class="ss-gp ${st}" title="${esc(t)}">${st==='ok' ? '✓' : st==='fail' ? '✗' : '…'} ${esc(t.split(' (')[0])}</span>`).join('')}</div>
-        ${x.note ? `<div class="ss-note">${esc(x.note)}</div>` : ''}</article>`; }).join('') : '<div class="card muted">No rated setups yet. Tap “Rate a setup”.</div>'}</section>`;
+        ${x.note ? `<div class="ss-note">${esc(x.note)}</div>` : ''}<div class="ss-ia"><span class="muted">${Object.keys(x.imgs || {}).length} chart${Object.keys(x.imgs || {}).length===1 ? '' : 's'}</span><button type="button" class="btn" data-sspdf="${esc(x.key)}">📄 PDF</button></div></article>`; }).join('') : '<div class="card muted">No rated setups yet. Tap “Rate a setup”.</div>'}</section>`;
   m.querySelector('#ssMinR').onchange = async e => { await saveSettingKey('scr_cfg', { ...(S.settings.scr_cfg || {}), minR:+e.target.value || 0 }); renderScorer(); };
   m.querySelector('#ssNew')?.addEventListener('click', () => { S.scrEdit = scrBlank(); renderScorer(); window.scrollTo({ top:0 }); });
+  m.querySelectorAll('[data-sspdf]').forEach(b => b.onclick = e => { e.stopPropagation(); scrPdf(S.settings[b.dataset.sspdf], scrPdfWin()); });
   m.querySelectorAll('[data-ssk]').forEach(a => a.onclick = () => { S.scrEdit = JSON.parse(JSON.stringify(S.settings[a.dataset.ssk])); S.scrEdit.key = a.dataset.ssk; renderScorer(); window.scrollTo({ top:0 }); });
   const f = m.querySelector('#ssForm'); if(!f) return;
-  const live = () => { const x = scrRead(f, S.scrEdit); m.querySelector('#ssLive').innerHTML = scrPanel(x); return x; };
+  const live = e => { const x = scrRead(f, S.scrEdit); m.querySelector('#ssLive').innerHTML = scrPanel(x);
+    const n = e?.target?.name || ''; if(n.startsWith('im_')){ const k = n.slice(3), im = tvImg(e.target.value.trim()); m.querySelector(`[data-th="${k}"]`).innerHTML = im ? `<img src="${esc(im)}" alt="chart">` : ''; } return x; };
   f.addEventListener('input', live); f.addEventListener('change', e => { if(e.target.name==='dir'){ S.scrEdit = scrRead(f, S.scrEdit); renderScorer(); } });
   f.querySelector('#ssFill').onclick = () => { const x = scrRead(f, S.scrEdit), v = waAt(x.pair, x.day).v;
     if(!v?.tf) return toast(`No weekly analysis for ${x.pair} yet`);
@@ -7226,9 +7296,12 @@ function renderScorer(){
   f.querySelector('#ssCancel').onclick = () => { S.scrEdit = null; renderScorer(); };
   f.querySelector('#ssDel')?.addEventListener('click', async () => { if(!confirm('Delete this rated setup?')) return; const k = S.scrEdit.key;
     delete S.settings[k]; try{ await sb.from('do_settings').delete().eq('key', k); }catch(e){ console.warn(e); } S.scrEdit = null; renderScorer(); toast('Deleted'); });
-  f.onsubmit = async e => { e.preventDefault(); const x = scrRead(f, S.scrEdit), k = x.key || `scr:${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`, s = scrScore(x);
+  const save = async pdf => { const x = scrRead(f, S.scrEdit), k = x.key || `scr:${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`, s = scrScore(x);
+    const w = pdf ? scrPdfWin() : null;
     delete x.key; x.created = x.created || new Date().toISOString(); x.updated = new Date().toISOString(); x.score = Math.round(s.total); x.cls = s.cls; x.rr = s.r;
-    await saveSettingKey(k, x); S.scrEdit = null; renderScorer(); toast(`Saved · ${x.score}/100 · ${s.cls}`); };
+    await saveSettingKey(k, x); S.scrEdit = null; renderScorer(); toast(`Saved · ${x.score}/100 · ${s.cls}`); if(pdf) scrPdf(x, w); };
+  f.onsubmit = e => { e.preventDefault(); save(false); };
+  f.querySelector('#ssSavePdf').onclick = () => save(true);
 }
 function renderWatch(){
   if(mtfStale()) mtfLoad().then(() => { if(S.view==='watch') renderWatch(); });
