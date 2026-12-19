@@ -17,3 +17,9 @@ They are not part of engine/ (the frozen byte-for-byte archive).
   claude/Forex_Fundamental_Bias_Engine_2026-12-06_Week50_FINAL_DELTA.html + _EASY.html, claude/discord/discord-bias.json (= exports/discord-bias.json), claude/tradingview/tv-2026-W50.md, claude/tradingview/vol-2026-W50.json.
 - Result: no correction, PHASE 1 promoted to FINAL.
 - TradingView Ideas Week 50: artifact https://claude.ai/artifact/EwpaL5ngrE7jNdNAgUMzhg (created by the W50 PHASE 2 run, 6 Dec 2026) — add this line to claude/prompts/TV_POSTS.md §7 if the Project save was refused.
+
+## 2026-W51 — PHASE 3 weekly review (Sat 19 Dec 2026, ~08:15 Europe/Bucharest; automatic scheduled run)
+- Project knowledge over its cap (2.14 MB of 2.0 MB); the Project save was refused. Files kept here at their intended Project paths:
+  archive/prices-2026-W51.json, archive/calibration-log-append-2026-W51-phase3.md (append to archive/calibration-log.md, after the W50 entries),
+  claude/Forex_Fundamental_Bias_Engine_2026-12-19_Week51_PHASE3_WEEKLY_REVIEW.html + _EASY.html, claude/tradingview/tv-2026-W51-wrapup.md.
+- W51 had no forecast (no PHASE 1/FINAL vintage): the W50 export lacks Tue 8 Dec, so the W50 PHASE 3 never ran. For W52 PHASE 1, the hysteresis base is archive/vintage-2026-W50-final.json (in pending/archive/) and the handoff is section 17 of the W51 report above. The W50 PHASE 3 is still open.
