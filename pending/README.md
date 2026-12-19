@@ -23,3 +23,9 @@ They are not part of engine/ (the frozen byte-for-byte archive).
   archive/prices-2026-W51.json, archive/calibration-log-append-2026-W51-phase3.md (append to archive/calibration-log.md, after the W50 entries),
   claude/Forex_Fundamental_Bias_Engine_2026-12-19_Week51_PHASE3_WEEKLY_REVIEW.html + _EASY.html, claude/tradingview/tv-2026-W51-wrapup.md.
 - W51 had no forecast (no PHASE 1/FINAL vintage): the W50 export lacks Tue 8 Dec, so the W50 PHASE 3 never ran. For W52 PHASE 1, the hysteresis base is archive/vintage-2026-W50-final.json (in pending/archive/) and the handoff is section 17 of the W51 report above. The W50 PHASE 3 is still open.
+
+## 2026-W52 — PHASE 1 (research cutoff 2026-12-19 10:15 Europe/Bucharest = 08:15 UTC; automatic scheduled run)
+- Project knowledge over its cap; the Project save of archive/vintage-2026-W52-phase1.json was refused. Files kept here at their intended Project paths:
+  archive/vintage-2026-W52-phase1.json, archive/dobs-2026-W52-phase1.json (= imports/2026-W52-phase1.json, SHA-256 b7dc23c0…), archive/calibration-log-append-2026-W52-phase1.md (append to archive/calibration-log.md, after the W51 entry),
+  claude/Forex_Fundamental_Bias_Engine_2026-12-19_Week52_PHASE1.html + _EASY.html, claude/discord/discord-bias.json (= exports/discord-bias.json).
+- Hysteresis base: archive/vintage-2026-W50-final.json (no W51 vintage exists). The W52 PHASE 2 delta check must read the W52 PHASE 1 vintage and archive/prices-2026-W51.json from pending/archive/.

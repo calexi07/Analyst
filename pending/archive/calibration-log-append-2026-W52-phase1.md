@@ -1,0 +1,18 @@
+## 2026-W52 — PHASE 1 (target 21–25 Dec 2026; research cutoff 2026-12-19 10:15 Europe/Bucharest = 08:15 UTC; automatic scheduled run)
+- Gate: W51 Phase 3 found in calexi07/Analyst pending/ (prices-2026-W51.json, calibration entry, PHASE3 report); Project knowledge over its cap. Hysteresis base: archive/vintage-2026-W50-final.json (pending/). No W51 vintage exists; none was reconstructed. Baseline Fri 18 Dec close; weekend_information = false.
+- Published S (W50 FINAL → W52 PHASE 1): USD +2 → +2, EUR −2 → −2, GBP +1 → −3, JPY 0 → −1, CHF −4 → −5, CAD −2 → −2, AUD +2 → +2, NZD −3 → −2; gold G −3 → 0, XAU −1 → +2. Regime 0 → +1 (S&P 500 +5.66%, VIX 17.39, HY OAS +19bp).
+- Factor changes: R1 USD +1 → +2, AUD +2 → +1, EUR 0 → −1, CAD −1 → 0; R2 GBP 0 → −1; R3 EUR −1 → 0, GBP 0 → −2, JPY −1 → 0, CAD +2 → −1, AUD −1 → 0, NZD 0 → −1; N1 CAD −1 → 0; all G1 except EUR; gold X1 −1 → 0, X2 0 → −1, X3 0 → +1.
+- Interpretation decisions (no rule change):
+  - R3 window covers two weeks (5 Dec 09:00 UTC → cutoff); trunc(previous ÷ 2) applied once from W50 FINAL. GBP sum −4, clamped −2.
+  - Central-bank projections count in R3 only when they move the path away from what was priced (FOMC dots, ECB projections and RBNZ track = 0).
+  - BoC 9 Dec scored −1 for dropping its tightening line (same treatment as the RBA in W45). Alternative 0 → CAD −1.
+  - R1 ranked strictly on June 2027 implied rates from one tool (rateprobability.com, 18 Dec): Fed 4.66 vs RBA 4.61, BoC 3.03 vs ECB 2.99. Treating either pair as a tie changes no published score.
+  - GBP R2 −1, grade C (judgement): three data misses vs 60–83% priced for February, MPC split. Alternative 0 → S +1 (largest judgement).
+  - EUR N2 −1 kept on the Section 301 plan alone after the French budget was adopted (OAT–Bund 133.6bp). Alternative 0 → S −2 (no change).
+  - JPY N2 +1 kept on Katayama/Mimura warnings (11 Dec) although they are ageing. Alternative 0 → −3.
+  - AUD N1 0: iron-ore benchmarks straddle −3% (−1.4% to −4.5%). Alternative −1 → S +2 (no change).
+  - Gold X3 +1 capped at grade C (undated weekly flows); alternative 0 → XAU 0.
+- Pairs: 16 of 29 directional; widest USDCHF +7 and AUDCHF +7 (bullish, medium). No CRITICAL decision inside W52.
+- Hypotheses: H17 (new) — R1 order now depends on 4–5bp between banks from a single tool; log whether it flips week to week. H6, H8, H16 noted in the report. Weights frozen (6 of 26 live vintages evaluated; W50 pending Tue 8 Dec).
+- Validation: 14 checks + stories pass in code on the text the copy button produces. Daily Observer JSON SHA-256 b7dc23c05975bdd666581fce9ba946d1f3d45847f96185523bad5890dc76f98c. Vintage SHA-256 7404c685589aada54addf5bfd33438a0f1eca6b96612b82d6beb7b3c6fcea0de.
+- Storage: Project knowledge is over its 2.0 MB cap; files of this run are in calexi07/Analyst pending/ at their intended Project paths, unless noted otherwise in pending/README.md.
