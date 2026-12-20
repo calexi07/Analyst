@@ -2575,6 +2575,8 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .ss-im input{ width:100%; font-size:12.5px !important; } .ss-th img{ width:100%; border-radius:6px; margin-top:2px; display:block; }
   .ss-ia{ display:flex; align-items:center; justify-content:space-between; margin-top:8px; font-size:12.5px; }
   @media (max-width:560px){ .ss-imgs{ grid-template-columns:1fr 1fr; } }
+  .ss-ams{ margin:10px 0 4px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb,#9C27B0 12%,transparent); color:var(--ink); font-size:12.5px; font-weight:600; }
+  .ss-lv{ color:var(--muted); font-size:11.5px; }
   .ss-note{ font-size:13px; margin-top:6px; white-space:pre-wrap; }
   @media (max-width:560px){ .ss-tg{ grid-template-columns:1fr; } .ss-grid{ grid-template-columns:40px repeat(3, minmax(0, 1fr)); gap:4px; } .ss-chk span{ font-size:11.5px; } .ss-bar{ grid-template-columns:110px 1fr 44px; } }
 </style>
@@ -7170,15 +7172,16 @@ function scrForm(x){
   const chk = (n, on, l) => `<label class="ss-chk"><input type="checkbox" name="${n}" ${on ? 'checked' : ''}><span>${l}</span></label>`;
   return `<form id="ssForm" class="ss-form" autocomplete="off">
     <div class="ss-row">
-      <label>Pair ${sel('pair', [...new Set([...PAIRS, 'XAUUSD'])].map(p => [p, p]), x.pair)}</label>
+      <label>Pair ${sel('pair', [...new Set([...PAIRS, 'XAUUSD', 'BTCUSD'])].map(p => [p, p]), x.pair)}</label>
       <label>Direction ${sel('dir', [['short','▼ Short'],['long','▲ Long']], x.dir)}</label>
       <label>Trend ${sel('trend', [['auto', `Auto · ${scrTrend({ ...x, trend:'auto' })==='counter' ? 'Counter' : 'Pro'}`],['pro','→ Pro-trend'],['counter','↺ Counter-trend']], x.trend || 'auto')}</label>
       <label>Day <input type="date" name="day" value="${esc(x.day)}"></label>
-      <button type="button" class="btn" id="ssFill" title="Fill the HTF structure from your weekly analysis of this pair">↧ From weekly analysis</button>
+      <button type="button" class="btn btn-primary" id="ssAms" title="Fill structures, PvD, zones, liquidity, tunnel and LTF breaks from the AMS indicators">⚡ From AMS</button><button type="button" class="btn" id="ssFill" title="Fill the HTF structure from your weekly analysis of this pair">↧ From weekly analysis</button>
     </div>
+    ${x.amsAt ? `<div class="ss-ams">⚡ Filled from AMS · HTF ${esc(amsAge(x.amsAt.H))} · LTF ${esc(amsAge(x.amsAt.L))}. Check it against the chart; everything stays editable.</div>` : ''}
     <h4>1 · Targets first</h4>
     <p class="muted ss-hint">The structure each HTF targets in your direction. Tick the ones that land in the same zone as your main target.</p>
-    <div class="ss-tg">${SCR_TF.map(([t, l]) => `<div><b>${l}</b>${sel(`ts_${t}`, [['','–'],['fr','Fractal ' + (x.dir==='long' ? 'high' : 'low')],['in','Internal ' + (x.dir==='long' ? 'high' : 'low')],['sw','Swing ' + (x.dir==='long' ? 'high' : 'low')]], x.tgt[t].s)}${chk(`to_${t}`, x.tgt[t].ok, 'same zone')}</div>`).join('')}</div>
+    <div class="ss-tg">${SCR_TF.map(([t, l]) => `<div><b>${l}</b>${x.amsTg?.[t] ? `<small class="ss-lv">${SCR_ST.map(([s, sl]) => x.amsTg[t][s]!=null ? `${sl[0]} ${esc(String(x.amsTg[t][s]))}` : '').filter(Boolean).join(' · ') || 'no aligned target'}</small>` : ''}${sel(`ts_${t}`, [['','–'],['fr','Fractal ' + (x.dir==='long' ? 'high' : 'low')],['in','Internal ' + (x.dir==='long' ? 'high' : 'low')],['sw','Swing ' + (x.dir==='long' ? 'high' : 'low')]], x.tgt[t].s)}${chk(`to_${t}`, x.tgt[t].ok, 'same zone')}</div>`).join('')}</div>
     <div class="ss-row ss-px">
       <label>Entry <input name="entry" inputmode="decimal" value="${esc(x.entry)}"></label>
       <label>Stop loss <input name="sl" inputmode="decimal" value="${esc(x.sl)}"></label>
@@ -7221,6 +7224,50 @@ function scrStats(all){
     ${rows.map(r => `<tr><td>${scrBadge(r.c)}</td><td class="num">${r.n}</td><td class="num">${r.done}</td><td class="num">${r.w} / ${r.l}</td><td class="num">${r.wr==null ? '–' : Math.round(r.wr * 100) + '%'}</td><td class="num">${r.avg==null ? '–' : (r.avg >= 0 ? '+' : '') + fmt(r.avg, 2)}</td></tr>`).join('')}</tbody></table>
     <p class="muted ss-hint">Under ~30 closed setups per class, these numbers are mostly noise. Log the ones you skip too.</p>`;
 }
+/* ===== AMS → Setup score: the "Export · Daily Observer" module of the AMS indicators posts its state through the aa-event webhook
+   (aa_events, ev 'bar', info.st = { ams:1, ed:'H' (D/4H/1H) | 'L' (1h/15m/5m/1m), x:{ TF:{ s|i|f:[tr, protected, target, lastBreak(±1 BOS ±2 CHoCH), lastBreakTime, reachedPvD],
+   z:[zoneLo, zoneHi, touched], q:[buysideTime, level, sellsideTime, level], t:tunnel } } }). Thresholds below are starting values. ===== */
+const AMS_LIQ_AGE = { D:5*864e5, '4H':3*864e5, '1H':2*864e5 };
+async function amsLoad(p){
+  const pairs = [p, p + 'T'];
+  const one = ed => sb.from('aa_events').select('bar_time,pair,info').in('pair', pairs).eq('ev', 'bar').eq('info->st->>ed', ed).order('bar_time', { ascending:false }).limit(1);
+  const [h, l] = await Promise.all([one('H'), one('L')]);
+  if(h.error) throw new Error(h.error.message);
+  const pick = r => r.data?.[0] ? { at:r.data[0].bar_time, x:r.data[0].info?.st?.x || {}, c:r.data[0].info?.c } : null;
+  return { H:pick(h), L:pick(l) };
+}
+function amsApply(x, A){
+  const want = x.dir==='long' ? 1 : -1, dirS = tr => tr > 0 ? 'bull' : tr < 0 ? 'bear' : '', now = Date.now(), notes = [];
+  const H = A.H?.x || {}, L = A.L?.x || {}, HK = { d:'D', '4h':'4H', '1h':'1H' };
+  const st = (o, k) => Array.isArray(o?.[k]) ? o[k] : null;
+  if(A.H){
+    for(const [t] of SCR_TF){ const o = H[HK[t]]; if(!o) continue;
+      const lowerFr = t==='d' ? st(H['4H'], 'f') : t==='4h' ? st(H['1H'], 'f') : st(L['15m'], 'f');
+      for(const [s] of SCR_ST){ const a = st(o, s==='sw' ? 's' : s==='in' ? 'i' : 'f'); if(!a) continue;
+        const tr = +a[0] || 0, sub = s==='sw' ? st(o, 'i') : s==='in' ? st(o, 'f') : lowerFr;
+        x.htf[t][s].dir = dirS(tr);
+        x.htf[t][s].pv = tr!==want ? '' : a[5] ? 'yes' : (sub && +sub[0] && +sub[0]!==tr ? 'no' : 'cont'); }
+      x.tun[t] = (+o.t || 0)===want;
+      const f = st(o, 'f'), z = st(o, 'z');
+      x.sd[t] = !!(f && +f[0]===want && z && z[2]); }
+    /* liquidity on the side you trade against: a short wants highs taken (buyside), a long wants lows taken */
+    let liq = 'none', liqT = null;
+    for(const [k, tier] of [['D','major'],['4H','4h'],['1H','1h']]){ const q = H[k]?.q; const tm = q ? +(want < 0 ? q[0] : q[2]) : 0;
+      if(tm && now - tm <= AMS_LIQ_AGE[k]){ if(liq==='none'){ liq = tier; } liqT = Math.max(liqT || 0, tm); } }
+    x.liq = liq; x.amsLiqT = liqT;
+    /* structural targets: the level each aligned structure breaks next */
+    x.amsTg = Object.fromEntries(SCR_TF.map(([t]) => [t, Object.fromEntries(SCR_ST.map(([s]) => { const a = st(H[HK[t]], s==='sw' ? 's' : s==='in' ? 'i' : 'f'); return [s, a && +a[0]===want ? a[2] : null]; }))]));
+  } else notes.push('no HTF data (AMS on D/4H/1H)');
+  if(A.L){
+    const LK = { m15:'15m', m5:'5m', m1:'1m' }, since = x.amsLiqT || now - 8*36e5;
+    for(const [k, , ss] of SCR_LTF){ const o = L[LK[k]]; x.ltf[k] = {}; if(!o) continue;
+      for(const s of ss){ const a = st(o, s==='sw' ? 's' : s==='in' ? 'i' : 'f'); if(!a) continue;
+        x.ltf[k][s] = +a[0]===want && Math.sign(+a[3] || 0)===want && +a[4] >= since; } }
+  } else notes.push('no LTF data (AMS LTF)');
+  x.amsAt = { H:A.H?.at || null, L:A.L?.at || null };
+  return notes;
+}
+const amsAge = at => { if(!at) return 'none'; const m = Math.round((Date.now() - Date.parse(at)) / 6e4); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
 /* detailed report, printed to PDF by the browser (Save as PDF): keeps the TradingView images, no library needed */
 function scrPdfWin(){ try{ return window.open('', '_blank'); }catch(e){ return null; } }
 function scrPdfHtml(x){
@@ -7304,6 +7351,10 @@ function renderScorer(){
     if(!v?.tf) return toast(`No weekly analysis for ${x.pair} yet`);
     let n = 0; for(const [t] of SCR_TF) for(const [s] of SCR_ST){ const d = v.tf[t]?.[s]?.dir; if(d==='bull' || d==='bear'){ x.htf[t][s].dir = d; n++; } }
     S.scrEdit = x; renderScorer(); toast(n ? `Filled ${n} structures from the ${fmtDayShort(v.day)} analysis` : 'The weekly analysis has no directions set'); };
+  f.querySelector('#ssAms').onclick = async () => { const x = scrRead(f, S.scrEdit), b = f.querySelector('#ssAms'); b.disabled = true; b.textContent = '⚡ Loading…';
+    try{ const A = await amsLoad(x.pair); if(!A.H && !A.L){ toast(`No AMS data for ${x.pair} yet — is the alert running?`); b.disabled = false; b.textContent = '⚡ From AMS'; return; }
+      const n = amsApply(x, A); S.scrEdit = { ...x, amsAt:x.amsAt, amsTg:x.amsTg }; renderScorer(); toast(n.length ? 'Filled from AMS · ' + n.join(' · ') : 'Filled from AMS'); }
+    catch(e){ console.warn(e); toast('AMS data not reachable: ' + e.message); b.disabled = false; b.textContent = '⚡ From AMS'; } };
   f.querySelector('#ssCancel').onclick = () => { S.scrEdit = null; renderScorer(); };
   f.querySelector('#ssDel')?.addEventListener('click', async () => { if(!confirm('Delete this rated setup?')) return; const k = S.scrEdit.key;
     delete S.settings[k]; try{ await sb.from('do_settings').delete().eq('key', k); }catch(e){ console.warn(e); } S.scrEdit = null; renderScorer(); toast('Deleted'); });

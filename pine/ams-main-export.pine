@@ -1,0 +1,1323 @@
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+//  Absolut Market Structure | FxBeforeCoffee
+//  © 2026 FxBeforeCoffee (Cristian Alexiu). All rights reserved.
+//  This script and its logic are the intellectual property of FxBeforeCoffee. Copying, modifying,
+//  redistributing, republishing or reselling it, in whole or in part, without written permission
+//  is prohibited. For educational and analytical use only — not financial advice and not a trade signal.
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+//  What it shows
+//   · Fractal structure of the chart timeframe (3-candle fractals, wick breaks).
+//   · Swing structure on Daily / 4H / 1H (N-candle swings, close confirmation), read from closed candles.
+//   · Internal structure on the chart timeframe and, in the dashboard, on D / 4H / 1H.
+//   · Current structure levels, premium / discount dashboard, liquidity stop hunts, EMA tunnel, alerts.
+//  Fractal rules (wicks count): a fractal high is above the 2 candles before it and the candle after it
+//  (fractal low: below 1 candle each side), or an inside candle confirmed by the next one. Uptrend: a wick
+//  above the highest fractal high since the last break = BOS; a wick below the protected low = CHoCH. Downtrend: mirror.
+//@version=6
+indicator("Absolut Market Structure | FxBeforeCoffee", shorttitle = "AMS | FxBeforeCoffee", overlay = true, max_lines_count = 500, max_labels_count = 500, max_bars_back = 5000)
+
+// ═══════════════════════════════ SETTINGS ═══════════════════════════════
+const string G1 = "═══  📐 𝗙𝗥𝗔𝗖𝗧𝗔𝗟 𝗦𝗧𝗥𝗨𝗖𝗧𝗨𝗥𝗘  ════════"
+const string G2 = "═══  🏛 𝗦𝗪𝗜𝗡𝗚 𝗦𝗧𝗥𝗨𝗖𝗧𝗨𝗥𝗘  ════════"
+const string G3 = "═══  🔁 𝗜𝗡𝗧𝗘𝗥𝗡𝗔𝗟 𝗦𝗧𝗥𝗨𝗖𝗧𝗨𝗥𝗘  ════════"
+const string G4 = "═══  🎯 𝗦𝗧𝗥𝗨𝗖𝗧𝗨𝗥𝗘 𝗟𝗘𝗩𝗘𝗟𝗦  ════════"
+const string G5 = "═══  💧 𝗟𝗜𝗤𝗨𝗜𝗗𝗜𝗧𝗬  ════════"
+const string G6 = "═══  📊 𝗗𝗔𝗦𝗛𝗕𝗢𝗔𝗥𝗗  ════════"
+const string G7 = "═══  📈 𝗘𝗠𝗔 𝗧𝗨𝗡𝗡𝗘𝗟  ════════"
+const string G8 = "═══  🔔 𝗔𝗟𝗘𝗥𝗧𝗦  ════════"
+
+// fixed settings (not shown)
+bool   insF   = true                                   // inside-bar fractals
+int    swLenD = 15                                     // swing size: candles on each side
+int    swLen4 = 25
+int    swLen1 = 25
+string swCf   = "Close"                                // swing breaks confirmed at the candle close
+string inCf   = "Close"                                // internal breaks confirmed at the candle close
+bool   inProt = true
+bool   inFix  = true                                   // internal structure: fixed levels like the swing (Daily: classic leg engine)
+bool   kindTx = false
+int    startT = timestamp("2022-03-01T01:00")
+bool   dbg    = false
+bool   swFrz  = true                                   // once a swing high / low is the level to break, it stays: a wick through it is ignored, only a close beyond it breaks it
+
+// Swing structure
+bool   swD    = input.bool(true, "Daily", group = G2, inline = "d", tooltip = "The main trend on Daily, 4H and 1H, from closed candles (no repainting). A timeframe is shown only on charts at or below it. Colour / width / style per timeframe.")
+color  cD     = input.color(#F23645, "", group = G2, inline = "d")
+int    wD     = input.int(2, "", minval = 1, maxval = 5, group = G2, inline = "d")
+string stD    = input.string("Solid", "", options = ["Solid", "Dashed", "Dotted"], group = G2, inline = "d")
+bool   sw4    = input.bool(true, "4H", group = G2, inline = "f")
+color  c4     = input.color(#2962FF, "", group = G2, inline = "f")
+int    w4     = input.int(2, "", minval = 1, maxval = 5, group = G2, inline = "f")
+string st4    = input.string("Solid", "", options = ["Solid", "Dashed", "Dotted"], group = G2, inline = "f")
+bool   sw1    = input.bool(true, "1H", group = G2, inline = "h")
+color  c1     = input.color(#089981, "", group = G2, inline = "h")
+int    w1     = input.int(2, "", minval = 1, maxval = 5, group = G2, inline = "h")
+string st1    = input.string("Solid", "", options = ["Solid", "Dashed", "Dotted"], group = G2, inline = "h")
+int    anchor = input.time(timestamp("2016-01-01T00:00:00+00:00"), "Structures start from", group = G2, tooltip = "Swing and internal structures are built only from this date. Use it to skip an old extreme that no longer matters (for example the USDCHF crash of January 2015). Applies to the chart and to the higher timeframes.")
+string shMode = input.string("Off", "Mark swing highs / lows", options = ["Chart timeframe", "All shown timeframes", "Off"], group = G2, tooltip = "Labels the swing highs and lows the structure is built on.")
+int    stMax  = input.int(100, "Lines kept per timeframe", minval = 10, maxval = 150, group = G2)
+
+// Internal structure
+bool   inOn   = input.bool(true, "Internal", group = G3, inline = "in", tooltip = "The structure inside the swing, on the chart timeframe (D / 4H / 1H internal states are in the dashboard). Once the internal high and low are set, only a candle close beyond them changes the structure. Colour / width / style.")
+color  cIn    = input.color(#000000, "", group = G3, inline = "in")
+int    inW    = input.int(1, "", minval = 1, maxval = 5, group = G3, inline = "in")
+string inS    = input.string("Dashed", "", options = ["Solid", "Dashed", "Dotted"], group = G3, inline = "in")
+int    inLen  = input.int(3, "Length", minval = 2, maxval = 50, group = G3, tooltip = "Candles on each side of an internal high / low.")
+
+// Fractal structure
+color  brkC   = input.color(#F23645, "Break line", group = G1, inline = "b", tooltip = "The fastest structure: 3-candle fractals on the chart timeframe; a wick through the level is enough. Break lines = past structure changes; current lines = the levels where the structure changes next.")
+int    brkW   = input.int(2, "", minval = 1, maxval = 5, group = G1, inline = "b")
+string brkS   = input.string("Dotted", "", options = ["Solid", "Dashed", "Dotted"], group = G1, inline = "b")
+color  curC   = input.color(#F23645, "Current line", group = G1, inline = "c")
+int    curW   = input.int(2, "", minval = 1, maxval = 5, group = G1, inline = "c")
+string curS   = input.string("Dotted", "", options = ["Solid", "Dashed", "Dotted"], group = G1, inline = "c")
+bool   showCur = input.bool(true, "Show current lines", group = G1, inline = "cm")
+string curMode = input.string("Active levels", "", options = ["Active levels", "Latest fractals"], group = G1, inline = "cm", tooltip = "Active levels: the two levels where the structure changes next. Latest fractals: the last fractal high / low formed.")
+int    maxBrk = input.int(50, "Max break lines", minval = 1, maxval = 450, group = G1)
+bool   showRev = input.bool(false, "Show reversal markers", group = G1)
+
+// Current levels
+bool   lvOn   = input.bool(true, "Swing levels (D / 4H / 1H)", group = G4, tooltip = "The levels where each structure changes next, above and below price. Levels close to each other share one label.")
+bool   lvIn   = input.bool(true, "Internal levels (chart timeframe)", group = G4)
+string lvSt   = input.string("Dashed", "Line style", options = ["Solid", "Dashed", "Dotted"], group = G4)
+bool   lvPx   = input.bool(false, "Price on the labels", group = G4)
+string lvLS   = input.string("Normal", "Label size", options = ["Tiny", "Small", "Normal", "Large"], group = G4, tooltip = "Size of the Current SH / SL, IH / IL and FH / FL labels.")
+int    lvExt  = input.int(25, "Extend right (candles)", minval = 2, maxval = 200, group = G4)
+float  lvTol  = input.float(0.3, "Merge labels closer than (× ATR 14)", minval = 0, step = 0.05, group = G4)
+
+// Liquidity
+bool   liqOn  = input.bool(false, "Show liquidity stop hunts", group = G5, tooltip = "A stop hunt = a candle that opened on the other side of an older swing high / low and traded through it; the most extreme level taken is marked. Closed candles only. Daily chart: Daily; 4H chart: Daily + 4H; 1H and below: Daily + 4H + 1H.")
+bool   liqD   = input.bool(true, "Daily liquidity", group = G5)
+bool   liq4   = input.bool(true, "4H liquidity", group = G5)
+bool   liq1   = input.bool(true, "1H liquidity", group = G5)
+string liqTy  = input.string("Wick Only", "Type", options = ["Wick Only", "Regular"], group = G5, tooltip = "Wick Only: the candle closes back on its side of the level. Regular: any candle that trades through it.")
+string liqSd  = input.string("Both", "Side", options = ["Both", "Buyside only", "Sellside only"], group = G5, tooltip = "Buyside = swept highs. Sellside = swept lows.")
+color  liqCB  = input.color(#5D606B, "Line", group = G5, inline = "ls", tooltip = "Buyside colour, sellside colour, style, width.")
+color  liqCS  = input.color(#5D606B, "", group = G5, inline = "ls")
+string liqSt  = input.string("Dotted", "", options = ["Solid", "Dotted", "Dashed"], group = G5, inline = "ls")
+int    liqW   = input.int(1, "", minval = 1, maxval = 4, group = G5, inline = "ls")
+bool   liqLb  = input.bool(true, "Labels", group = G5, inline = "ll")
+color  liqLC  = input.color(color.gray, "", group = G5, inline = "ll")
+string liqLS  = input.string("Small", "", options = ["Tiny", "Small", "Normal"], group = G5, inline = "ll")
+int    liqMax = input.int(50, "Lines kept per timeframe", minval = 5, maxval = 150, group = G5)
+
+// Dashboard
+bool   dbOn   = input.bool(true, "Show", group = G6, inline = "db", tooltip = "Swing / internal / fractal trend on D / 4H / 1H with premium / discount, from closed candles.")
+string dbPos  = input.string("Top right", "", options = ["Top right", "Bottom right", "Top left", "Bottom left"], group = G6, inline = "db")
+string dbMd   = input.string("Compact (mobile)", "Layout", options = ["Grid (minimal)", "Compact (mobile)", "Full"], group = G6, tooltip = "Grid: timeframes in rows, swing / internal / fractal in columns. Compact: structure + trend list. Full: with levels.")
+bool   dbC    = dbMd == "Compact (mobile)"
+bool   dbG    = dbMd == "Grid (minimal)"
+string dbPd   = input.string("Letter", "Premium / discount", options = ["Letter", "Percent", "Off"], group = G6, tooltip = "P = premium, D = discount, EQ = 45–55%. P+ / D+ = beyond the range. The arrow is bright when price is on the side that suits the trend.")
+string dbSz   = input.string("Small", "Text", options = ["Tiny", "Small", "Normal"], group = G6)
+int    dbBg   = input.int(100, "Background transparency (100 = none)", minval = 0, maxval = 100, group = G6)
+bool   dbTfC  = input.bool(false, "Timeframe names in their colours", group = G6)
+
+// EMA tunnel
+string maTy   = input.string("EMA", "Type", options = ["EMA", "SMA", "WMA", "RMA"], group = G7, tooltip = "The 144 / 169 tunnel as trend context: price above it supports longs, below it supports shorts.")
+int    maFa   = input.int(144, "Length", minval = 1, group = G7, inline = "tl")
+int    maSl   = input.int(169, "", minval = 1, group = G7, inline = "tl")
+bool   tnC    = input.bool(true, "Chart tunnel", group = G7, inline = "tc")
+color  tnCc   = input.color(#26A69A, "", group = G7, inline = "tc")
+bool   tn1    = input.bool(false, "1H tunnel (charts below 1H)", group = G7, inline = "t1")
+color  tn1c   = input.color(#E040FB, "", group = G7, inline = "t1")
+bool   tn4    = input.bool(false, "4H tunnel (charts below 4H)", group = G7, inline = "t4")
+color  tn4c   = input.color(#2962FF, "", group = G7, inline = "t4")
+int    tnFl   = input.int(85, "Fill transparency (100 = none)", minval = 0, maxval = 100, group = G7)
+
+// Alerts
+bool   alSw   = input.bool(true, "Swing structure (D / 4H / 1H)", group = G8, tooltip = "Create ONE alert on this indicator with the condition 'Any alert() function call'. On the 1H chart it covers D, 4H and 1H. Message example: EURUSD - Confirmed 4h swing break - Bearish @ 1.08811.")
+bool   alIn   = input.bool(true, "Internal structure (chart timeframe)", group = G8)
+bool   alInH  = input.bool(true, "Internal structure (higher timeframes)", group = G8)
+bool   alFr   = input.bool(true, "Fractal structure (chart timeframe)", group = G8)
+bool   alFrH  = input.bool(true, "Fractal structure (higher timeframes)", group = G8)
+bool   alPos  = input.bool(true, "'Possible' alert when price trades through a level", group = G8, tooltip = "Off: swing and internal breaks are sent only when confirmed at the candle close.")
+bool   alLiq  = input.bool(false, "Liquidity stop hunts (when shown)", group = G8)
+bool   alBos  = true
+
+f_lsz(string z) => z == "Tiny" ? size.tiny : z == "Large" ? size.large : z == "Normal" ? size.normal : size.small
+f_st(string s) => s == "Dashed" ? line.style_dashed : s == "Dotted" ? line.style_dotted : line.style_solid
+
+var int   trend = 0
+var float hf = na
+var int   hfi = na
+var float lf = na
+var int   lfi = na
+var float pl = na
+var int   pli = na
+var float ph = na
+var int   phi = na
+var float lastFH = na
+var int   lastFHi = na
+var float lastFL = na
+var int   lastFLi = na
+var line[] brk = array.new_line()
+
+f_addBreak(int x1, float y, int x2) =>
+    line ln = line.new(x1, y, x2, y, color = brkC, width = brkW, style = f_st(brkS))
+    array.push(brk, ln)
+    if array.size(brk) > maxBrk
+        line.delete(array.shift(brk))
+
+bool active = time >= startT and bar_index >= 4
+bool revBull = false
+bool revBear = false
+float brkUpF = na  // level broken upward this bar (fractal)
+float brkDnF = na
+// what to compute this bar: 0 none, 1 protected low after BOS up, 2 protected high after BOS down, 3 protected high after CHoCH down, 4 protected low after CHoCH up
+int need = 0
+int srcI = na
+bool stdFH = false
+bool stdFL = false
+int prevFHi = na
+int prevFLi = na
+
+if active
+    // fractals confirmed on the previous candle
+    bool ins = high[1] <= high[2] and low[1] >= low[2]
+    stdFH := high[1] > high[2] and high[1] > high[3] and high[1] > high
+    stdFL := low[1] < low[2] and low[1] < low
+    bool isFH = stdFH or (insF and ins and high <= high[1] and low < low[1])
+    bool isFL = stdFL or (insF and ins and low >= low[1] and high > high[1])
+    prevFHi := lastFHi
+    prevFLi := lastFLi
+    if isFH
+        lastFH := high[1]
+        lastFHi := bar_index - 1
+        if na(hf) or high[1] > hf
+            hf := high[1]
+            hfi := bar_index - 1
+        if dbg
+            label.new(bar_index - 1, high[1], "FH", style = label.style_label_down, color = color.new(#1B5E20, 0), textcolor = color.white, size = size.tiny)
+    if isFL
+        lastFL := low[1]
+        lastFLi := bar_index - 1
+        if na(lf) or low[1] < lf
+            lf := low[1]
+            lfi := bar_index - 1
+        if dbg
+            label.new(bar_index - 1, low[1], "FL", style = label.style_label_up, color = color.new(#B71C1C, 0), textcolor = color.white, size = size.tiny)
+    if trend > 0
+        if not na(pl) and low < pl
+            revBear := true
+            f_addBreak(pli, pl, bar_index)
+            brkDnF := pl
+            trend := -1
+            need := 3
+            pl := na
+            hf := na
+            lf := na
+        else if not na(hf) and high > hf
+            f_addBreak(hfi, hf, bar_index)
+            brkUpF := hf
+            need := 1
+            srcI := hfi
+            hf := na
+    else if trend < 0
+        if not na(ph) and high > ph
+            revBull := true
+            f_addBreak(phi, ph, bar_index)
+            brkUpF := ph
+            trend := 1
+            need := 4
+            ph := na
+            hf := na
+            lf := na
+        else if not na(lf) and low < lf
+            f_addBreak(lfi, lf, bar_index)
+            brkDnF := lf
+            need := 2
+            srcI := lfi
+            lf := na
+    else
+        if not na(hf) and high > hf
+            f_addBreak(hfi, hf, bar_index)
+            brkUpF := hf
+            trend := 1
+            need := 1
+            srcI := hfi
+            hf := na
+            lf := na
+        else if not na(lf) and low < lf
+            f_addBreak(lfi, lf, bar_index)
+            brkDnF := lf
+            trend := -1
+            need := 2
+            srcI := lfi
+            lf := na
+            hf := na
+
+// protected levels (loops at global scope so the history references are evaluated on every bar)
+// BOS: the extreme from the last opposite fractal formed after the broken fractal through the breaking candle;
+//      if there is none, the extreme since the broken fractal
+bool bosAfter = need == 1 ? (not na(lastFLi) and lastFLi > srcI) : need == 2 ? (not na(lastFHi) and lastFHi > srcI) : false
+int bosFrom = need == 1 or need == 2 ? (bosAfter ? (need == 1 ? lastFLi : lastFHi) : srcI + 1) : na
+int nBos = need == 1 or need == 2 ? math.min(bar_index - bosFrom, 500) : 0
+float bosM = need == 1 ? low : high
+int bosMi = bar_index
+if nBos >= 1
+    for k = 1 to nBos
+        if need == 1 and low[k] < bosM
+            bosM := low[k]
+            bosMi := bar_index - k
+        if need == 2 and high[k] > bosM
+            bosM := high[k]
+            bosMi := bar_index - k
+if need == 1
+    pl := bosM
+    pli := bosMi
+if need == 2
+    ph := bosM
+    phi := bosMi
+// CHoCH: the extreme from the last opposite fractal through the breaking candle
+// a classic fractal confirmed on the breaking candle itself is not used here (the one before it is)
+int fromI = need == 3 ? (stdFH ? prevFHi : lastFHi) : need == 4 ? (stdFL ? prevFLi : lastFLi) : na
+// never reach back past the start of the leg being reversed: if the last usable fractal is older than the protected
+// low (CHoCH down) / protected high (CHoCH up) that started that leg, measure from that level instead
+if need == 3 and not na(fromI) and not na(pli) and fromI < pli
+    fromI := pli
+if need == 4 and not na(fromI) and not na(phi) and fromI < phi
+    fromI := phi
+int nCh = need >= 3 and not na(fromI) ? math.min(bar_index - fromI, 500) : 0
+float chM = need == 4 ? low : high
+int chMi = bar_index
+if nCh >= 1
+    for k = 1 to nCh
+        if need == 4 and low[k] < chM
+            chM := low[k]
+            chMi := bar_index - k
+        if need == 3 and high[k] > chM
+            chM := high[k]
+            chMi := bar_index - k
+if need == 3
+    ph := na(fromI) ? na : chM
+    phi := na(fromI) ? na : chMi
+if need == 4
+    pl := na(fromI) ? na : chM
+    pli := na(fromI) ? na : chMi
+
+plotshape(showRev and revBull, "FS Reversal to Bullish", shape.triangleup, location.belowbar, color.new(#22AB94, 0), size = size.tiny)
+plotshape(showRev and revBear, "FS Reversal to Bearish", shape.triangledown, location.abovebar, color.new(#F23645, 0), size = size.tiny)
+plot(trend, "Trend (1 up, -1 down)", display = display.data_window)
+plot(trend > 0 ? pl : ph, "Protected level", display = display.data_window)
+
+// ───────── multi-timeframe swing structure + internal structure ─────────
+// A swing high is confirmed when high[len] is above every high of the last len candles (a bearish leg starts); mirror for a swing low.
+// A break of the last unbroken swing high = bullish break (BOS, or CHoCH when it is the first against the trend); mirror for lows.
+// Swing structure is drawn for Daily, 4H and 1H, but only for the timeframes at or above the chart's (1H chart: D + 4H + 1H; 4H chart: D + 4H; Daily: D).
+// Higher timeframes are read from their last CLOSED candle (no repainting): a 4H break appears when that 4H candle closes.
+// Internal structure is drawn only for the chart's own timeframe.
+
+f_tfName(string tf) =>
+    int sec = timeframe.in_seconds(tf)
+    sec >= 604800 ? "W" : sec >= 86400 ? (sec == 86400 ? "D" : str.tostring(sec / 86400) + "D") : sec >= 3600 ? str.tostring(sec / 3600) + "h" : str.tostring(sec / 60) + "m"
+
+// structure events on the timeframe it runs on: [bull break, its level, level time, CHoCH, bear break, its level, level time, CHoCH, candle time]
+// Reversal level "Protected": after a bearish break, the bullish CHoCH level is the highest point of the move that made that break
+// (the highest high from the broken swing low to the breaking candle), and it moves down with every bearish BOS; mirror after a bullish break.
+// "Last swing": the last unbroken swing high / low (a lower high that was never confirmed as a swing does not count).
+f_ev(int len, string cf, bool prot) =>
+    var int   leg = 0
+    var float shP = na
+    var int   shT = na
+    var int   shI = na
+    var bool  shBr = true
+    var float slP = na
+    var int   slT = na
+    var int   slI = na
+    var bool  slBr = true
+    var int   tr = 0
+    var float pH = na   // protected high (bullish CHoCH level in a downtrend)
+    var int   pHT = na
+    var int   pHI = na
+    var float pL = na   // protected low (bearish CHoCH level in an uptrend)
+    var int   pLT = na
+    var int   pLI = na
+    bool lH = high[len] > ta.highest(len)
+    bool lL = low[len] < ta.lowest(len)
+    int pv = leg
+    leg := time < anchor ? leg : lH ? 0 : lL ? 1 : leg
+    if leg != pv and leg == 0
+        shP := high[len]
+        shT := time[len]
+        shI := bar_index - len
+        shBr := false
+    if leg != pv and leg == 1
+        slP := low[len]
+        slT := time[len]
+        slI := bar_index - len
+        slBr := false
+    bool useH = prot and tr == -1
+    bool useL = prot and tr == 1
+    float uL = useH ? pH : shP
+    int   uT = useH ? pHT : shT
+    int   uI = useH ? pHI : shI
+    bool  uOk = useH ? not na(pH) : (not shBr and not na(shP))
+    float dL = useL ? pL : slP
+    int   dT = useL ? pLT : slT
+    int   dI = useL ? pLI : slI
+    bool  dOk = useL ? not na(pL) : (not slBr and not na(slP))
+    bool xU = ta.crossover(close, uL)
+    bool xD = ta.crossunder(close, dL)
+    bool bu = time >= anchor and uOk and (cf == "H/L" ? high > uL : xU)
+    bool bd = time >= anchor and dOk and (cf == "H/L" ? low < dL : xD)
+    bool chU = false
+    bool chD = false
+    if bu
+        chU := tr == -1
+        tr := 1
+        shBr := true
+        // protected low = the lowest low from the broken level through this candle
+        int n = math.min(bar_index - nz(uI, bar_index), 1000)
+        float m = low
+        int mi = 0
+        if n >= 1
+            for k = 1 to n
+                if low[k] < m
+                    m := low[k]
+                    mi := k
+        pL := m
+        pLT := time[mi]
+        pLI := bar_index - mi
+        pH := na
+    if bd
+        chD := tr == 1
+        tr := -1
+        slBr := true
+        int n = math.min(bar_index - nz(dI, bar_index), 1000)
+        float m = high
+        int mi = 0
+        if n >= 1
+            for k = 1 to n
+                if high[k] > m
+                    m := high[k]
+                    mi := k
+        pH := m
+        pHT := time[mi]
+        pHI := bar_index - mi
+        pL := na
+    var int   lk = 0
+    var float lv = na
+    var int   lt = na
+    if bu
+        lk := chU ? 2 : 1
+        lv := uL
+        lt := time
+    if bd
+        lk := chD ? -2 : -1
+        lv := dL
+        lt := time
+    float prt = tr > 0 ? (prot ? pL : slP) : tr < 0 ? (prot ? pH : shP) : na
+    float tgt = tr > 0 ? (shBr ? na : shP) : tr < 0 ? (slBr ? na : slP) : na
+    int prtT = tr > 0 ? (prot ? pLT : slT) : tr < 0 ? (prot ? pHT : shT) : na
+    int tgtT = tr > 0 ? (shBr ? na : shT) : tr < 0 ? (slBr ? na : slT) : na
+    [bu, uL, uT, chU, bd, dL, dT, chD, time, tr, prt, tgt, lk, lv, lt, prtT, tgtT]
+// Swing structure engine: the fractal-structure rules, with swings of N candles each side instead of 3-candle fractals.
+//   Uptrend: the swing high to break (BOS) = the first swing high after the last break (it stays until a candle closes above it; wicks above it are ignored); the protected low = the lowest low from the broken level
+//   through the breaking candle. Only a break of the protected low turns the structure bearish (CHoCH); new protected high = the highest high from
+//   that low through the breaking candle. Lower highs / higher lows inside the range do not change the structure. Downtrend: mirror.
+f_sw(int N, string cf) =>
+    var int   tr = 0
+    var float hf = na
+    var int   hfI = na
+    var float lf = na
+    var int   lfI = na
+    var float ph = na
+    var int   phI = na
+    var float pl = na
+    var int   plI = na
+    var int   hfT = na
+    var int   lfT = na
+    var int   phT = na
+    var int   plT = na
+    if bar_index >= 2 * N and time >= anchor
+        bool isH = true
+        bool isL = true
+        for k = 1 to N
+            if not (high[N] > high[N + k] and high[N] >= high[N - k])
+                isH := false
+            if not (low[N] < low[N + k] and low[N] <= low[N - k])
+                isL := false
+        // swFrz: the first swing high / low after a break stays the level; a later, more extreme swing made only by a wick does not replace it
+        if isH and (na(hf) or (not swFrz and high[N] > hf))
+            hf := high[N]
+            hfI := bar_index - N
+            hfT := time[N]
+        if isL and (na(lf) or (not swFrz and low[N] < lf))
+            lf := low[N]
+            lfI := bar_index - N
+            lfT := time[N]
+    bool bu = false
+    bool bd = false
+    bool chU = false
+    bool chD = false
+    float uL = na
+    int   uI = na
+    float dL = na
+    int   dI = na
+    int   from = na
+    int   side = 0
+    if tr > 0 and not na(pl) and (cf == "H/L" ? low < pl : close < pl)
+        bd := true
+        chD := true
+        dL := pl
+        dI := plI
+        from := plI
+        side := 1
+        tr := -1
+        pl := na
+        hf := na
+        lf := na
+    else if tr < 0 and not na(ph) and (cf == "H/L" ? high > ph : close > ph)
+        bu := true
+        chU := true
+        uL := ph
+        uI := phI
+        from := phI
+        side := -1
+        tr := 1
+        ph := na
+        hf := na
+        lf := na
+    else if tr >= 0 and not na(hf) and (cf == "H/L" ? high > hf : close > hf)
+        bu := true
+        uL := hf
+        uI := hfI
+        from := hfI + 1
+        side := -1
+        tr := 1
+        hf := na
+    else if tr <= 0 and not na(lf) and (cf == "H/L" ? low < lf : close < lf)
+        bd := true
+        dL := lf
+        dI := lfI
+        from := lfI + 1
+        side := 1
+        tr := -1
+        lf := na
+    // new protected level: the extreme from 'from' through this candle (side 1 = highest high, -1 = lowest low)
+    if side != 0
+        int n = math.min(bar_index - from, 2000)
+        float m = side > 0 ? high : low
+        int mi = 0
+        if n >= 1
+            for k = 1 to n
+                if side > 0 and high[k] > m
+                    m := high[k]
+                    mi := k
+                if side < 0 and low[k] < m
+                    m := low[k]
+                    mi := k
+        if side > 0
+            ph := m
+            phI := bar_index - mi
+            phT := time[mi]
+        else
+            pl := m
+            plI := bar_index - mi
+            plT := time[mi]
+    int uT = na(uI) ? na : time[math.max(0, bar_index - uI)]
+    int dT = na(dI) ? na : time[math.max(0, bar_index - dI)]
+    var int   lk = 0
+    var float lv = na
+    var int   lt = na
+    if bu
+        lk := chU ? 2 : 1
+        lv := uL
+        lt := time
+    if bd
+        lk := chD ? -2 : -1
+        lv := dL
+        lt := time
+    float prt = tr > 0 ? pl : tr < 0 ? ph : na
+    float tgt = tr > 0 ? hf : tr < 0 ? lf : na
+    int prtT = tr > 0 ? plT : tr < 0 ? phT : na
+    int tgtT = tr > 0 ? hfT : tr < 0 ? lfT : na
+    [bu, uL, uT, chU, bd, dL, dT, chD, time, tr, prt, tgt, lk, lv, lt, prtT, tgtT]
+f_swP(int N, string cf) =>
+    [bu, uL, uT, chU, bd, dL, dT, chD, t, tr, prt, tgt, lk, lv, lt, prtT, tgtT] = f_sw(N, cf)
+    [bu[1], uL[1], uT[1], chU[1], bd[1], dL[1], dT[1], chD[1], t[1], tr[1], prt[1], tgt[1], lk[1], lv[1], lt[1], prtT[1], tgtT[1]]
+// the same, one candle back (used with lookahead on: the last closed higher-timeframe candle)
+// internal structure: the selected engine (both run every candle so their history stays consistent)
+f_in(int len, string cf, bool prot) =>
+    // Daily keeps the classic leg engine; 4H, 1H and lower use fixed levels. Inside request.security the timeframe is the requested one.
+    bool fx = inFix and not timeframe.isdaily
+    [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17] = f_ev(len, cf, prot)
+    [b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17] = f_sw(len, cf)
+    [fx ? b1 : a1, fx ? b2 : a2, fx ? b3 : a3, fx ? b4 : a4, fx ? b5 : a5, fx ? b6 : a6, fx ? b7 : a7, fx ? b8 : a8, fx ? b9 : a9, fx ? b10 : a10, fx ? b11 : a11, fx ? b12 : a12, fx ? b13 : a13, fx ? b14 : a14, fx ? b15 : a15, fx ? b16 : a16, fx ? b17 : a17]
+
+f_draw(line[] ln, label[] lb, bool bu, float uL, int uT, bool chU, bool bd, float dL, int dT, bool chD, int tEnd, color c, int w, string st, string txt, string sz) =>
+    if bu and not na(uT)
+        ln.push(line.new(uT, uL, tEnd, uL, xloc = xloc.bar_time, color = c, width = w, style = f_st(st)))
+        if txt != ""
+            lb.push(label.new(int(math.avg(uT, tEnd)), uL, txt, xloc = xloc.bar_time, style = label.style_label_down, color = color.new(c, 100), textcolor = c, size = sz == "tiny" ? size.tiny : size.small))
+    if bd and not na(dT)
+        ln.push(line.new(dT, dL, tEnd, dL, xloc = xloc.bar_time, color = c, width = w, style = f_st(st)))
+        if txt != ""
+            lb.push(label.new(int(math.avg(dT, tEnd)), dL, txt, xloc = xloc.bar_time, style = label.style_label_up, color = color.new(c, 100), textcolor = c, size = sz == "tiny" ? size.tiny : size.small))
+    while ln.size() > stMax
+        ln.shift().delete()
+    while lb.size() > stMax
+        lb.shift().delete()
+
+int chSec = timeframe.in_seconds(timeframe.period)
+// SH / SL: the candles that define the swing structure. On a bullish break: the broken swing high (SH, when it is a BOS; a CHoCH level is already
+// marked) and the new protected low (SL, the lowest candle of that move). Mirror on a bearish break.
+var label[] shA = array.new_label()
+f_shsl(bool on, bool bu, float uL, int uT, bool chU, bool bd, float dL, int dT, bool chD, float prt, int prtT, color c, string pre) =>
+    if on
+        if bu
+            if not chU and not na(uT)
+                shA.push(label.new(uT, uL, pre + "SH", xloc = xloc.bar_time, style = label.style_label_down, color = color.new(c, 100), textcolor = c, size = size.small))
+            if not na(prtT)
+                shA.push(label.new(prtT, prt, pre + "SL", xloc = xloc.bar_time, style = label.style_label_up, color = color.new(c, 100), textcolor = c, size = size.small))
+        if bd
+            if not chD and not na(dT)
+                shA.push(label.new(dT, dL, pre + "SL", xloc = xloc.bar_time, style = label.style_label_up, color = color.new(c, 100), textcolor = c, size = size.small))
+            if not na(prtT)
+                shA.push(label.new(prtT, prt, pre + "SH", xloc = xloc.bar_time, style = label.style_label_down, color = color.new(c, 100), textcolor = c, size = size.small))
+        while shA.size() > 3 * stMax
+            shA.shift().delete()
+bool shAll = shMode == "All shown timeframes"
+bool shCh  = shMode != "Off"
+// Daily
+var line[]  lnD = array.new_line()
+var label[] lbD = array.new_label()
+bool dSame = timeframe.in_seconds("D") == chSec
+int chLen = chSec >= 86400 ? swLenD : chSec >= 14400 ? swLen4 : swLen1
+[dBu0, dUL0, dUT0, dCU0, dBd0, dDL0, dDT0, dCD0, dT0, cTr, cPr, cTg, cLk, cLv, cLt, cPt, cGt] = f_sw(chLen, swCf)
+[dBuH, dULH, dUTH, dCUH, dBdH, dDLH, dDTH, dCDH, dTH, dTrH, dPrH, dTgH, dLkH, dLvH, dLtH, dPtH, dGtH] = request.security(syminfo.tickerid, "D", f_swP(swLenD, swCf), lookahead = barmerge.lookahead_on)
+if swD and timeframe.in_seconds("D") >= chSec
+    if dSame
+        f_draw(lnD, lbD, dBu0, dUL0, dUT0, dCU0, dBd0, dDL0, dDT0, dCD0, time, cD, wD, stD, "", "small")
+        f_shsl(shCh, dBu0, dUL0, dUT0, dCU0, dBd0, dDL0, dDT0, dCD0, cPr, cPt, cD, "")
+    else if dTH != dTH[1]
+        f_draw(lnD, lbD, dBuH, dULH, dUTH, dCUH, dBdH, dDLH, dDTH, dCDH, dTH + timeframe.in_seconds("D") * 1000, cD, wD, stD, "", "small")
+        f_shsl(shAll, dBuH, dULH, dUTH, dCUH, dBdH, dDLH, dDTH, dCDH, dPrH, dPtH, cD, "D ")
+// 4H
+var line[]  ln4 = array.new_line()
+var label[] lb4 = array.new_label()
+bool fSame = timeframe.in_seconds("240") == chSec
+[fBuH, fULH, fUTH, fCUH, fBdH, fDLH, fDTH, fCDH, fTH, fTrH, fPrH, fTgH, fLkH, fLvH, fLtH, fPtH, fGtH] = request.security(syminfo.tickerid, "240", f_swP(swLen4, swCf), lookahead = barmerge.lookahead_on)
+if sw4 and timeframe.in_seconds("240") >= chSec
+    if fSame
+        f_draw(ln4, lb4, dBu0, dUL0, dUT0, dCU0, dBd0, dDL0, dDT0, dCD0, time, c4, w4, st4, "", "small")
+        f_shsl(shCh, dBu0, dUL0, dUT0, dCU0, dBd0, dDL0, dDT0, dCD0, cPr, cPt, c4, "")
+    else if fTH != fTH[1]
+        f_draw(ln4, lb4, fBuH, fULH, fUTH, fCUH, fBdH, fDLH, fDTH, fCDH, fTH + timeframe.in_seconds("240") * 1000, c4, w4, st4, "", "small")
+        f_shsl(shAll, fBuH, fULH, fUTH, fCUH, fBdH, fDLH, fDTH, fCDH, fPrH, fPtH, c4, "4h ")
+// 1H
+var line[]  ln1 = array.new_line()
+var label[] lb1 = array.new_label()
+bool oSame = timeframe.in_seconds("60") == chSec
+[oBuH, oULH, oUTH, oCUH, oBdH, oDLH, oDTH, oCDH, oTH, oTrH, oPrH, oTgH, oLkH, oLvH, oLtH, oPtH, oGtH] = request.security(syminfo.tickerid, "60", f_swP(swLen1, swCf), lookahead = barmerge.lookahead_on)
+if sw1 and timeframe.in_seconds("60") >= chSec
+    if oSame
+        f_draw(ln1, lb1, dBu0, dUL0, dUT0, dCU0, dBd0, dDL0, dDT0, dCD0, time, c1, w1, st1, "", "small")
+        f_shsl(shCh, dBu0, dUL0, dUT0, dCU0, dBd0, dDL0, dDT0, dCD0, cPr, cPt, c1, "")
+    else if oTH != oTH[1]
+        f_draw(ln1, lb1, oBuH, oULH, oUTH, oCUH, oBdH, oDLH, oDTH, oCDH, oTH + timeframe.in_seconds("60") * 1000, c1, w1, st1, "", "small")
+        f_shsl(shAll, oBuH, oULH, oUTH, oCUH, oBdH, oDLH, oDTH, oCDH, oPrH, oPtH, c1, "1h ")
+// internal structure, chart timeframe only
+var line[]  lnI = array.new_line()
+var label[] lbI = array.new_label()
+[iBu, iUL, iUT, iCU, iBd, iDL, iDT, iCD, iT, iTr, iPr, iTg, iLk, iLv, iLt, iPt, iGt] = f_in(inLen, inCf, inProt)
+if inOn
+    f_draw(lnI, lbI, iBu, iUL, iUT, iCU, iBd, iDL, iDT, iCD, time, cIn, inW, inS, "i-" + f_tfName(timeframe.period), "small")
+
+alertcondition(revBull or revBear, "Fractal reversal", "Fractal structure reversal")
+alertcondition((dSame and (dBu0 or dBd0)) or (not dSame and dTH != dTH[1] and (dBuH or dBdH)), "Daily swing break", "Daily swing structure break")
+alertcondition((fSame and (dBu0 or dBd0)) or (not fSame and fTH != fTH[1] and (fBuH or fBdH)), "4H swing break", "4H swing structure break")
+alertcondition((oSame and (dBu0 or dBd0)) or (not oSame and oTH != oTH[1] and (oBuH or oBdH)), "1H swing break", "1H swing structure break")
+alertcondition(iBu or iBd, "Internal break", "Internal structure break (chart timeframe)")
+
+// ───────── dashboard: every structure on every timeframe ─────────
+f_fr(bool useIns) =>
+    var int   lk = 0
+    var float lv = na
+    var int   lt = na
+    var int   tr = 0
+    var float hfX = na
+    var int   hfXi = na
+    var float lfX = na
+    var int   lfXi = na
+    var float plX = na
+    var float phX = na
+    var int   plXi = na
+    var int   phXi = na
+    var int   lFHi = na
+    var int   lFLi = na
+    int nd = 0
+    int sI = na
+    bool sFH = false
+    bool sFL = false
+    int pFHi = lFHi
+    int pFLi = lFLi
+    if bar_index >= 4
+        bool ins = high[1] <= high[2] and low[1] >= low[2]
+        sFH := high[1] > high[2] and high[1] > high[3] and high[1] > high
+        sFL := low[1] < low[2] and low[1] < low
+        bool iFH = sFH or (useIns and ins and high <= high[1] and low < low[1])
+        bool iFL = sFL or (useIns and ins and low >= low[1] and high > high[1])
+        if iFH
+            lFHi := bar_index - 1
+            if na(hfX) or high[1] > hfX
+                hfX := high[1]
+                hfXi := bar_index - 1
+        if iFL
+            lFLi := bar_index - 1
+            if na(lfX) or low[1] < lfX
+                lfX := low[1]
+                lfXi := bar_index - 1
+        if tr > 0
+            if not na(plX) and low < plX
+                lk := -2
+                lv := plX
+                lt := time
+                tr := -1
+                nd := 3
+                plX := na
+                hfX := na
+                lfX := na
+            else if not na(hfX) and high > hfX
+                lk := 1
+                lv := hfX
+                lt := time
+                nd := 1
+                sI := hfXi
+                hfX := na
+        else if tr < 0
+            if not na(phX) and high > phX
+                lk := 2
+                lv := phX
+                lt := time
+                tr := 1
+                nd := 4
+                phX := na
+                hfX := na
+                lfX := na
+            else if not na(lfX) and low < lfX
+                lk := -1
+                lv := lfX
+                lt := time
+                nd := 2
+                sI := lfXi
+                lfX := na
+        else
+            if not na(hfX) and high > hfX
+                lk := 1
+                lv := hfX
+                lt := time
+                tr := 1
+                nd := 1
+                sI := hfXi
+                hfX := na
+                lfX := na
+            else if not na(lfX) and low < lfX
+                lk := -1
+                lv := lfX
+                lt := time
+                tr := -1
+                nd := 2
+                sI := lfXi
+                lfX := na
+                hfX := na
+    bool bA = nd == 1 ? (not na(lFLi) and lFLi > sI) : nd == 2 ? (not na(lFHi) and lFHi > sI) : false
+    int bF = nd == 1 or nd == 2 ? (bA ? (nd == 1 ? lFLi : lFHi) : sI + 1) : na
+    int nB = nd == 1 or nd == 2 ? math.min(bar_index - bF, 500) : 0
+    float bM = nd == 1 ? low : high
+    int bMi = bar_index
+    if nB >= 1
+        for k = 1 to nB
+            if nd == 1 and low[k] < bM
+                bM := low[k]
+                bMi := bar_index - k
+            if nd == 2 and high[k] > bM
+                bM := high[k]
+                bMi := bar_index - k
+    if nd == 1
+        plX := bM
+        plXi := bMi
+    if nd == 2
+        phX := bM
+        phXi := bMi
+    int fI = nd == 3 ? (sFH ? pFHi : lFHi) : nd == 4 ? (sFL ? pFLi : lFLi) : na
+    // never reach back past the start of the leg being reversed (same rule as the chart-timeframe engine)
+    if nd == 3 and not na(fI) and not na(plXi) and fI < plXi
+        fI := plXi
+    if nd == 4 and not na(fI) and not na(phXi) and fI < phXi
+        fI := phXi
+    int nC = nd >= 3 and not na(fI) ? math.min(bar_index - fI, 500) : 0
+    float cM = nd == 4 ? low : high
+    int cMi = bar_index
+    if nC >= 1
+        for k = 1 to nC
+            if nd == 4 and low[k] < cM
+                cM := low[k]
+                cMi := bar_index - k
+            if nd == 3 and high[k] > cM
+                cM := high[k]
+                cMi := bar_index - k
+    if nd == 3
+        phX := na(fI) ? na : cM
+        phXi := na(fI) ? na : cMi
+    if nd == 4
+        plX := na(fI) ? na : cM
+        plXi := na(fI) ? na : cMi
+    float prt = tr > 0 ? plX : tr < 0 ? phX : na
+    float tgt = tr > 0 ? hfX : tr < 0 ? lfX : na
+    [tr, prt, tgt, lk, lv, lt]
+f_frP(bool useIns) =>
+    [tr, prt, tgt, lk, lv, lt] = f_fr(useIns)
+    // export: the supply / demand zone of this fractal structure = the candle that made the protected level (Daily Observer)
+    var float zl = na
+    var float zh = na
+    if not na(prt) and (prt != prt[1] or tr != tr[1])
+        zl := na
+        zh := na
+        int nB = math.min(bar_index, 400)
+        for k = 0 to nB
+            if (tr < 0 and high[k] == prt) or (tr > 0 and low[k] == prt)
+                zl := low[k]
+                zh := high[k]
+                break
+    [tr[1], prt[1], tgt[1], lk[1], lv[1], lt[1], zl[1], zh[1]]
+f_inP(int len, string cf, bool prot) =>
+    [bu, uL, uT, chU, bd, dL, dT, chD, t, tr, prt, tgt, lk, lv, lt, prtT, tgtT] = f_in(len, cf, prot)
+    [tr[1], prt[1], tgt[1], lk[1], lv[1], lt[1]]
+
+// position of the current close inside a structure's range, in % (0 = range low, 100 = range high)
+f_pos(int tr, float prt, float tgt) =>
+    float lo = tr > 0 ? prt : tgt
+    float hi = tr > 0 ? tgt : prt
+    tr == 0 or na(lo) or na(hi) or hi <= lo ? na : (close - lo) / (hi - lo) * 100
+f_pdTx(float pos) =>
+    na(pos) or dbPd == "Off" ? "" : dbPd == "Percent" ? " " + str.tostring(math.round(pos)) + "%" : pos > 100 ? " P+" : pos < 0 ? " D+" : pos >= 55 ? " P" : pos <= 45 ? " D" : " EQ"
+f_fav(int tr, float pos) => na(pos) or dbPd == "Off" ? true : tr > 0 ? pos <= 50 : tr < 0 ? pos >= 50 : true
+// fractal and internal structure of D / 4H / 1H (last closed candle)
+[xTrD, xPrD, xTgD, xLkD, xLvD, xLtD, xZlD, xZhD] = request.security(syminfo.tickerid, "D", f_frP(insF), lookahead = barmerge.lookahead_on)
+[xTr4, xPr4, xTg4, xLk4, xLv4, xLt4, xZl4, xZh4] = request.security(syminfo.tickerid, "240", f_frP(insF), lookahead = barmerge.lookahead_on)
+[xTr1, xPr1, xTg1, xLk1, xLv1, xLt1, xZl1, xZh1] = request.security(syminfo.tickerid, "60", f_frP(insF), lookahead = barmerge.lookahead_on)
+[nTrD, nPrD, nTgD, nLkD, nLvD, nLtD] = request.security(syminfo.tickerid, "D", f_inP(inLen, inCf, inProt), lookahead = barmerge.lookahead_on)
+[nTr4, nPr4, nTg4, nLk4, nLv4, nLt4] = request.security(syminfo.tickerid, "240", f_inP(inLen, inCf, inProt), lookahead = barmerge.lookahead_on)
+[nTr1, nPr1, nTg1, nLk1, nLv1, nLt1] = request.security(syminfo.tickerid, "60", f_inP(inLen, inCf, inProt), lookahead = barmerge.lookahead_on)
+var table dbT = table.new(dbPos == "Bottom right" ? position.bottom_right : dbPos == "Top left" ? position.top_left : dbPos == "Bottom left" ? position.bottom_left : position.top_right, 5, 14, bgcolor = color.new(#131722, 5), border_color = color.new(color.gray, 75), border_width = 1)
+f_px(float x) => na(x) ? "–" : str.tostring(x, format.mintick)
+f_last(int k, float lv, int lt) =>
+    k == 0 ? "–" : (k > 0 ? "Break ▲ " : "Break ▼ ") + f_px(lv) + (na(lt) ? "" : "  " + str.format_time(lt, "dd MMM HH:mm", "Europe/Bucharest"))
+f_row(int r, string tf, color c, int tr, int lk, float lv, int lt, float prt, float tgt) =>
+    color tc = tr > 0 ? #22AB94 : tr < 0 ? #F23645 : color.gray
+    string sz = dbSz == "Tiny" ? size.tiny : dbSz == "Normal" ? size.normal : size.small
+    if dbC
+        dbT.cell(0, r, tf, text_color = dbTfC ? c : #787B86, text_size = sz, text_halign = text.align_left)
+        float pos = f_pos(tr, prt, tgt)
+        int tp = f_fav(tr, pos) ? 0 : 55
+        dbT.cell(1, r, (tr > 0 ? "▲" : tr < 0 ? "▼" : "·") + f_pdTx(pos), text_color = tr > 0 ? color.new(#26A69A, tp) : tr < 0 ? color.new(#EF5350, tp) : color.gray, text_size = sz, text_halign = text.align_left)
+    else
+        dbT.cell(0, r, tf, text_color = c, text_size = sz, text_halign = text.align_left)
+        dbT.cell(1, r, (tr > 0 ? "Bullish" : tr < 0 ? "Bearish" : "–") + f_pdTx(f_pos(tr, prt, tgt)), text_color = color.white, bgcolor = color.new(tc, 55), text_size = sz)
+    if not dbC
+        dbT.cell(2, r, f_last(lk, lv, lt), text_color = color.white, text_size = sz, text_halign = text.align_left)
+        dbT.cell(3, r, f_px(prt), text_color = color.white, text_size = sz)
+        dbT.cell(4, r, f_px(tgt), text_color = color.white, text_size = sz)
+// the chart's own fractal structure: last break
+var int fLk = 0
+var float fLv = na
+var int fLt = na
+if not na(brkUpF) or not na(brkDnF)
+    fLk := revBull ? 2 : revBear ? -2 : not na(brkUpF) ? 1 : -1
+    fLv := not na(brkUpF) ? brkUpF : brkDnF
+    fLt := time
+float fPr = trend > 0 ? pl : trend < 0 ? ph : na
+float fTg = trend > 0 ? hf : trend < 0 ? lf : na
+if dbOn and not dbG and (barstate.islast or barstate.islastconfirmedhistory)
+    string sz0 = dbSz == "Tiny" ? size.tiny : dbSz == "Normal" ? size.normal : size.small
+    if dbC
+        dbT.set_bgcolor(color.new(#131722, dbBg))
+        dbT.set_border_width(0)
+        dbT.set_frame_width(0)
+    else
+        dbT.cell(0, 0, "Structure", text_color = color.gray, text_size = sz0)
+        dbT.cell(1, 0, "Trend", text_color = color.gray, text_size = sz0)
+    if not dbC
+        dbT.cell(2, 0, "Last break", text_color = color.gray, text_size = sz0)
+        dbT.cell(3, 0, "Reversal at", text_color = color.gray, text_size = sz0)
+        dbT.cell(4, 0, "Next break", text_color = color.gray, text_size = sz0)
+    int r = 1
+    // Daily
+    if dSame
+        f_row(r, "D swing", cD, cTr, cLk, cLv, cLt, cPr, cTg)
+        f_row(r + 1, "D internal", cD, iTr, iLk, iLv, iLt, iPr, iTg)
+        f_row(r + 2, "D fractal", cD, trend, fLk, fLv, fLt, fPr, fTg)
+    else
+        f_row(r, "D swing", cD, dTrH, dLkH, dLvH, dLtH, dPrH, dTgH)
+        f_row(r + 1, "D internal", cD, nTrD, nLkD, nLvD, nLtD, nPrD, nTgD)
+        f_row(r + 2, "D fractal", cD, xTrD, xLkD, xLvD, xLtD, xPrD, xTgD)
+    r += 3
+    // 4H
+    if fSame
+        f_row(r, "4h swing", c4, cTr, cLk, cLv, cLt, cPr, cTg)
+        f_row(r + 1, "4h internal", c4, iTr, iLk, iLv, iLt, iPr, iTg)
+        f_row(r + 2, "4h fractal", c4, trend, fLk, fLv, fLt, fPr, fTg)
+    else
+        f_row(r, "4h swing", c4, fTrH, fLkH, fLvH, fLtH, fPrH, fTgH)
+        f_row(r + 1, "4h internal", c4, nTr4, nLk4, nLv4, nLt4, nPr4, nTg4)
+        f_row(r + 2, "4h fractal", c4, xTr4, xLk4, xLv4, xLt4, xPr4, xTg4)
+    r += 3
+    // 1H
+    if oSame
+        f_row(r, "1h swing", c1, cTr, cLk, cLv, cLt, cPr, cTg)
+        f_row(r + 1, "1h internal", c1, iTr, iLk, iLv, iLt, iPr, iTg)
+        f_row(r + 2, "1h fractal", c1, trend, fLk, fLv, fLt, fPr, fTg)
+    else
+        f_row(r, "1h swing", c1, oTrH, oLkH, oLvH, oLtH, oPrH, oTgH)
+        f_row(r + 1, "1h internal", c1, nTr1, nLk1, nLv1, nLt1, nPr1, nTg1)
+        f_row(r + 2, "1h fractal", c1, xTr1, xLk1, xLv1, xLt1, xPr1, xTg1)
+    r += 3
+    // the chart's own timeframe when it is not D / 4H / 1H
+    if not dSame and not fSame and not oSame
+        f_row(r, f_tfName(timeframe.period) + " internal", cIn, iTr, iLk, iLv, iLt, iPr, iTg)
+        f_row(r + 1, f_tfName(timeframe.period) + " fractal", brkC, trend, fLk, fLv, fLt, fPr, fTg)
+        r += 2
+    if not dbC
+        dbT.cell(0, r, "Higher timeframes: last closed candle. Lower than the chart: approximate.", text_color = color.gray, text_size = size.tiny, text_halign = text.align_left)
+        dbT.merge_cells(0, r, 4, r)
+// minimal grid: rows D / 4H / 1H, columns swing / internal / fractal
+color gBull = #26A69A
+color gBear = #EF5350
+f_gc(int r, int c, int tr, float prt, float tgt, string sz) =>
+    float pos = f_pos(tr, prt, tgt)
+    int tp = f_fav(tr, pos) ? 0 : 55
+    dbT.cell(c, r, (tr > 0 ? "▲" : tr < 0 ? "▼" : "·") + f_pdTx(pos), text_color = tr > 0 ? color.new(gBull, tp) : tr < 0 ? color.new(gBear, tp) : color.new(color.gray, 40), text_size = sz, text_halign = text.align_left)
+if dbOn and dbG and (barstate.islast or barstate.islastconfirmedhistory)
+    string gz = dbSz == "Tiny" ? size.tiny : dbSz == "Normal" ? size.normal : size.small
+    dbT.set_bgcolor(color.new(#131722, dbBg))
+    dbT.set_border_width(0)
+    dbT.set_frame_width(0)
+    color hc = color.new(#787B86, 0)
+    dbT.cell(0, 0, "", text_size = gz)
+    dbT.cell(1, 0, "SW", text_color = hc, text_size = gz)
+    dbT.cell(2, 0, "INT", text_color = hc, text_size = gz)
+    dbT.cell(3, 0, "FR", text_color = hc, text_size = gz)
+    int[] t = array.from(dSame ? cTr : dTrH, dSame ? iTr : nTrD, dSame ? trend : xTrD, fSame ? cTr : fTrH, fSame ? iTr : nTr4, fSame ? trend : xTr4, oSame ? cTr : oTrH, oSame ? iTr : nTr1, oSame ? trend : xTr1)
+    float[] gp = array.from(dSame ? cPr : dPrH, dSame ? iPr : nPrD, dSame ? fPr : xPrD, fSame ? cPr : fPrH, fSame ? iPr : nPr4, fSame ? fPr : xPr4, oSame ? cPr : oPrH, oSame ? iPr : nPr1, oSame ? fPr : xPr1)
+    float[] gt = array.from(dSame ? cTg : dTgH, dSame ? iTg : nTgD, dSame ? fTg : xTgD, fSame ? cTg : fTgH, fSame ? iTg : nTg4, fSame ? fTg : xTg4, oSame ? cTg : oTgH, oSame ? iTg : nTg1, oSame ? fTg : xTg1)
+    string[] nm = array.from("D", "4H", "1H")
+    color[] cl = array.from(cD, c4, c1)
+    int nb = 0
+    int ns = 0
+    for k = 0 to 2
+        dbT.cell(0, k + 1, nm.get(k), text_color = dbTfC ? cl.get(k) : hc, text_size = gz, text_halign = text.align_left)
+        for j = 0 to 2
+            int v = t.get(k * 3 + j)
+            f_gc(k + 1, j + 1, v, gp.get(k * 3 + j), gt.get(k * 3 + j), gz)
+            nb += v > 0 ? 1 : 0
+            ns += v < 0 ? 1 : 0
+    string sm = nb > ns ? str.tostring(nb) + "/9" : ns > nb ? str.tostring(ns) + "/9" : str.tostring(nb) + "–" + str.tostring(ns)
+    dbT.cell(0, 4, sm, text_color = nb > ns ? gBull : ns > nb ? gBear : hc, text_size = gz, text_halign = text.align_right)
+    dbT.merge_cells(0, 4, 3, 4)
+
+// current FH / FL lines
+var line cH = na
+var line cL = na
+var label cHl = na
+var label cLl = na
+if (barstate.islast or barstate.islastconfirmedhistory) and showCur
+    line.delete(cH)
+    line.delete(cL)
+    label.delete(cHl)
+    label.delete(cLl)
+    bool act = curMode == "Active levels"
+    float hV = act ? (trend > 0 ? hf : ph) : lastFH
+    int   hX = act ? (trend > 0 ? hfi : phi) : lastFHi
+    float lV = act ? (trend > 0 ? pl : lf) : lastFL
+    int   lX = act ? (trend > 0 ? pli : lfi) : lastFLi
+    if not na(hV)
+        cH := line.new(hX, hV, bar_index + lvExt, hV, color = curC, width = curW, style = f_st(curS))
+    if not na(lV)
+        cL := line.new(lX, lV, bar_index + lvExt, lV, color = curC, width = curW, style = f_st(curS))
+
+// ───────── current levels: where each structure changes next ─────────
+// BOS = the level whose break continues the trend (the swing high to beat in an uptrend, the swing low in a downtrend).
+// CHoCH = the protected level whose break reverses the structure. Drawn from the candle that made the level to the right of the last candle.
+// Levels closer than the merge distance share one label (one row per level, highest price on top), so nothing is hidden.
+float lvAtr = ta.atr(14)
+var line[]  lvL = array.new_line()
+var label[] lvB = array.new_label()
+f_lvAdd(float[] P, int[] T, color[] C, string[] X, string[] S, int[] W, float y, int t0, color c, string txt, string st, int w) =>
+    if not na(y) and not na(t0)
+        P.push(y)
+        T.push(t0)
+        C.push(c)
+        X.push(txt)
+        S.push(st)
+        W.push(w)
+f_lvPair(float[] P, int[] T, color[] C, string[] X, string[] S, int[] W, int tr, float prt, int prtT, float tgt, int tgtT, color c, string tf, int w, string hi, string lo) =>
+    if tr != 0
+        f_lvAdd(P, T, C, X, S, W, tgt, tgtT, c, "Current " + (tr > 0 ? hi : lo) + " " + tf, lvSt, w)
+        f_lvAdd(P, T, C, X, S, W, prt, prtT, c, "Current " + (tr > 0 ? lo : hi) + " " + tf, lvSt, w)
+// bar index of the first chart candle at or after a time (levels from higher timeframes carry a time)
+f_bi(int t) =>
+    int r = bar_index
+    int nB = math.min(bar_index, 4900)
+    for k = 0 to nB
+        if time[k] < t
+            break
+        r := bar_index - k
+    r
+f_lvTx(string x, float y) => x + (lvPx ? "  " + str.tostring(y, format.mintick) : "")
+if barstate.islast or barstate.islastconfirmedhistory
+    while lvL.size() > 0
+        lvL.shift().delete()
+    while lvB.size() > 0
+        lvB.shift().delete()
+    float[]  P = array.new_float()
+    int[]    T = array.new_int()
+    color[]  C = array.new_color()
+    string[] X = array.new_string()
+    string[] S = array.new_string()
+    int[]    W = array.new_int()
+    if lvIn and inOn
+        f_lvPair(P, T, C, X, S, W, iTr, iPr, iPt, iTg, iGt, cIn, f_tfName(timeframe.period), 1, "IH", "IL")
+    if lvOn
+        if sw1 and timeframe.in_seconds("60") >= chSec
+            if oSame
+                f_lvPair(P, T, C, X, S, W, cTr, cPr, cPt, cTg, cGt, c1, "1h", 2, "SH", "SL")
+            else
+                f_lvPair(P, T, C, X, S, W, oTrH, oPrH, oPtH, oTgH, oGtH, c1, "1h", 2, "SH", "SL")
+        if sw4 and timeframe.in_seconds("240") >= chSec
+            if fSame
+                f_lvPair(P, T, C, X, S, W, cTr, cPr, cPt, cTg, cGt, c4, "4h", 2, "SH", "SL")
+            else
+                f_lvPair(P, T, C, X, S, W, fTrH, fPrH, fPtH, fTgH, fGtH, c4, "4h", 2, "SH", "SL")
+        if swD and timeframe.in_seconds("D") >= chSec
+            if dSame
+                f_lvPair(P, T, C, X, S, W, cTr, cPr, cPt, cTg, cGt, cD, "D", 2, "SH", "SL")
+            else
+                f_lvPair(P, T, C, X, S, W, dTrH, dPrH, dPtH, dTgH, dGtH, cD, "D", 2, "SH", "SL")
+    if showCur
+        bool fAct = curMode == "Active levels"
+        float fH = fAct ? (trend > 0 ? hf : ph) : lastFH
+        float fL = fAct ? (trend > 0 ? pl : lf) : lastFL
+        f_lvAdd(P, T, C, X, S, W, fH, time, curC, "Current FH", curS, 0)
+        f_lvAdd(P, T, C, X, S, W, fL, time, curC, "Current FL", curS, 0)
+    int n = P.size()
+    int b1 = bar_index + lvExt   // future candles, counted in bars (weekends do not shorten it)
+    if n > 0
+        for i = 0 to n - 1
+            string st = S.get(i)
+            if W.get(i) > 0
+                lvL.push(line.new(f_bi(T.get(i)), P.get(i), b1, P.get(i), color = C.get(i), width = W.get(i), style = f_st(st)))
+        int[] idx = P.sort_indices(order.ascending)
+        float tol = nz(lvTol * lvAtr, 0)
+        int k = 0
+        while k < n
+            // group of levels within the tolerance (ascending price)
+            int j = k + 1
+            float lastP = P.get(idx.get(k))
+            float sumP = lastP
+            while j < n
+                float pj = P.get(idx.get(j))
+                if pj - lastP > tol
+                    break
+                lastP := pj
+                sumP += pj
+                j += 1
+            int cnt = j - k
+            float yMid = sumP / cnt
+            // highest price on the top row
+            for m = 0 to cnt - 1
+                int ii = idx.get(j - 1 - m)
+                string pad = ""
+                for q = 1 to cnt
+                    if q <= m
+                        pad := pad + "\n"
+                string padB = ""
+                for q = 1 to cnt
+                    if q <= cnt - 1 - m
+                        padB := padB + "\n"
+                lvB.push(label.new(b1, yMid, pad + f_lvTx(X.get(ii), P.get(ii)) + padB, style = label.style_label_left, color = color.new(#000000, 100), textcolor = C.get(ii), size = f_lsz(lvLS), textalign = text.align_left))
+            k := j
+
+// ───────── one general alert (create the alert with "Any alert() function call") ─────────
+// Fractal: the wick counts, so a fractal break is sent the moment price trades through the level (once per level).
+// Swing / internal: "Possible ..." the moment price trades through the level, "Confirmed ..." when the candle of that timeframe closes beyond it.
+// Example: "EURUSD - Possible 4h swing break - Bearish @ 1.08811", then "EURUSD - Confirmed 4h swing break - Bearish @ 1.08811".
+f_add(string m, string ln) => m == "" ? ln : m + "\n" + ln
+// a break that has happened (event flags from the engine)
+f_al(string msg, bool bu, float uL, bool chU, bool bd, float dL, bool chD, string what) =>
+    string m = msg
+    if bu and (chU or alBos)
+        m := f_add(m, syminfo.ticker + " - " + what + " break" + " - Bullish @ " + str.tostring(uL, format.mintick))
+    if bd and (chD or alBos)
+        m := f_add(m, syminfo.ticker + " - " + what + " break" + " - Bearish @ " + str.tostring(dL, format.mintick))
+    m
+// price trading through a known level right now (once per level)
+f_live(bool on, int tr, float prt, float tgt, string what) =>
+    var float sU = na
+    var float sD = na
+    string m = ""
+    float lvU = tr > 0 ? tgt : tr < 0 ? prt : na
+    float lvD = tr > 0 ? prt : tr < 0 ? tgt : na
+    bool chU = tr < 0
+    bool chD = tr > 0
+    if on and not na(lvU) and high > lvU and lvU != sU and (chU or alBos)
+        sU := lvU
+        m := f_add(m, syminfo.ticker + " - " + what + " break" + " - Bullish @ " + str.tostring(lvU, format.mintick))
+    if on and not na(lvD) and low < lvD and lvD != sD and (chD or alBos)
+        sD := lvD
+        m := f_add(m, syminfo.ticker + " - " + what + " break" + " - Bearish @ " + str.tostring(lvD, format.mintick))
+    m
+bool hD = timeframe.in_seconds("D") > chSec
+bool h4 = timeframe.in_seconds("240") > chSec
+bool h1 = timeframe.in_seconds("60") > chSec
+bool shD = swD and timeframe.in_seconds("D") >= chSec
+bool sh4 = sw4 and timeframe.in_seconds("240") >= chSec
+bool sh1 = sw1 and timeframe.in_seconds("60") >= chSec
+// fractal: as soon as the wick goes through
+string aFr  = alFr ? f_al("", not na(brkUpF), brkUpF, revBull, not na(brkDnF), brkDnF, revBear, f_tfName(timeframe.period) + " fractal") : ""
+string aFrD = f_live(alFrH and hD, xTrD, xPrD, xTgD, "D fractal")
+string aFr4 = f_live(alFrH and h4, xTr4, xPr4, xTg4, "4h fractal")
+string aFr1 = f_live(alFrH and h1, xTr1, xPr1, xTg1, "1h fractal")
+// swing / internal: possible (price through the level)
+string pSwC = f_live(alSw and alPos, cTr[1], cPr[1], cTg[1], "Possible " + f_tfName(timeframe.period) + " swing")
+string pSwD = f_live(alSw and alPos and shD and not dSame, dTrH, dPrH, dTgH, "Possible D swing")
+string pSw4 = f_live(alSw and alPos and sh4 and not fSame, fTrH, fPrH, fTgH, "Possible 4h swing")
+string pSw1 = f_live(alSw and alPos and sh1 and not oSame, oTrH, oPrH, oTgH, "Possible 1h swing")
+string pInC = f_live(alIn and alPos, iTr[1], iPr[1], iTg[1], "Possible " + f_tfName(timeframe.period) + " internal")
+string pInD = f_live(alInH and alPos and hD, nTrD, nPrD, nTgD, "Possible D internal")
+string pIn4 = f_live(alInH and alPos and h4, nTr4, nPr4, nTg4, "Possible 4h internal")
+string pIn1 = f_live(alInH and alPos and h1, nTr1, nPr1, nTg1, "Possible 1h internal")
+// confirmed on a higher timeframe: its candle has just closed (sent on the first tick after it)
+string aCH = ""
+if alSw
+    if shD and not dSame and dTH != dTH[1]
+        aCH := f_al(aCH, dBuH, dULH, dCUH, dBdH, dDLH, dCDH, "Confirmed D swing")
+    if sh4 and not fSame and fTH != fTH[1]
+        aCH := f_al(aCH, fBuH, fULH, fCUH, fBdH, fDLH, fCDH, "Confirmed 4h swing")
+    if sh1 and not oSame and oTH != oTH[1]
+        aCH := f_al(aCH, oBuH, oULH, oCUH, oBdH, oDLH, oCDH, "Confirmed 1h swing")
+if alInH
+    if hD and not na(nLtD) and nLtD != nLtD[1]
+        aCH := f_al(aCH, nLkD > 0, nLvD, nLkD == 2, nLkD < 0, nLvD, nLkD == -2, "Confirmed D internal")
+    if h4 and not na(nLt4) and nLt4 != nLt4[1]
+        aCH := f_al(aCH, nLk4 > 0, nLv4, nLk4 == 2, nLk4 < 0, nLv4, nLk4 == -2, "Confirmed 4h internal")
+    if h1 and not na(nLt1) and nLt1 != nLt1[1]
+        aCH := f_al(aCH, nLk1 > 0, nLv1, nLk1 == 2, nLk1 < 0, nLv1, nLk1 == -2, "Confirmed 1h internal")
+// confirmed on the chart timeframe: at this candle's close
+string aCC = ""
+if alSw and (dSame or fSame or oSame)
+    aCC := f_al(aCC, dBu0, dUL0, dCU0, dBd0, dDL0, dCD0, "Confirmed " + f_tfName(timeframe.period) + " swing")
+if alIn
+    aCC := f_al(aCC, iBu, iUL, iCU, iBd, iDL, iCD, "Confirmed " + f_tfName(timeframe.period) + " internal")
+// one alert() per source, so two events on the same candle are both sent
+if aFr != ""
+    alert(aFr, alert.freq_once_per_bar)
+if aFrD != ""
+    alert(aFrD, alert.freq_once_per_bar)
+if aFr4 != ""
+    alert(aFr4, alert.freq_once_per_bar)
+if aFr1 != ""
+    alert(aFr1, alert.freq_once_per_bar)
+if pSwC != ""
+    alert(pSwC, alert.freq_once_per_bar)
+if pSwD != ""
+    alert(pSwD, alert.freq_once_per_bar)
+if pSw4 != ""
+    alert(pSw4, alert.freq_once_per_bar)
+if pSw1 != ""
+    alert(pSw1, alert.freq_once_per_bar)
+if pInC != ""
+    alert(pInC, alert.freq_once_per_bar)
+if pInD != ""
+    alert(pInD, alert.freq_once_per_bar)
+if pIn4 != ""
+    alert(pIn4, alert.freq_once_per_bar)
+if pIn1 != ""
+    alert(pIn1, alert.freq_once_per_bar)
+if aCH != ""
+    alert(aCH, alert.freq_once_per_bar)
+if aCC != ""
+    alert(aCC, alert.freq_once_per_bar_close)
+
+// ───────── moving averages: EMA 144 / 169 tunnel on the chart, 1H and 4H, plus three free MAs ─────────
+f_ma(float src, int len, string ty) =>
+    ty == "SMA" ? ta.sma(src, len) : ty == "WMA" ? ta.wma(src, len) : ty == "RMA" ? ta.rma(src, len) : ta.ema(src, len)
+f_tun() => [f_ma(close, maFa, maTy), f_ma(close, maSl, maTy)]
+[tCa, tCb] = f_tun()
+[t1a, t1b] = request.security(syminfo.tickerid, "60", f_tun())
+[t4a, t4b] = request.security(syminfo.tickerid, "240", f_tun())
+bool s1 = tn1 and timeframe.in_seconds("60") > chSec
+bool s4 = tn4 and timeframe.in_seconds("240") > chSec
+pCa = plot(tnC ? tCa : na, "Tunnel fast", tnCc, 1)
+pCb = plot(tnC ? tCb : na, "Tunnel slow", tnCc, 1)
+fill(pCa, pCb, color.new(tnCc, tnFl), "Tunnel fill")
+p1a = plot(s1 ? t1a : na, "1H tunnel fast", tn1c, 1)
+p1b = plot(s1 ? t1b : na, "1H tunnel slow", tn1c, 1)
+fill(p1a, p1b, color.new(tn1c, tnFl), "1H tunnel fill")
+p4a = plot(s4 ? t4a : na, "4H tunnel fast", tn4c, 2)
+p4b = plot(s4 ? t4b : na, "4H tunnel slow", tn4c, 2)
+fill(p4a, p4b, color.new(tn4c, tnFl), "4H tunnel fill")
+// ═══════════════════════════════ LIQUIDITY · STOP HUNTS ═══════════════════════════════
+// A candle that opened at or below an older swing high and traded above it sweeps buyside liquidity (mirror for lows).
+// Walking back from the candle, the swing highs below its high are collected until an older high at or above it is met;
+// the most extreme one (the oldest of the rising sequence) is the level swept. Wick Only: the candle closes back at or below it.
+// Computed on the candle of each timeframe; the chart reads the last closed one, so nothing repaints.
+f_liq(bool on, string ty) =>
+    float bL = na
+    int   bT = na
+    float sL = na
+    int   sT = na
+    if on and bar_index > 3
+        int nMax = math.min(4499, bar_index - 2)
+        float thH = 0.0
+        for i = 1 to nMax
+            if high[i] >= thH
+                thH := high[i]
+            if high[i] >= high or thH >= high
+                break
+            if high[i + 1] <= high[i] and high[i - 1] <= high[i] and open <= high[i] and high[i] >= thH
+                if ty == "Regular" or close <= high[i]
+                    bL := high[i]
+                    bT := time[i]
+        float thL = 1e10
+        for j = 1 to nMax
+            if low[j] <= thL
+                thL := low[j]
+            if low[j] <= low or thL <= low
+                break
+            if low[j + 1] >= low[j] and low[j - 1] >= low[j] and open >= low[j] and low[j] <= thL
+                if ty == "Regular" or close >= low[j]
+                    sL := low[j]
+                    sT := time[j]
+    [bL, bT, sL, sT, time]
+f_liqP(bool on, string ty) =>
+    [bL, bT, sL, sT, t] = f_liq(on, ty)
+    [bL[1], bT[1], sL[1], sT[1], t[1]]
+
+bool liqBuy  = liqSd != "Sellside only"
+bool liqSell = liqSd != "Buyside only"
+// ═══════════════════════════════ EXPORT · DAILY OBSERVER (Setup score) ═══════════════════════════════
+string G10 = "Export · Daily Observer"
+bool exOn = input.bool(false, "Send the state to Daily Observer", group = G10, tooltip = "Fills the Setup score page automatically. Create ONE alert on this indicator: condition 'Any alert() function call', webhook = the aa-event URL with your key, message: leave it empty. Sends at a candle close when a structure, zone or liquidity changed, and every N minutes anyway.")
+int  exHb = input.int(60, "Send at least every (minutes)", minval = 5, maxval = 1440, group = G10)
+bool qD = liqOn and liqD and timeframe.in_seconds("D") >= chSec
+bool q4 = liqOn and liq4 and timeframe.in_seconds("240") >= chSec
+bool q1 = liqOn and liq1 and timeframe.in_seconds("60") >= chSec
+[qbD, qbtD, qsD, qstD, qtD] = request.security(syminfo.tickerid, "D", f_liqP(qD or exOn, liqTy), lookahead = barmerge.lookahead_on)
+[qb4, qbt4, qs4, qst4, qt4] = request.security(syminfo.tickerid, "240", f_liqP(q4 or exOn, liqTy), lookahead = barmerge.lookahead_on)
+[qb1, qbt1, qs1, qst1, qt1] = request.security(syminfo.tickerid, "60", f_liqP(q1 or exOn, liqTy), lookahead = barmerge.lookahead_on)
+
+var line[]  lqL = array.new_line()
+var label[] lqB = array.new_label()
+var int[]   lqK = array.new_int()   // timeframe of each line: 0 D, 1 4H, 2 1H
+string lqStyle = liqSt == "Dotted" ? line.style_dotted : liqSt == "Dashed" ? line.style_dashed : line.style_solid
+string lqSize = liqLS == "Tiny" ? size.tiny : liqLS == "Normal" ? size.normal : size.small
+f_lqTrim(int k) =>
+    int cnt = 0
+    for x in lqK
+        cnt += x == k ? 1 : 0
+    if cnt > liqMax
+        for i = 0 to lqK.size() - 1
+            if lqK.get(i) == k
+                lqL.get(i).delete()
+                lqB.get(i).delete()
+                lqL.remove(i)
+                lqB.remove(i)
+                lqK.remove(i)
+                break
+f_lqDraw(bool on, float lvl, int t0, int tSweep, int tfSec, color c, string tf, int k) =>
+    bool drawn = false
+    if on and not na(lvl) and not na(t0)
+        int t1 = tSweep + tfSec * 1000
+        lqL.push(line.new(t0, lvl, t1, lvl, xloc = xloc.bar_time, color = c, style = lqStyle, width = liqW))
+        lqB.push(liqLb ? label.new(int(math.avg(t0, t1)), lvl, "$ " + tf, xloc = xloc.bar_time, style = label.style_none, textcolor = liqLC, size = lqSize) : label(na))
+        lqK.push(k)
+        f_lqTrim(k)
+        drawn := true
+    drawn
+f_lqTf(bool on, float b, int bt, float s, int st, int t, int tPrev, string tfR, string tf, int k) =>
+    string m = ""
+    if on and t != tPrev
+        if f_lqDraw(liqBuy, b, bt, t, timeframe.in_seconds(tfR), liqCB, tf, k)
+            m := syminfo.ticker + " - " + tf + " buyside liquidity swept @ " + str.tostring(b, format.mintick)
+        if f_lqDraw(liqSell, s, st, t, timeframe.in_seconds(tfR), liqCS, tf, k)
+            m := (m == "" ? "" : m + "\n") + syminfo.ticker + " - " + tf + " sellside liquidity swept @ " + str.tostring(s, format.mintick)
+    m
+string mD = f_lqTf(qD, qbD, qbtD, qsD, qstD, qtD, qtD[1], "D", "D", 0)
+string m4 = f_lqTf(q4, qb4, qbt4, qs4, qst4, qt4, qt4[1], "240", "4h", 1)
+string m1 = f_lqTf(q1, qb1, qbt1, qs1, qst1, qt1, qt1[1], "60", "1h", 2)
+if alLiq
+    if mD != ""
+        alert(mD, alert.freq_once_per_bar)
+    if m4 != ""
+        alert(m4, alert.freq_once_per_bar)
+    if m1 != ""
+        alert(m1, alert.freq_once_per_bar)
+
+// ───────── export to Daily Observer: one JSON with swing / internal / fractal per timeframe, PvD reached, zones, liquidity, tunnel ─────────
+// reached PvD since the leg began (protected level set): bearish = a high at or above 50% of the range (premium), bullish = a low at or below 50% (discount)
+f_exR(int tr, float prt, float tgt) =>
+    var bool r = false
+    var float p0 = na
+    var int t0 = 0
+    if tr != t0 or prt != p0 or (na(p0) and not na(prt))
+        r := false
+        p0 := prt
+        t0 := tr
+    float lo = tr > 0 ? prt : tgt
+    float hi = tr > 0 ? tgt : prt
+    if tr != 0 and not na(lo) and not na(hi) and hi > lo
+        if (tr < 0 and (high - lo) / (hi - lo) >= 0.5) or (tr > 0 and (low - lo) / (hi - lo) <= 0.5)
+            r := true
+    r
+// zone touched again after it was created (bearish = supply: a high reached its low; bullish = demand: a low reached its high)
+f_exZ(int tr, float zl, float zh) =>
+    var bool t = false
+    var float k0 = na
+    var bool arm = false
+    if zl != k0 or (na(k0) and not na(zl))
+        t := false
+        k0 := zl
+        arm := false
+    else
+        if arm and not na(zl) and ((tr < 0 and high >= zl) or (tr > 0 and low <= zh))
+            t := true
+        arm := true
+    t
+// last buyside (high taken) / sellside (low taken) stop hunt of a timeframe: time and level
+f_exLq(float b, float s, int t) =>
+    var int bT = na
+    var float bL = na
+    var int sT = na
+    var float sL = na
+    if t != t[1]
+        if not na(b)
+            bT := t
+            bL := b
+        if not na(s)
+            sT := t
+            sL := s
+    [bT, bL, sT, sL]
+f_exTn(float a, float b) => close > math.max(a, b) and a > b ? 1 : close < math.min(a, b) and a < b ? -1 : 0
+f_exP(float x) => na(x) ? "null" : str.tostring(x, format.mintick)
+f_exI(int x) => na(x) ? "null" : str.tostring(x)
+f_exS(int tr, float prt, float tgt, int lk, int lt, bool r) => "[" + f_exI(tr) + "," + f_exP(prt) + "," + f_exP(tgt) + "," + f_exI(lk) + "," + f_exI(lt) + "," + (r ? "1" : "0") + "]"
+f_exTf(string nm, string sS, string sI, string sF, float zl, float zh, bool zt, int bT, float bL, int sT, float sL, int tn) =>
+    "\"" + nm + "\":{\"s\":" + sS + ",\"i\":" + sI + ",\"f\":" + sF + ",\"z\":[" + f_exP(zl) + "," + f_exP(zh) + "," + (zt ? "1" : "0") + "],\"q\":[" + f_exI(bT) + "," + f_exP(bL) + "," + f_exI(sT) + "," + f_exP(sL) + "],\"t\":" + str.tostring(tn) + "}"
+[tDa, tDb] = request.security(syminfo.tickerid, "D", f_tun())
+[exBD, exBLD, exSD, exSLD] = f_exLq(qbD, qsD, qtD)
+string exJD = f_exTf("D", f_exS(dTrH, dPrH, dTgH, dLkH, dLtH, f_exR(dTrH, dPrH, dTgH)), f_exS(nTrD, nPrD, nTgD, nLkD, nLtD, f_exR(nTrD, nPrD, nTgD)), f_exS(xTrD, xPrD, xTgD, xLkD, xLtD, f_exR(xTrD, xPrD, xTgD)), xZlD, xZhD, f_exZ(xTrD, xZlD, xZhD), exBD, exBLD, exSD, exSLD, f_exTn(tDa, tDb))
+[exB4, exBL4, exS4, exSL4] = f_exLq(qb4, qs4, qt4)
+string exJ4 = f_exTf("4H", f_exS(fTrH, fPrH, fTgH, fLkH, fLtH, f_exR(fTrH, fPrH, fTgH)), f_exS(nTr4, nPr4, nTg4, nLk4, nLt4, f_exR(nTr4, nPr4, nTg4)), f_exS(xTr4, xPr4, xTg4, xLk4, xLt4, f_exR(xTr4, xPr4, xTg4)), xZl4, xZh4, f_exZ(xTr4, xZl4, xZh4), exB4, exBL4, exS4, exSL4, f_exTn(t4a, t4b))
+[exB1, exBL1, exS1, exSL1] = f_exLq(qb1, qs1, qt1)
+string exJ1 = f_exTf("1H", f_exS(oTrH, oPrH, oTgH, oLkH, oLtH, f_exR(oTrH, oPrH, oTgH)), f_exS(nTr1, nPr1, nTg1, nLk1, nLt1, f_exR(nTr1, nPr1, nTg1)), f_exS(xTr1, xPr1, xTg1, xLk1, xLt1, f_exR(xTr1, xPr1, xTg1)), xZl1, xZh1, f_exZ(xTr1, xZl1, xZh1), exB1, exBL1, exS1, exSL1, f_exTn(t1a, t1b))
+var string exLast = ""
+var int exLastT = 0
+var bool exRt = false
+if exOn and barstate.isconfirmed
+    string exSt = "{\"ams\":1,\"ed\":\"H\",\"x\":{" + exJD + "," + exJ4 + "," + exJ1 + "}}"
+    if exSt != exLast or time_close - exLastT >= exHb * 60000 or (barstate.isrealtime and not exRt)
+        exRt := barstate.isrealtime
+        exLast := exSt
+        exLastT := time_close
+        alert("{\"aa\":1,\"p\":\"" + syminfo.ticker + "\",\"t\":" + str.tostring(timenow) + ",\"o\":" + f_exP(open) + ",\"h\":" + f_exP(high) + ",\"l\":" + f_exP(low) + ",\"c\":" + f_exP(close) + ",\"st\":" + exSt + "}", alert.freq_all)
