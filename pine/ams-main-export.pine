@@ -768,19 +768,79 @@ f_fr(bool useIns) =>
     [tr, prt, tgt, lk, lv, lt]
 f_frP(bool useIns) =>
     [tr, prt, tgt, lk, lv, lt] = f_fr(useIns)
-    // export: the supply / demand zone of this fractal structure = the candle that made the protected level (Daily Observer)
-    var float zl = na
-    var float zh = na
-    if not na(prt) and (prt != prt[1] or tr != tr[1])
-        zl := na
-        zh := na
+    // export (Daily Observer): every fractal break leaves a supply / demand zone = from the extreme that started the move
+    // (highest high / lowest low since the broken fractal) to the furthest point of the move up to the break candle.
+    // A zone lives until a candle closes beyond its far edge; it remembers the last time price traded inside it.
+    var float[] zLo = array.new_float()
+    var float[] zHi = array.new_float()
+    var int[]   zD  = array.new_int()
+    var int[]   zB  = array.new_int()
+    var int[]   zIn = array.new_int()
+    if not na(lt) and lt != lt[1] and lk != 0 and not na(lv)
+        int d = lk > 0 ? 1 : -1
         int nB = math.min(bar_index, 400)
-        for k = 0 to nB
-            if (tr < 0 and high[k] == prt) or (tr > 0 and low[k] == prt)
-                zl := low[k]
-                zh := high[k]
-                break
-    [tr[1], prt[1], tgt[1], lk[1], lv[1], lt[1], zl[1], zh[1]]
+        int fb = na
+        if nB >= 1
+            for k = 1 to nB
+                if (d < 0 and low[k] == lv) or (d > 0 and high[k] == lv)
+                    fb := k
+                    break
+        if not na(fb)
+            float ox = d < 0 ? high : low
+            int ob = 0
+            for k = 0 to fb
+                if (d < 0 and high[k] > ox) or (d > 0 and low[k] < ox)
+                    ox := d < 0 ? high[k] : low[k]
+                    ob := k
+            float far = d < 0 ? low : high
+            for k = 0 to ob
+                if d < 0 and low[k] < far
+                    far := low[k]
+                if d > 0 and high[k] > far
+                    far := high[k]
+            zLo.push(d < 0 ? far : ox)
+            zHi.push(d < 0 ? ox : far)
+            zD.push(d)
+            zB.push(bar_index)
+            zIn.push(na)
+            if zD.size() > 20
+                zLo.shift()
+                zHi.shift()
+                zD.shift()
+                zB.shift()
+                zIn.shift()
+    float sLo = na
+    float sHi = na
+    int   sIn = na
+    float dLo = na
+    float dHi = na
+    int   dIn = na
+    int n = zD.size()
+    if n > 0
+        for i = n - 1 to 0
+            int   d  = zD.get(i)
+            float lo = zLo.get(i)
+            float hi = zHi.get(i)
+            if (d < 0 and close > hi) or (d > 0 and close < lo)
+                zLo.remove(i)
+                zHi.remove(i)
+                zD.remove(i)
+                zB.remove(i)
+                zIn.remove(i)
+            else
+                if bar_index > zB.get(i) and high >= lo and low <= hi
+                    zIn.set(i, time)
+                int t = zIn.get(i)
+                if not na(t)
+                    if d < 0 and (na(sIn) or t > sIn)
+                        sLo := lo
+                        sHi := hi
+                        sIn := t
+                    if d > 0 and (na(dIn) or t > dIn)
+                        dLo := lo
+                        dHi := hi
+                        dIn := t
+    [tr[1], prt[1], tgt[1], lk[1], lv[1], lt[1], sLo[1], sHi[1], sIn[1], dLo[1], dHi[1], dIn[1]]
 f_inP(int len, string cf, bool prot) =>
     [bu, uL, uT, chU, bd, dL, dT, chD, t, tr, prt, tgt, lk, lv, lt, prtT, tgtT] = f_in(len, cf, prot)
     [tr[1], prt[1], tgt[1], lk[1], lv[1], lt[1]]
@@ -794,9 +854,9 @@ f_pdTx(float pos) =>
     na(pos) or dbPd == "Off" ? "" : dbPd == "Percent" ? " " + str.tostring(math.round(pos)) + "%" : pos > 100 ? " P+" : pos < 0 ? " D+" : pos >= 55 ? " P" : pos <= 45 ? " D" : " EQ"
 f_fav(int tr, float pos) => na(pos) or dbPd == "Off" ? true : tr > 0 ? pos <= 50 : tr < 0 ? pos >= 50 : true
 // fractal and internal structure of D / 4H / 1H (last closed candle)
-[xTrD, xPrD, xTgD, xLkD, xLvD, xLtD, xZlD, xZhD] = request.security(syminfo.tickerid, "D", f_frP(insF), lookahead = barmerge.lookahead_on)
-[xTr4, xPr4, xTg4, xLk4, xLv4, xLt4, xZl4, xZh4] = request.security(syminfo.tickerid, "240", f_frP(insF), lookahead = barmerge.lookahead_on)
-[xTr1, xPr1, xTg1, xLk1, xLv1, xLt1, xZl1, xZh1] = request.security(syminfo.tickerid, "60", f_frP(insF), lookahead = barmerge.lookahead_on)
+[xTrD, xPrD, xTgD, xLkD, xLvD, xLtD, xSlD, xShD, xSiD, xDlD, xDhD, xDiD] = request.security(syminfo.tickerid, "D", f_frP(insF), lookahead = barmerge.lookahead_on)
+[xTr4, xPr4, xTg4, xLk4, xLv4, xLt4, xSl4, xSh4, xSi4, xDl4, xDh4, xDi4] = request.security(syminfo.tickerid, "240", f_frP(insF), lookahead = barmerge.lookahead_on)
+[xTr1, xPr1, xTg1, xLk1, xLv1, xLt1, xSl1, xSh1, xSi1, xDl1, xDh1, xDi1] = request.security(syminfo.tickerid, "60", f_frP(insF), lookahead = barmerge.lookahead_on)
 [nTrD, nPrD, nTgD, nLkD, nLvD, nLtD] = request.security(syminfo.tickerid, "D", f_inP(inLen, inCf, inProt), lookahead = barmerge.lookahead_on)
 [nTr4, nPr4, nTg4, nLk4, nLv4, nLt4] = request.security(syminfo.tickerid, "240", f_inP(inLen, inCf, inProt), lookahead = barmerge.lookahead_on)
 [nTr1, nPr1, nTg1, nLk1, nLv1, nLt1] = request.security(syminfo.tickerid, "60", f_inP(inLen, inCf, inProt), lookahead = barmerge.lookahead_on)
@@ -1270,20 +1330,6 @@ f_exR(int tr, float prt, float tgt) =>
         if (tr < 0 and (high - lo) / (hi - lo) >= 0.5) or (tr > 0 and (low - lo) / (hi - lo) <= 0.5)
             r := true
     r
-// zone touched again after it was created (bearish = supply: a high reached its low; bullish = demand: a low reached its high)
-f_exZ(int tr, float zl, float zh) =>
-    var bool t = false
-    var float k0 = na
-    var bool arm = false
-    if zl != k0 or (na(k0) and not na(zl))
-        t := false
-        k0 := zl
-        arm := false
-    else
-        if arm and not na(zl) and ((tr < 0 and high >= zl) or (tr > 0 and low <= zh))
-            t := true
-        arm := true
-    t
 // last buyside (high taken) / sellside (low taken) stop hunt of a timeframe: time and level
 // a stop hunt stays valid however long ago it happened, until a candle closes back beyond the level taken (then it was a breakout)
 f_exLq(float b, float s, int t) =>
@@ -1312,15 +1358,15 @@ f_exTn(float a, float b) => close > math.max(a, b) and a > b ? 1 : close < math.
 f_exP(float x) => na(x) ? "null" : str.tostring(x, format.mintick)
 f_exI(int x) => na(x) ? "null" : str.tostring(x)
 f_exS(int tr, float prt, float tgt, int lk, int lt, bool r) => "[" + f_exI(tr) + "," + f_exP(prt) + "," + f_exP(tgt) + "," + f_exI(lk) + "," + f_exI(lt) + "," + (r ? "1" : "0") + "]"
-f_exTf(string nm, string sS, string sI, string sF, float zl, float zh, bool zt, int bT, float bL, int sT, float sL, bool bOk, bool sOk, int tn) =>
-    "\"" + nm + "\":{\"s\":" + sS + ",\"i\":" + sI + ",\"f\":" + sF + ",\"z\":[" + f_exP(zl) + "," + f_exP(zh) + "," + (zt ? "1" : "0") + "],\"q\":[" + f_exI(bT) + "," + f_exP(bL) + "," + f_exI(sT) + "," + f_exP(sL) + "," + (bOk ? "1" : "0") + "," + (sOk ? "1" : "0") + "],\"t\":" + str.tostring(tn) + "}"
+f_exTf(string nm, string sS, string sI, string sF, float zsl, float zsh, int zsi, float zdl, float zdh, int zdi, int bT, float bL, int sT, float sL, bool bOk, bool sOk, int tn) =>
+    "\"" + nm + "\":{\"s\":" + sS + ",\"i\":" + sI + ",\"f\":" + sF + ",\"z\":[" + f_exP(zsl) + "," + f_exP(zsh) + "," + f_exI(zsi) + "," + f_exP(zdl) + "," + f_exP(zdh) + "," + f_exI(zdi) + "],\"q\":[" + f_exI(bT) + "," + f_exP(bL) + "," + f_exI(sT) + "," + f_exP(sL) + "," + (bOk ? "1" : "0") + "," + (sOk ? "1" : "0") + "],\"t\":" + str.tostring(tn) + "}"
 [tDa, tDb] = request.security(syminfo.tickerid, "D", f_tun())
 [exBD, exBLD, exSD, exSLD, exBOD, exSOD] = f_exLq(qbD, qsD, qtD)
-string exJD = f_exTf("D", f_exS(dTrH, dPrH, dTgH, dLkH, dLtH, f_exR(dTrH, dPrH, dTgH)), f_exS(nTrD, nPrD, nTgD, nLkD, nLtD, f_exR(nTrD, nPrD, nTgD)), f_exS(xTrD, xPrD, xTgD, xLkD, xLtD, f_exR(xTrD, xPrD, xTgD)), xZlD, xZhD, f_exZ(xTrD, xZlD, xZhD), exBD, exBLD, exSD, exSLD, exBOD, exSOD, f_exTn(tDa, tDb))
+string exJD = f_exTf("D", f_exS(dTrH, dPrH, dTgH, dLkH, dLtH, f_exR(dTrH, dPrH, dTgH)), f_exS(nTrD, nPrD, nTgD, nLkD, nLtD, f_exR(nTrD, nPrD, nTgD)), f_exS(xTrD, xPrD, xTgD, xLkD, xLtD, f_exR(xTrD, xPrD, xTgD)), xSlD, xShD, xSiD, xDlD, xDhD, xDiD, exBD, exBLD, exSD, exSLD, exBOD, exSOD, f_exTn(tDa, tDb))
 [exB4, exBL4, exS4, exSL4, exBO4, exSO4] = f_exLq(qb4, qs4, qt4)
-string exJ4 = f_exTf("4H", f_exS(fTrH, fPrH, fTgH, fLkH, fLtH, f_exR(fTrH, fPrH, fTgH)), f_exS(nTr4, nPr4, nTg4, nLk4, nLt4, f_exR(nTr4, nPr4, nTg4)), f_exS(xTr4, xPr4, xTg4, xLk4, xLt4, f_exR(xTr4, xPr4, xTg4)), xZl4, xZh4, f_exZ(xTr4, xZl4, xZh4), exB4, exBL4, exS4, exSL4, exBO4, exSO4, f_exTn(t4a, t4b))
+string exJ4 = f_exTf("4H", f_exS(fTrH, fPrH, fTgH, fLkH, fLtH, f_exR(fTrH, fPrH, fTgH)), f_exS(nTr4, nPr4, nTg4, nLk4, nLt4, f_exR(nTr4, nPr4, nTg4)), f_exS(xTr4, xPr4, xTg4, xLk4, xLt4, f_exR(xTr4, xPr4, xTg4)), xSl4, xSh4, xSi4, xDl4, xDh4, xDi4, exB4, exBL4, exS4, exSL4, exBO4, exSO4, f_exTn(t4a, t4b))
 [exB1, exBL1, exS1, exSL1, exBO1, exSO1] = f_exLq(qb1, qs1, qt1)
-string exJ1 = f_exTf("1H", f_exS(oTrH, oPrH, oTgH, oLkH, oLtH, f_exR(oTrH, oPrH, oTgH)), f_exS(nTr1, nPr1, nTg1, nLk1, nLt1, f_exR(nTr1, nPr1, nTg1)), f_exS(xTr1, xPr1, xTg1, xLk1, xLt1, f_exR(xTr1, xPr1, xTg1)), xZl1, xZh1, f_exZ(xTr1, xZl1, xZh1), exB1, exBL1, exS1, exSL1, exBO1, exSO1, f_exTn(t1a, t1b))
+string exJ1 = f_exTf("1H", f_exS(oTrH, oPrH, oTgH, oLkH, oLtH, f_exR(oTrH, oPrH, oTgH)), f_exS(nTr1, nPr1, nTg1, nLk1, nLt1, f_exR(nTr1, nPr1, nTg1)), f_exS(xTr1, xPr1, xTg1, xLk1, xLt1, f_exR(xTr1, xPr1, xTg1)), xSl1, xSh1, xSi1, xDl1, xDh1, xDi1, exB1, exBL1, exS1, exSL1, exBO1, exSO1, f_exTn(t1a, t1b))
 var string exLast = ""
 var int exLastT = 0
 var bool exRt = false

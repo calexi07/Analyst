@@ -2578,6 +2578,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .ss-ams{ margin:10px 0 4px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb,#9C27B0 12%,transparent); color:var(--ink); font-size:12.5px; font-weight:600; }
   .ss-both{ display:grid; gap:6px; margin-top:8px; } .ss-bd{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:6px 8px; border-radius:9px; background:var(--surface); }
   .ss-bd.on{ outline:2px solid #9C27B0; } .ss-bd small{ color:var(--muted); } .ss-bd em{ margin-left:auto; font-style:normal; font-weight:800; color:#9C27B0; } .ss-bd .btn{ margin-left:auto; padding:3px 10px; }
+  .ss-ai{ display:grid; gap:3px; margin:6px 0; padding:8px 10px; border-radius:10px; background:var(--surface-2); font-size:12.5px; } .ss-ai .off{ color:var(--muted); }
   .ss-lv{ color:var(--muted); font-size:11.5px; }
   .ss-note{ font-size:13px; margin-top:6px; white-space:pre-wrap; }
   @media (max-width:560px){ .ss-tg{ grid-template-columns:1fr; } .ss-grid{ grid-template-columns:40px repeat(3, minmax(0, 1fr)); gap:4px; } .ss-chk span{ font-size:11.5px; } .ss-bar{ grid-template-columns:110px 1fr 44px; } }
@@ -7200,6 +7201,7 @@ function scrForm(x){
       <label>Liquidity ${sel('liq', SCR_LIQ, x.liq)}</label>
     </div>
     <div class="ss-row"><span class="ss-lab">${x.dir==='long' ? 'Demand' : 'Supply'} zones touched</span>${SCR_SD.map(([k, l]) => chk(`sd_${k}`, scrSd(x)[k], l)).join('')}</div>
+    ${amsInfoHtml(x)}
     <p class="muted ss-hint">Tick every timeframe whose zone overlaps at the entry. Best zone (Daily 7 · 4H 5 · 1H 4) + 3 for each extra one, max 10.</p>
     <div class="ss-row"><span class="ss-lab">MA tunnel aligned</span>${SCR_TF.map(([t, l]) => chk(`tu_${t}`, x.tun[t], l)).join('')}</div>
     <h4>4 · LTF execution</h4>
@@ -7230,8 +7232,14 @@ function scrStats(all){
 }
 /* ===== AMS → Setup score: the "Export · Daily Observer" module of the AMS indicators posts its state through the aa-event webhook
    (aa_events, ev 'bar', info.st = { ams:1, ed:'H' (D/4H/1H) | 'L' (1h/15m/5m/1m), x:{ TF:{ s|i|f:[tr, protected, target, lastBreak(±1 BOS ±2 CHoCH), lastBreakTime, reachedPvD],
-   z:[zoneLo, zoneHi, touched], q:[buysideTime, level, sellsideTime, level, buysideValid, sellsideValid], t:tunnel } } }). Thresholds below are starting values. ===== */
+   z:[supplyLo, supplyHi, supplyLastInside, demandLo, demandHi, demandLastInside], q:[buysideTime, level, sellsideTime, level, buysideValid, sellsideValid], t:tunnel } } }). Thresholds below are starting values. ===== */
 const AMS_LIQ_AGE = { D:5*864e5, '4H':3*864e5, '1H':2*864e5 };
+/* a zone counts while price was inside it within the last N candles of its timeframe (starting values) */
+const AMS_TFMS = { D:864e5, '4H':4*36e5, '1H':36e5 }, AMS_ZONE_BARS = { D:5, '4H':12, '1H':24 };
+const amsWhen = t => { const d = new Date(+t); return `${WD_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function amsInfoHtml(x){ const I = x.amsInfo; if(!I || (!I.liq.length && !I.zones.length)) return '';
+  return `<div class="ss-ai">${I.liq.map(q => `<div class="${q.ok ? '' : 'off'}">💧 <b>${esc(q.tf)}</b> ${q.side} <b class="num">${esc(String(q.lvl))}</b> taken ${esc(amsWhen(q.t))}${q.ok ? '' : ' · closed back beyond it (not a sweep)'}</div>`).join('')}
+    ${I.zones.map(z => `<div class="${z.fresh ? '' : 'off'}">${z.kind==='Supply' ? '🟥' : '🟩'} <b>${esc(z.tf)}</b> ${z.kind.toLowerCase()} <b class="num">${esc(String(z.lo))} – ${esc(String(z.hi))}</b> · price inside ${esc(amsWhen(z.t))}${z.fresh ? '' : ' (older)'}</div>`).join('')}</div>`; }
 async function amsLoad(p){
   const pairs = [p, p + 'T'];
   const one = ed => sb.from('aa_events').select('bar_time,pair,info').in('pair', pairs).eq('ev', 'bar').eq('info->st->>ed', ed).order('bar_time', { ascending:false }).limit(1);
@@ -7242,7 +7250,7 @@ async function amsLoad(p){
 }
 function amsApply(x, A){
   const want = x.dir==='long' ? 1 : -1, dirS = tr => tr > 0 ? 'bull' : tr < 0 ? 'bear' : '', now = Date.now(), notes = [];
-  const H = A.H?.x || {}, L = A.L?.x || {}, HK = { d:'D', '4h':'4H', '1h':'1H' };
+  const H = A.H?.x || {}, L = A.L?.x || {}, HK = { d:'D', '4h':'4H', '1h':'1H' }, info = { liq:[], zones:[] };
   const st = (o, k) => Array.isArray(o?.[k]) ? o[k] : null;
   if(A.H){
     for(const [t] of SCR_TF){ const o = H[HK[t]]; if(!o) continue;
@@ -7253,13 +7261,18 @@ function amsApply(x, A){
         x.htf[t][s].pv = tr!==want ? '' : a[5] ? 'yes' : (sub && +sub[0] && +sub[0]!==tr ? 'no' : 'cont'); }
       x.tun[t] = (+o.t || 0)===want;
       const f = st(o, 'f'), z = st(o, 'z');
-      x.sd[t] = !!(f && +f[0]===want && z && z[2]); }
+      if(z && z.length >= 6){ const j = want < 0 ? 0 : 3, tin = +z[j + 2] || 0;   /* supply for a short, demand for a long: the zone price was in last */
+        const fresh = !!tin && now - tin <= AMS_ZONE_BARS[HK[t]] * AMS_TFMS[HK[t]];
+        x.sd[t] = fresh;
+        if(tin) info.zones.push({ tf:HK[t], kind:want < 0 ? 'Supply' : 'Demand', lo:z[j], hi:z[j + 1], t:tin, fresh }); }
+      else x.sd[t] = !!(f && +f[0]===want && z && z[2]); }
     /* liquidity on the side you trade against: a short wants highs taken (buyside), a long wants lows taken */
     /* a sweep counts however old it is, as long as no candle has closed back beyond the level since (flag from AMS); older exports without the flag fall back to an age limit */
     let liq = 'none', liqT = null;
     for(const [k, tier] of [['D','major'],['4H','4h'],['1H','1h']]){ const q = H[k]?.q; const tm = q ? +(want < 0 ? q[0] : q[2]) : 0;
       const ok = !q || !tm ? false : q.length >= 6 ? !!+(want < 0 ? q[4] : q[5]) : now - tm <= AMS_LIQ_AGE[k];
-      if(ok){ if(liq==='none'){ liq = tier; } liqT = Math.max(liqT || 0, tm); } }
+      if(ok){ if(liq==='none'){ liq = tier; } liqT = Math.max(liqT || 0, tm); }
+      if(tm) info.liq.push({ tf:k, side:want < 0 ? 'high' : 'low', lvl:want < 0 ? q[1] : q[3], t:tm, ok }); }
     x.liq = liq; x.amsLiqT = liqT;
     /* structural targets: the level each aligned structure breaks next */
     x.amsTg = Object.fromEntries(SCR_TF.map(([t]) => [t, Object.fromEntries(SCR_ST.map(([s]) => { const a = st(H[HK[t]], s==='sw' ? 's' : s==='in' ? 'i' : 'f'); return [s, a && +a[0]===want ? a[2] : null]; }))]));
@@ -7270,7 +7283,7 @@ function amsApply(x, A){
       for(const s of ss){ const a = st(o, s==='sw' ? 's' : s==='in' ? 'i' : 'f'); if(!a) continue;
         x.ltf[k][s] = +a[0]===want && Math.sign(+a[3] || 0)===want && +a[4] >= since; } }
   } else notes.push('no LTF data (AMS LTF)');
-  x.amsAt = { H:A.H?.at || null, L:A.L?.at || null };
+  x.amsAt = { H:A.H?.at || null, L:A.L?.at || null }; x.amsInfo = info;
   return notes;
 }
 const amsAge = at => { if(!at) return 'none'; const m = Math.round((Date.now() - Date.parse(at)) / 6e4); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
@@ -7316,7 +7329,9 @@ ${SCR_TF.map(([t, l]) => `<tr><td><b>${l}</b></td>${SCR_ST.map(([k]) => { const 
 <h2>3 · Confluences</h2><table>
 <tr><th>Liquidity taken</th><td>${esc(liq)}</td></tr>
 <tr><th>${x.dir==='long' ? 'Demand' : 'Supply'} zones</th><td>${zones.length ? esc(zones.join(' + ')) : '–'}</td></tr>
-<tr><th>MA tunnel aligned</th><td>${SCR_TF.map(([t, l]) => `${l} ${yes(x.tun?.[t])}`).join(' &nbsp; ')}</td></tr></table>
+<tr><th>MA tunnel aligned</th><td>${SCR_TF.map(([t, l]) => `${l} ${yes(x.tun?.[t])}`).join(' &nbsp; ')}</td></tr>
+${(x.amsInfo?.liq || []).map(q => `<tr><th>Liquidity · ${esc(q.tf)}</th><td>${q.side} ${esc(String(q.lvl))} taken ${esc(amsWhen(q.t))}${q.ok ? '' : ' (closed back beyond it)'}</td></tr>`).join('')}
+${(x.amsInfo?.zones || []).map(z => `<tr><th>${z.kind} · ${esc(z.tf)}</th><td>${esc(String(z.lo))} – ${esc(String(z.hi))} · price inside ${esc(amsWhen(z.t))}${z.fresh ? '' : ' (older)'}</td></tr>`).join('')}</table>
 <h2>4 · LTF execution</h2><table>${SCR_LTF.map(([k, l, ss]) => `<tr><th>${l}</th><td>${ss.map(st => `${{ sw:'Swing', in:'Internal', fr:'Fractal' }[st]} ${yes(x.ltf?.[k]?.[st])}`).join(' &nbsp; ')}</td></tr>`).join('')}</table>
 ${x.note ? `<h2>Notes</h2><div class="note">${esc(x.note)}</div>` : ''}
 ${imgs.length ? `<h2>Charts</h2>${imgs.map(([l, u, im]) => `<div class="chart"><b>${esc(l)}</b>${im ? `<img src="${esc(im)}" alt="${esc(l)} chart">` : ''}<a href="${esc(u)}">${esc(u)}</a></div>`).join('')}` : ''}
