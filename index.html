@@ -2576,6 +2576,8 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .ss-ia{ display:flex; align-items:center; justify-content:space-between; margin-top:8px; font-size:12.5px; }
   @media (max-width:560px){ .ss-imgs{ grid-template-columns:1fr 1fr; } }
   .ss-ams{ margin:10px 0 4px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb,#9C27B0 12%,transparent); color:var(--ink); font-size:12.5px; font-weight:600; }
+  .ss-both{ display:grid; gap:6px; margin-top:8px; } .ss-bd{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:6px 8px; border-radius:9px; background:var(--surface); }
+  .ss-bd.on{ outline:2px solid #9C27B0; } .ss-bd small{ color:var(--muted); } .ss-bd em{ margin-left:auto; font-style:normal; font-weight:800; color:#9C27B0; } .ss-bd .btn{ margin-left:auto; padding:3px 10px; }
   .ss-lv{ color:var(--muted); font-size:11.5px; }
   .ss-note{ font-size:13px; margin-top:6px; white-space:pre-wrap; }
   @media (max-width:560px){ .ss-tg{ grid-template-columns:1fr; } .ss-grid{ grid-template-columns:40px repeat(3, minmax(0, 1fr)); gap:4px; } .ss-chk span{ font-size:11.5px; } .ss-bar{ grid-template-columns:110px 1fr 44px; } }
@@ -7178,7 +7180,9 @@ function scrForm(x){
       <label>Day <input type="date" name="day" value="${esc(x.day)}"></label>
       <button type="button" class="btn btn-primary" id="ssAms" title="Fill structures, PvD, zones, liquidity, tunnel and LTF breaks from the AMS indicators">⚡ From AMS</button><button type="button" class="btn" id="ssFill" title="Fill the HTF structure from your weekly analysis of this pair">↧ From weekly analysis</button>
     </div>
-    ${x.amsAt ? `<div class="ss-ams">⚡ Filled from AMS · HTF ${esc(amsAge(x.amsAt.H))} · LTF ${esc(amsAge(x.amsAt.L))}. Check it against the chart; everything stays editable.</div>` : ''}
+    ${x.amsAt ? `<div class="ss-ams">⚡ Filled from AMS · HTF ${esc(amsAge(x.amsAt.H))} · LTF ${esc(amsAge(x.amsAt.L))}. Check it against the chart; everything stays editable.
+      ${x.amsBoth ? `<div class="ss-both">${['short','long'].map(d => { const b = x.amsBoth[d], on = x.dir===d;
+        return `<span class="ss-bd ${on ? 'on' : ''}"><b>${d==='long' ? '▲ Long' : '▼ Short'}</b> ${b.total}/100 ${scrBadge(b.cls)}<small>${b.trend==='counter' ? 'counter-trend' : 'pro-trend'}</small>${on ? '<em>suggested</em>' : `<button type="button" class="btn" data-ssdir="${d}">Use</button>`}</span>`; }).join('')}</div>` : ''}</div>` : ''}
     <h4>1 · Targets first</h4>
     <p class="muted ss-hint">The structure each HTF targets in your direction. Tick the ones that land in the same zone as your main target.</p>
     <div class="ss-tg">${SCR_TF.map(([t, l]) => `<div><b>${l}</b>${x.amsTg?.[t] ? `<small class="ss-lv">${SCR_ST.map(([s, sl]) => x.amsTg[t][s]!=null ? `${sl[0]} ${esc(String(x.amsTg[t][s]))}` : '').filter(Boolean).join(' · ') || 'no aligned target'}</small>` : ''}${sel(`ts_${t}`, [['','–'],['fr','Fractal ' + (x.dir==='long' ? 'high' : 'low')],['in','Internal ' + (x.dir==='long' ? 'high' : 'low')],['sw','Swing ' + (x.dir==='long' ? 'high' : 'low')]], x.tgt[t].s)}${chk(`to_${t}`, x.tgt[t].ok, 'same zone')}</div>`).join('')}</div>
@@ -7303,6 +7307,7 @@ table{ width:100%; border-collapse:collapse; } th,td{ text-align:left; padding:5
 <tr><th>Entry</th><td>${esc(x.entry || '–')}</td></tr><tr><th>Stop loss</th><td>${esc(x.sl || '–')}</td></tr><tr><th>Target</th><td>${esc(x.tp || '–')}</td></tr>
 <tr><th>Reward : risk</th><td>${s.r!=null ? fmt(s.r, 2) + 'R' : '–'} <span class="mu">(min ${scrMinR()}R)</span></td></tr></table></div>
 <div><h2>Gates</h2><table>${s.G.map(([t, st]) => `<tr><td class="${st==='ok' ? 'ok' : st==='fail' ? 'no' : 'wait'}">${st==='ok' ? '✓' : st==='fail' ? '✗' : '…'}</td><td>${esc(t)}</td></tr>`).join('')}</table></div></div>
+${x.amsBoth ? `<h2>AMS read (both directions)</h2><table>${['short','long'].map(d => `<tr><td>${d==='long' ? '▲ Long' : '▼ Short'}${x.dir===d ? ' <b>(chosen)</b>' : ''}</td><td>${x.amsBoth[d].total}/100</td><td><span class="cls" style="background:${SCR_CLS[x.amsBoth[d].cls]}">${esc(x.amsBoth[d].cls)}</span></td><td>${x.amsBoth[d].trend==='counter' ? 'counter-trend' : 'pro-trend'}</td></tr>`).join('')}</table>` : ''}
 <h2>Score breakdown</h2><table>${parts.map(([t, v, mx]) => `<tr><td style="width:38%">${t}</td><td><div class="bar"><i style="width:${Math.max(0, Math.min(100, v / mx * 100))}%;${v < 0 ? 'background:#f23645' : ''}"></i></div></td><td style="width:60px;text-align:right"><b>${v}</b>/${mx}</td></tr>`).join('')}</table>
 <h2>1 · Targets</h2><table><tr><th>TF</th><th>Structural target</th><th>Same zone as main target</th></tr>
 ${SCR_TF.map(([t, l]) => `<tr><td>${l}</td><td>${esc(TG[x.tgt?.[t]?.s] || '–')}</td><td>${yes(x.tgt?.[t]?.ok)}</td></tr>`).join('')}</table>
@@ -7348,15 +7353,22 @@ function renderScorer(){
   const f = m.querySelector('#ssForm'); if(!f) return;
   const live = e => { const x = scrRead(f, S.scrEdit); m.querySelector('#ssLive').innerHTML = scrPanel(x);
     const n = e?.target?.name || ''; if(n.startsWith('im_')){ const k = n.slice(3), im = tvImg(e.target.value.trim()); m.querySelector(`[data-th="${k}"]`).innerHTML = im ? `<img src="${esc(im)}" alt="chart">` : ''; } return x; };
-  f.addEventListener('input', live); f.addEventListener('change', e => { if(e.target.name==='dir' || /^h_(d|4h)_sw$/.test(e.target.name)){ S.scrEdit = scrRead(f, S.scrEdit); renderScorer(); } });
+  f.addEventListener('input', live); f.addEventListener('change', e => { if(e.target.name==='dir' || /^h_(d|4h)_sw$/.test(e.target.name)){ const x = scrRead(f, S.scrEdit); if(e.target.name==='dir' && x.amsAt && S.scrAmsA && S.scrAmsA.pair===x.pair) amsApply(x, S.scrAmsA); S.scrEdit = x; renderScorer(); } });
   f.querySelector('#ssFill').onclick = () => { const x = scrRead(f, S.scrEdit), v = waAt(x.pair, x.day).v;
     if(!v?.tf) return toast(`No weekly analysis for ${x.pair} yet`);
     let n = 0; for(const [t] of SCR_TF) for(const [s] of SCR_ST){ const d = v.tf[t]?.[s]?.dir; if(d==='bull' || d==='bear'){ x.htf[t][s].dir = d; n++; } }
     S.scrEdit = x; renderScorer(); toast(n ? `Filled ${n} structures from the ${fmtDayShort(v.day)} analysis` : 'The weekly analysis has no directions set'); };
   f.querySelector('#ssAms').onclick = async () => { const x = scrRead(f, S.scrEdit), b = f.querySelector('#ssAms'); b.disabled = true; b.textContent = '⚡ Loading…';
     try{ const A = await amsLoad(x.pair); if(!A.H && !A.L){ toast(`No AMS data for ${x.pair} yet — is the alert running?`); b.disabled = false; b.textContent = '⚡ From AMS'; return; }
-      const n = amsApply(x, A); S.scrEdit = { ...x, amsAt:x.amsAt, amsTg:x.amsTg }; renderScorer(); toast(n.length ? 'Filled from AMS · ' + n.join(' · ') : 'Filled from AMS'); }
+      /* score both directions on the same AMS data and keep the better one; the other stays one tap away */
+      const both = {}, cand = {}; let n = [];
+      for(const d of ['short','long']){ const y = JSON.parse(JSON.stringify({ ...x, dir:d })); const nn = amsApply(y, A); if(d==='short') n = nn; const sc = scrScore(y); both[d] = { total:Math.round(sc.total), cls:sc.cls, trend:sc.trend }; cand[d] = y; }
+      const rank = d => (both[d].cls==='No trade' ? 0 : 1000) + both[d].total, best = rank('long') > rank('short') ? 'long' : 'short';
+      S.scrAmsA = { ...A, pair:x.pair }; S.scrEdit = { ...cand[best], amsBoth:both }; renderScorer();
+      toast(`AMS: ${best==='long' ? '▲ Long' : '▼ Short'} reads better (${both[best].total} · ${both[best].cls})` + (n.length ? ' · ' + n.join(' · ') : '')); }
     catch(e){ console.warn(e); toast('AMS data not reachable: ' + e.message); b.disabled = false; b.textContent = '⚡ From AMS'; } };
+  f.querySelectorAll('[data-ssdir]').forEach(b => b.onclick = () => { const x = scrRead(f, S.scrEdit), A = S.scrAmsA; x.dir = b.dataset.ssdir;
+    if(A) amsApply(x, A); S.scrEdit = x; S.scrEdit.amsBoth = x.amsBoth; renderScorer(); });
   f.querySelector('#ssCancel').onclick = () => { S.scrEdit = null; renderScorer(); };
   f.querySelector('#ssDel')?.addEventListener('click', async () => { if(!confirm('Delete this rated setup?')) return; const k = S.scrEdit.key;
     delete S.settings[k]; try{ await sb.from('do_settings').delete().eq('key', k); }catch(e){ console.warn(e); } S.scrEdit = null; renderScorer(); toast('Deleted'); });
