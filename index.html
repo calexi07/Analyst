@@ -7394,7 +7394,7 @@ function scrNeeds(x){
   return { base, gates, up, margin:cur ? { cls:below ? below[0] : 'Skip', pts:Math.floor(base.total - cur[1]) + 1 } : null };
 }
 function scrNeedsHtml(x, label){
-  const N = scrNeeds(x), s = N.base, list = it => it ? it.map(c => `${esc(c.label)} <b>+${c.gain}</b>${c.manual ? ' ✍' : ''}`).join(' · ') : 'not reachable with the items left';
+  const N = scrNeeds(x), s = N.base, list = it => !it ? 'not reachable with the items left' : it.slice(0, 6).map(c => `${esc(c.label)} <b>+${c.gain}</b>`).join(' · ') + (it.length > 6 ? ` · <i>+${it.length - 6} more</i>` : '');
   const rows = [];
   if(N.gates.length) rows.push(`<div class="ss-nd bad">🚫 first: ${esc(N.gates.join(' · '))}</div>`);
   const next = N.up[0], top = N.up.find(u => u.cls==='A+');
