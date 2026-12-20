@@ -7294,7 +7294,7 @@ function amsApply(x, A){
     x.amsTg = Object.fromEntries(SCR_TF.map(([t]) => [t, Object.fromEntries(SCR_ST.map(([s]) => { const a = st(H[HK[t]], s==='sw' ? 's' : s==='in' ? 'i' : 'f'); return [s, a && +a[0]===want ? a[2] : null]; }))]));
   } else notes.push('no HTF data (AMS on D/4H/1H)');
   if(A.L){
-    const LK = { m15:'15m', m5:'5m', m1:'1m' }, since = Math.max(x.amsLiqT || 0, now - 12*36e5);   /* a break after the sweep, and within the last 12 h */
+    const LK = { m15:'15m', m5:'5m', m1:'1m' }, since = x.amsLiqT || 0;   /* aligned, and its last break came after the sweep (no age limit: order matters, not hours) */
     for(const [k, , ss] of SCR_LTF){ const o = L[LK[k]]; x.ltf[k] = {}; if(!o) continue;
       for(const s of ss){ const a = st(o, s==='sw' ? 's' : s==='in' ? 'i' : 'f'); if(!a) continue;
         x.ltf[k][s] = +a[0]===want && Math.sign(+a[3] || 0)===want && +a[4] >= since; } }
