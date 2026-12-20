@@ -1285,32 +1285,42 @@ f_exZ(int tr, float zl, float zh) =>
         arm := true
     t
 // last buyside (high taken) / sellside (low taken) stop hunt of a timeframe: time and level
+// a stop hunt stays valid however long ago it happened, until a candle closes back beyond the level taken (then it was a breakout)
 f_exLq(float b, float s, int t) =>
     var int bT = na
     var float bL = na
+    var bool bOk = false
     var int sT = na
     var float sL = na
-    if t != t[1]
-        if not na(b)
-            bT := t
-            bL := b
-        if not na(s)
-            sT := t
-            sL := s
-    [bT, bL, sT, sL]
+    var bool sOk = false
+    bool nb = t != t[1] and not na(b)
+    bool ns = t != t[1] and not na(s)
+    if nb
+        bT := t
+        bL := b
+        bOk := true
+    else if bOk and close > bL
+        bOk := false
+    if ns
+        sT := t
+        sL := s
+        sOk := true
+    else if sOk and close < sL
+        sOk := false
+    [bT, bL, sT, sL, bOk, sOk]
 f_exTn(float a, float b) => close > math.max(a, b) and a > b ? 1 : close < math.min(a, b) and a < b ? -1 : 0
 f_exP(float x) => na(x) ? "null" : str.tostring(x, format.mintick)
 f_exI(int x) => na(x) ? "null" : str.tostring(x)
 f_exS(int tr, float prt, float tgt, int lk, int lt, bool r) => "[" + f_exI(tr) + "," + f_exP(prt) + "," + f_exP(tgt) + "," + f_exI(lk) + "," + f_exI(lt) + "," + (r ? "1" : "0") + "]"
-f_exTf(string nm, string sS, string sI, string sF, float zl, float zh, bool zt, int bT, float bL, int sT, float sL, int tn) =>
-    "\"" + nm + "\":{\"s\":" + sS + ",\"i\":" + sI + ",\"f\":" + sF + ",\"z\":[" + f_exP(zl) + "," + f_exP(zh) + "," + (zt ? "1" : "0") + "],\"q\":[" + f_exI(bT) + "," + f_exP(bL) + "," + f_exI(sT) + "," + f_exP(sL) + "],\"t\":" + str.tostring(tn) + "}"
+f_exTf(string nm, string sS, string sI, string sF, float zl, float zh, bool zt, int bT, float bL, int sT, float sL, bool bOk, bool sOk, int tn) =>
+    "\"" + nm + "\":{\"s\":" + sS + ",\"i\":" + sI + ",\"f\":" + sF + ",\"z\":[" + f_exP(zl) + "," + f_exP(zh) + "," + (zt ? "1" : "0") + "],\"q\":[" + f_exI(bT) + "," + f_exP(bL) + "," + f_exI(sT) + "," + f_exP(sL) + "," + (bOk ? "1" : "0") + "," + (sOk ? "1" : "0") + "],\"t\":" + str.tostring(tn) + "}"
 [tDa, tDb] = request.security(syminfo.tickerid, "D", f_tun())
-[exBD, exBLD, exSD, exSLD] = f_exLq(qbD, qsD, qtD)
-string exJD = f_exTf("D", f_exS(dTrH, dPrH, dTgH, dLkH, dLtH, f_exR(dTrH, dPrH, dTgH)), f_exS(nTrD, nPrD, nTgD, nLkD, nLtD, f_exR(nTrD, nPrD, nTgD)), f_exS(xTrD, xPrD, xTgD, xLkD, xLtD, f_exR(xTrD, xPrD, xTgD)), xZlD, xZhD, f_exZ(xTrD, xZlD, xZhD), exBD, exBLD, exSD, exSLD, f_exTn(tDa, tDb))
-[exB4, exBL4, exS4, exSL4] = f_exLq(qb4, qs4, qt4)
-string exJ4 = f_exTf("4H", f_exS(fTrH, fPrH, fTgH, fLkH, fLtH, f_exR(fTrH, fPrH, fTgH)), f_exS(nTr4, nPr4, nTg4, nLk4, nLt4, f_exR(nTr4, nPr4, nTg4)), f_exS(xTr4, xPr4, xTg4, xLk4, xLt4, f_exR(xTr4, xPr4, xTg4)), xZl4, xZh4, f_exZ(xTr4, xZl4, xZh4), exB4, exBL4, exS4, exSL4, f_exTn(t4a, t4b))
-[exB1, exBL1, exS1, exSL1] = f_exLq(qb1, qs1, qt1)
-string exJ1 = f_exTf("1H", f_exS(oTrH, oPrH, oTgH, oLkH, oLtH, f_exR(oTrH, oPrH, oTgH)), f_exS(nTr1, nPr1, nTg1, nLk1, nLt1, f_exR(nTr1, nPr1, nTg1)), f_exS(xTr1, xPr1, xTg1, xLk1, xLt1, f_exR(xTr1, xPr1, xTg1)), xZl1, xZh1, f_exZ(xTr1, xZl1, xZh1), exB1, exBL1, exS1, exSL1, f_exTn(t1a, t1b))
+[exBD, exBLD, exSD, exSLD, exBOD, exSOD] = f_exLq(qbD, qsD, qtD)
+string exJD = f_exTf("D", f_exS(dTrH, dPrH, dTgH, dLkH, dLtH, f_exR(dTrH, dPrH, dTgH)), f_exS(nTrD, nPrD, nTgD, nLkD, nLtD, f_exR(nTrD, nPrD, nTgD)), f_exS(xTrD, xPrD, xTgD, xLkD, xLtD, f_exR(xTrD, xPrD, xTgD)), xZlD, xZhD, f_exZ(xTrD, xZlD, xZhD), exBD, exBLD, exSD, exSLD, exBOD, exSOD, f_exTn(tDa, tDb))
+[exB4, exBL4, exS4, exSL4, exBO4, exSO4] = f_exLq(qb4, qs4, qt4)
+string exJ4 = f_exTf("4H", f_exS(fTrH, fPrH, fTgH, fLkH, fLtH, f_exR(fTrH, fPrH, fTgH)), f_exS(nTr4, nPr4, nTg4, nLk4, nLt4, f_exR(nTr4, nPr4, nTg4)), f_exS(xTr4, xPr4, xTg4, xLk4, xLt4, f_exR(xTr4, xPr4, xTg4)), xZl4, xZh4, f_exZ(xTr4, xZl4, xZh4), exB4, exBL4, exS4, exSL4, exBO4, exSO4, f_exTn(t4a, t4b))
+[exB1, exBL1, exS1, exSL1, exBO1, exSO1] = f_exLq(qb1, qs1, qt1)
+string exJ1 = f_exTf("1H", f_exS(oTrH, oPrH, oTgH, oLkH, oLtH, f_exR(oTrH, oPrH, oTgH)), f_exS(nTr1, nPr1, nTg1, nLk1, nLt1, f_exR(nTr1, nPr1, nTg1)), f_exS(xTr1, xPr1, xTg1, xLk1, xLt1, f_exR(xTr1, xPr1, xTg1)), xZl1, xZh1, f_exZ(xTr1, xZl1, xZh1), exB1, exBL1, exS1, exSL1, exBO1, exSO1, f_exTn(t1a, t1b))
 var string exLast = ""
 var int exLastT = 0
 var bool exRt = false

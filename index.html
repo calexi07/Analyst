@@ -7226,7 +7226,7 @@ function scrStats(all){
 }
 /* ===== AMS → Setup score: the "Export · Daily Observer" module of the AMS indicators posts its state through the aa-event webhook
    (aa_events, ev 'bar', info.st = { ams:1, ed:'H' (D/4H/1H) | 'L' (1h/15m/5m/1m), x:{ TF:{ s|i|f:[tr, protected, target, lastBreak(±1 BOS ±2 CHoCH), lastBreakTime, reachedPvD],
-   z:[zoneLo, zoneHi, touched], q:[buysideTime, level, sellsideTime, level], t:tunnel } } }). Thresholds below are starting values. ===== */
+   z:[zoneLo, zoneHi, touched], q:[buysideTime, level, sellsideTime, level, buysideValid, sellsideValid], t:tunnel } } }). Thresholds below are starting values. ===== */
 const AMS_LIQ_AGE = { D:5*864e5, '4H':3*864e5, '1H':2*864e5 };
 async function amsLoad(p){
   const pairs = [p, p + 'T'];
@@ -7251,15 +7251,17 @@ function amsApply(x, A){
       const f = st(o, 'f'), z = st(o, 'z');
       x.sd[t] = !!(f && +f[0]===want && z && z[2]); }
     /* liquidity on the side you trade against: a short wants highs taken (buyside), a long wants lows taken */
+    /* a sweep counts however old it is, as long as no candle has closed back beyond the level since (flag from AMS); older exports without the flag fall back to an age limit */
     let liq = 'none', liqT = null;
     for(const [k, tier] of [['D','major'],['4H','4h'],['1H','1h']]){ const q = H[k]?.q; const tm = q ? +(want < 0 ? q[0] : q[2]) : 0;
-      if(tm && now - tm <= AMS_LIQ_AGE[k]){ if(liq==='none'){ liq = tier; } liqT = Math.max(liqT || 0, tm); } }
+      const ok = !q || !tm ? false : q.length >= 6 ? !!+(want < 0 ? q[4] : q[5]) : now - tm <= AMS_LIQ_AGE[k];
+      if(ok){ if(liq==='none'){ liq = tier; } liqT = Math.max(liqT || 0, tm); } }
     x.liq = liq; x.amsLiqT = liqT;
     /* structural targets: the level each aligned structure breaks next */
     x.amsTg = Object.fromEntries(SCR_TF.map(([t]) => [t, Object.fromEntries(SCR_ST.map(([s]) => { const a = st(H[HK[t]], s==='sw' ? 's' : s==='in' ? 'i' : 'f'); return [s, a && +a[0]===want ? a[2] : null]; }))]));
   } else notes.push('no HTF data (AMS on D/4H/1H)');
   if(A.L){
-    const LK = { m15:'15m', m5:'5m', m1:'1m' }, since = x.amsLiqT || now - 8*36e5;
+    const LK = { m15:'15m', m5:'5m', m1:'1m' }, since = Math.max(x.amsLiqT || 0, now - 12*36e5);   /* a break after the sweep, and within the last 12 h */
     for(const [k, , ss] of SCR_LTF){ const o = L[LK[k]]; x.ltf[k] = {}; if(!o) continue;
       for(const s of ss){ const a = st(o, s==='sw' ? 's' : s==='in' ? 'i' : 'f'); if(!a) continue;
         x.ltf[k][s] = +a[0]===want && Math.sign(+a[3] || 0)===want && +a[4] >= since; } }
