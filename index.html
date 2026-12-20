@@ -7119,6 +7119,7 @@ const SCR_OUT = { pending:['Pending','#787B86'], skipped:['Not taken','#787B86']
 const scrAll = () => Object.entries(S.settings || {}).filter(([k, v]) => k.startsWith('scr:') && v && v.pair).map(([k, v]) => ({ key:k, ...v }))
   .sort((a, b) => (b.day || '').localeCompare(a.day || '') || (b.created || '').localeCompare(a.created || ''));
 const scrMinR = () => +(S.settings?.scr_cfg?.minR ?? 2);
+const scrAuto = () => S.settings?.scr_cfg?.autoAms !== false;
 function scrBlank(){ const htf = {}; for(const [t] of SCR_TF){ htf[t] = {}; for(const [s] of SCR_ST) htf[t][s] = { dir:'', pv:'' }; }
   return { pair:S.pair || 'EURUSD', dir:'short', trend:'auto', day:iso(new Date()), htf, tgt:{ d:{ s:'', ok:false }, '4h':{ s:'', ok:false }, '1h':{ s:'', ok:false } },
     entry:'', sl:'', tp:'', imgs:{}, liq:'none', sd:{}, tun:{ d:false, '4h':false, '1h':false }, ltf:{ m15:{}, m5:{}, m1:{} }, out:'pending', r:'', note:'', img:'' }; }
@@ -7351,7 +7352,7 @@ function renderScorer(){
   const m = document.getElementById('main'), all = scrAll(), ed = S.scrEdit;
   m.innerHTML = `<div class="flex flex-wrap items-end gap-3 mb-4">
       <div><div class="pairtitle">Setup score</div><div class="muted mt-1" style="font-weight:600">Analyse on HTF, execute on LTF. Gates first, then a weighted score out of 100.</div></div>
-      <div class="flex items-center gap-2 ml-auto"><label class="muted" style="font-size:13px;font-weight:600">Min R <input id="ssMinR" type="number" step="0.5" min="0" value="${scrMinR()}" style="width:64px"></label>
+      <div class="flex items-center gap-2 ml-auto"><label class="muted" style="font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="ssAuto" ${scrAuto() ? 'checked' : ''}> Auto AMS</label><label class="muted" style="font-size:13px;font-weight:600">Min R <input id="ssMinR" type="number" step="0.5" min="0" value="${scrMinR()}" style="width:64px"></label>
         ${ed ? '' : '<button class="btn btn-primary" id="ssNew">＋ Rate a setup</button>'}</div></div>
     ${ed ? `<section class="card mb-4">${scrForm(ed)}</section>` : ''}
     <section class="card mb-4"><h3 class="ss-h3">By class</h3>${scrStats(all)}</section>
@@ -7361,6 +7362,7 @@ function renderScorer(){
         <span class="ss-out" style="color:${o[1]}">${o[0]}${x.r!=='' && x.r!=null && ['W','L','BE'].includes(x.out) ? ' · ' + esc(x.r) + 'R' : ''}</span></div>
         <div class="ss-gl">${s.G.map(([t, st]) => `<span class="ss-gp ${st}" title="${esc(t)}">${st==='ok' ? '✓' : st==='fail' ? '✗' : '…'} ${esc(t.split(' (')[0])}</span>`).join('')}</div>
         ${x.note ? `<div class="ss-note">${esc(x.note)}</div>` : ''}<div class="ss-ia"><span class="muted">${Object.keys(x.imgs || {}).length} chart${Object.keys(x.imgs || {}).length===1 ? '' : 's'}</span><button type="button" class="btn" data-sspdf="${esc(x.key)}">📄 PDF</button></div></article>`; }).join('') : '<div class="card muted">No rated setups yet. Tap “Rate a setup”.</div>'}</section>`;
+  m.querySelector('#ssAuto').onchange = async e => { await saveSettingKey('scr_cfg', { ...(S.settings.scr_cfg || {}), autoAms:e.target.checked }); toast(e.target.checked ? 'New evaluations fill themselves from AMS' : 'AMS only when you tap ⚡'); };
   m.querySelector('#ssMinR').onchange = async e => { await saveSettingKey('scr_cfg', { ...(S.settings.scr_cfg || {}), minR:+e.target.value || 0 }); renderScorer(); };
   m.querySelector('#ssNew')?.addEventListener('click', () => { S.scrEdit = scrBlank(); renderScorer(); window.scrollTo({ top:0 }); });
   m.querySelectorAll('[data-sspdf]').forEach(b => b.onclick = e => { e.stopPropagation(); scrPdf(S.settings[b.dataset.sspdf], scrPdfWin()); });
@@ -7368,20 +7370,24 @@ function renderScorer(){
   const f = m.querySelector('#ssForm'); if(!f) return;
   const live = e => { const x = scrRead(f, S.scrEdit); m.querySelector('#ssLive').innerHTML = scrPanel(x);
     const n = e?.target?.name || ''; if(n.startsWith('im_')){ const k = n.slice(3), im = tvImg(e.target.value.trim()); m.querySelector(`[data-th="${k}"]`).innerHTML = im ? `<img src="${esc(im)}" alt="chart">` : ''; } return x; };
-  f.addEventListener('input', live); f.addEventListener('change', e => { if(e.target.name==='dir' || /^h_(d|4h)_sw$/.test(e.target.name)){ const x = scrRead(f, S.scrEdit); if(e.target.name==='dir' && x.amsAt && S.scrAmsA && S.scrAmsA.pair===x.pair) amsApply(x, S.scrAmsA); S.scrEdit = x; renderScorer(); } });
+  f.addEventListener('input', live); f.addEventListener('change', e => { if(e.target.name==='pair' && !S.scrEdit.key){ const x = scrRead(f, S.scrEdit); delete x.amsAt; delete x.amsBoth; delete x.amsInfo; delete x.amsTg; S.scrEdit = x; renderScorer(); return; }
+    if(e.target.name==='dir' || /^h_(d|4h)_sw$/.test(e.target.name)){ const x = scrRead(f, S.scrEdit); if(e.target.name==='dir' && x.amsAt && S.scrAmsA && S.scrAmsA.pair===x.pair) amsApply(x, S.scrAmsA); S.scrEdit = x; renderScorer(); } });
   f.querySelector('#ssFill').onclick = () => { const x = scrRead(f, S.scrEdit), v = waAt(x.pair, x.day).v;
     if(!v?.tf) return toast(`No weekly analysis for ${x.pair} yet`);
     let n = 0; for(const [t] of SCR_TF) for(const [s] of SCR_ST){ const d = v.tf[t]?.[s]?.dir; if(d==='bull' || d==='bear'){ x.htf[t][s].dir = d; n++; } }
     S.scrEdit = x; renderScorer(); toast(n ? `Filled ${n} structures from the ${fmtDayShort(v.day)} analysis` : 'The weekly analysis has no directions set'); };
-  f.querySelector('#ssAms').onclick = async () => { const x = scrRead(f, S.scrEdit), b = f.querySelector('#ssAms'); b.disabled = true; b.textContent = '⚡ Loading…';
-    try{ const A = await amsLoad(x.pair); if(!A.H && !A.L){ toast(`No AMS data for ${x.pair} yet — is the alert running?`); b.disabled = false; b.textContent = '⚡ From AMS'; return; }
+  const amsRun = async quiet => { const x = scrRead(f, S.scrEdit), b = f.querySelector('#ssAms'); b.disabled = true; b.textContent = '⚡ Loading…'; S.scrEdit.amsTried = x.pair;
+    try{ const A = await amsLoad(x.pair); if(!A.H && !A.L){ if(!quiet) toast(`No AMS data for ${x.pair} yet — is the alert running?`); b.disabled = false; b.textContent = '⚡ From AMS'; return; }
       /* score both directions on the same AMS data and keep the better one; the other stays one tap away */
       const both = {}, cand = {}; let n = [];
       for(const d of ['short','long']){ const y = JSON.parse(JSON.stringify({ ...x, dir:d })); const nn = amsApply(y, A); if(d==='short') n = nn; const sc = scrScore(y); both[d] = { total:Math.round(sc.total), cls:sc.cls, trend:sc.trend }; cand[d] = y; }
       const rank = d => (both[d].cls==='No trade' ? 0 : 1000) + both[d].total, best = rank('long') > rank('short') ? 'long' : 'short';
-      S.scrAmsA = { ...A, pair:x.pair }; S.scrEdit = { ...cand[best], amsBoth:both }; renderScorer();
+      S.scrAmsA = { ...A, pair:x.pair }; S.scrEdit = { ...cand[best], amsBoth:both, amsTried:x.pair }; renderScorer();
       toast(`AMS: ${best==='long' ? '▲ Long' : '▼ Short'} reads better (${both[best].total} · ${both[best].cls})` + (n.length ? ' · ' + n.join(' · ') : '')); }
-    catch(e){ console.warn(e); toast('AMS data not reachable: ' + e.message); b.disabled = false; b.textContent = '⚡ From AMS'; } };
+    catch(e){ console.warn(e); if(!quiet) toast('AMS data not reachable: ' + e.message); b.disabled = false; b.textContent = '⚡ From AMS'; } };
+  f.querySelector('#ssAms').onclick = () => amsRun(false);
+  /* new evaluations fill themselves from AMS (once per pair); saved ones are left as they were saved */
+  if(scrAuto() && !S.scrEdit.key && S.scrEdit.amsTried!==S.scrEdit.pair) amsRun(true);
   f.querySelectorAll('[data-ssdir]').forEach(b => b.onclick = () => { const x = scrRead(f, S.scrEdit), A = S.scrAmsA; x.dir = b.dataset.ssdir;
     if(A) amsApply(x, A); S.scrEdit = x; S.scrEdit.amsBoth = x.amsBoth; renderScorer(); });
   f.querySelector('#ssCancel').onclick = () => { S.scrEdit = null; renderScorer(); };
