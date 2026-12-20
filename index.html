@@ -7302,7 +7302,7 @@ function amsApply(x, A){
     if(z15 && z15.length >= 6) for(const [j, kind] of [[0, 'Supply'], [3, 'Demand']]){ if(z15[j]==null) continue; const tin = +z15[j + 2] || 0;
       info.zones.push({ tf:'15m', kind, lo:z15[j], hi:z15[j + 1], t:tin || null, fresh:!!tin && now - tin <= 16 * 9e5, mine:(kind==='Supply') === (want < 0), info:true }); }
   } else notes.push('no LTF data (AMS LTF)');
-  x.amsAt = { H:A.H?.at || null, L:A.L?.at || null }; x.amsInfo = info;
+  x.amsAt = { H:A.H?.at || null, L:A.L?.at || null }; x.amsInfo = info; x.amsPx = A.L?.c ?? A.H?.c ?? null;
   return notes;
 }
 const amsAge = at => { if(!at) return 'none'; const m = Math.round((Date.now() - Date.parse(at)) / 6e4); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
@@ -7341,6 +7341,8 @@ table{ width:100%; border-collapse:collapse; } th,td{ text-align:left; padding:5
 <div><h2>Gates</h2><table>${s.G.map(([t, st]) => `<tr><td class="${st==='ok' ? 'ok' : st==='fail' ? 'no' : 'wait'}">${st==='ok' ? '✓' : st==='fail' ? '✗' : '…'}</td><td>${esc(t)}</td></tr>`).join('')}</table></div></div>
 ${x.amsBoth ? `<h2>AMS read (both directions)</h2><table>${['short','long'].map(d => `<tr><td>${d==='long' ? '▲ Long' : '▼ Short'}${x.dir===d ? ' <b>(chosen)</b>' : ''}</td><td>${x.amsBoth[d].total}/100</td><td><span class="cls" style="background:${SCR_CLS[x.amsBoth[d].cls]}">${esc(x.amsBoth[d].cls)}</span></td><td>${x.amsBoth[d].trend==='counter' ? 'counter-trend' : 'pro-trend'}</td></tr>`).join('')}</table>` : ''}
 <h2>Score breakdown</h2><table>${parts.map(([t, v, mx]) => `<tr><td style="width:38%">${t}</td><td><div class="bar"><i style="width:${Math.max(0, Math.min(100, v / mx * 100))}%;${v < 0 ? 'background:#f23645' : ''}"></i></div></td><td style="width:60px;text-align:right"><b>${v}</b>/${mx}</td></tr>`).join('')}</table>
+${x.amsPx!=null ? `<h2>Price at the AMS read</h2><table><tr><th>Last price</th><td><b>${esc(String(x.amsPx))}</b> · HTF data ${esc(x.amsAt?.H ? amsWhen(Date.parse(x.amsAt.H)) : '–')} · LTF data ${esc(x.amsAt?.L ? amsWhen(Date.parse(x.amsAt.L)) : '–')}</td></tr></table>` : ''}
+${x.amsTg ? `<h2>AMS structural levels (${x.dir==='long' ? 'highs to break up' : 'lows to break down'})</h2><table><tr><th>TF</th>${SCR_ST.map(([, l]) => `<th>${l}</th>`).join('')}</tr>${SCR_TF.map(([t, l]) => `<tr><td>${l}</td>${SCR_ST.map(([st]) => `<td>${x.amsTg[t]?.[st]!=null ? esc(String(x.amsTg[t][st])) : '<span class="mu">not aligned</span>'}</td>`).join('')}</tr>`).join('')}</table>` : ''}
 <h2>1 · Targets</h2><table><tr><th>TF</th><th>Structural target</th><th>Same zone as main target</th></tr>
 ${SCR_TF.map(([t, l]) => `<tr><td>${l}</td><td>${esc(TG[x.tgt?.[t]?.s] || '–')}</td><td>${yes(x.tgt?.[t]?.ok)}</td></tr>`).join('')}</table>
 <h2>2 · HTF structure</h2><table><tr><th>TF</th>${SCR_ST.map(([, l]) => `<th>${l}</th><th>${pdl} phase</th>`).join('')}</tr>
