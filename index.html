@@ -2582,8 +2582,14 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .ss-lg{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px; }
   .ss-lc{ cursor:pointer; padding:12px 14px; } .ss-lc:hover{ outline:2px solid #9C27B0; }
   .ss-zc{ display:inline-block; margin:1px 6px 1px 0; color:var(--muted); } .ss-zc.in{ color:var(--ink); font-weight:600; }
-  .ss-ndb{ margin-top:8px; padding:7px 9px; border-radius:10px; background:var(--surface-2); } .ss-ndh{ display:flex; align-items:center; gap:6px; font-size:13px; margin-bottom:3px; }
-  .ss-nd{ font-size:12px; margin-top:2px; line-height:1.4; } .ss-nd.bad{ color:#F23645; font-weight:600; }
+  .ss-ndb{ margin-top:10px; padding:9px 11px; border-radius:12px; background:var(--surface-2); }
+  .ss-ndh{ display:flex; align-items:center; gap:7px; font-size:14px; } .ss-sc2{ margin-left:auto; font-weight:800; font-size:15px; }
+  .ss-ns{ margin-top:8px; } .ss-nh{ display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; } .ss-nh span{ color:var(--muted); font-weight:600; } .ss-nh.bad, .ss-nh.bad span{ color:#F23645; }
+  .ss-nl{ list-style:none; margin:4px 0 0; padding:0; display:grid; gap:2px; }
+  .ss-nl li{ display:flex; justify-content:space-between; gap:8px; font-size:12.5px; padding:3px 0 3px 10px; border-left:2px solid var(--line); }
+  .ss-nl li b{ color:#22AB94; font-weight:800; white-space:nowrap; } .ss-nl li i{ font-style:normal; }
+  .ss-nl.bad li{ border-left-color:#F23645; color:#F23645; font-weight:600; }
+  .ss-nm summary{ cursor:pointer; font-size:12px; color:var(--muted); font-weight:700; margin-top:3px; padding-left:10px; }
   .ss-lcl{ font-size:12.5px; margin-top:5px; } .ss-lcf{ color:#F23645; font-weight:600; }
   .ss-rest{ margin-top:10px; } .ss-rest summary{ cursor:pointer; font-weight:700; color:var(--muted); margin-bottom:8px; }
   .ss-lv{ color:var(--muted); font-size:11.5px; }
@@ -7394,14 +7400,20 @@ function scrNeeds(x){
   return { base, gates, up, margin:cur ? { cls:below ? below[0] : 'Skip', pts:Math.floor(base.total - cur[1]) + 1 } : null };
 }
 function scrNeedsHtml(x, label){
-  const N = scrNeeds(x), s = N.base, list = it => !it ? 'not reachable with the items left' : it.slice(0, 6).map(c => `${esc(c.label)} <b>+${c.gain}</b>`).join(' · ') + (it.length > 6 ? ` · <i>+${it.length - 6} more</i>` : '');
-  const rows = [];
-  if(N.gates.length) rows.push(`<div class="ss-nd bad">🚫 first: ${esc(N.gates.join(' · '))}</div>`);
+  const N = scrNeeds(x), s = N.base;
+  const rows = it => `<ul class="ss-nl">${it.map(c => `<li><span>${esc(c.label.replace(' ✍', ''))}${/✍/.test(c.label) ? ' <i title="you set it in the form">✍</i>' : ''}</span><b>+${c.gain}</b></li>`).join('')}</ul>`;
+  const step = u => { const it = u.items;
+    if(!it) return `<div class="ss-ns"><div class="ss-nh">→ ${scrBadge(u.cls)}<span>${u.gap} p · not reachable with what is left</span></div></div>`;
+    const head = it.slice(0, 4), more = it.slice(4);
+    return `<div class="ss-ns"><div class="ss-nh">→ ${scrBadge(u.cls)}<span>${u.gap} p to go</span></div>${rows(head)}${more.length ? `<details class="ss-nm"><summary>+${more.length} more</summary>${rows(more)}</details>` : ''}</div>`; };
   const next = N.up[0], top = N.up.find(u => u.cls==='A+');
-  if(next) rows.push(`<div class="ss-nd">→ <b>${next.cls}</b> needs ${next.gap} p: ${list(next.items)}</div>`);
-  if(top && top!==next) rows.push(`<div class="ss-nd">→ <b>A+</b> needs ${top.gap} p: ${list(top.items)}</div>`);
-  if(!N.gates.length && N.margin) rows.push(`<div class="ss-nd muted">↓ drops to ${N.margin.cls} if it loses ${N.margin.pts} p</div>`);
-  return `<div class="ss-ndb"><div class="ss-ndh"><b>${label}</b> ${Math.round(s.total)} ${scrBadge(s.cls)}</div>${rows.join('') || '<div class="ss-nd muted">top class, nothing missing</div>'}</div>`;
+  const parts = [];
+  if(N.gates.length) parts.push(`<div class="ss-ns"><div class="ss-nh bad">🚫 <span>Gates to pass first</span></div><ul class="ss-nl bad">${N.gates.map(g => `<li><span>${esc(g)}</span></li>`).join('')}</ul></div>`);
+  if(next) parts.push(step(next));
+  if(top && top!==next) parts.push(step(top));
+  if(!N.gates.length && N.margin) parts.push(`<div class="ss-nh muted" style="margin-top:6px">↓ <span>drops to ${esc(N.margin.cls)} if it loses ${N.margin.pts} p</span></div>`);
+  if(!parts.length) parts.push('<div class="ss-nh muted"><span>top class, nothing missing</span></div>');
+  return `<div class="ss-ndb"><div class="ss-ndh"><b class="ss-dir ${x.dir}">${label}</b><span class="ss-sc2 num">${Math.round(s.total)}</span>${scrBadge(s.cls)}</div>${parts.join('')}</div>`;
 }
 /* live cards: every pair the AMS export sent in the last 3 hours, read by itself, refreshed every minute while the page is open */
 async function scrLiveLoad(){
@@ -7422,15 +7434,14 @@ function scrLiveDraw(){
   if(!L.length){ box.innerHTML = `<div class="muted">No pair sent AMS data in the last 3 hours${S.scrLiveErr ? ' (' + esc(S.scrLiveErr) + ')' : ''}. The cards appear here by themselves once the alerts run.</div>`; return; }
   const act = L.filter(r => !['No trade','Skip'].includes(r.s.cls)), rest = L.filter(r => ['No trade','Skip'].includes(r.s.cls));
   const card = r => { const x = r.x, s = r.s, I = x.amsInfo || { liq:[], zones:[] }, other = r.cand[x.dir==='long' ? 'short' : 'long'];
-    const lq = I.liq.find(q => q.ok);
     return `<article class="card ss-lc" data-sslive="${esc(r.p)}"><div class="ss-ih"><b>${esc(r.p)}</b><span class="ss-dir ${x.dir}">${x.dir==='long' ? '▲ Long' : '▼ Short'}</span>
       <span class="ss-tr ${s.trend}">${s.trend==='counter' ? '↺ Counter' : '→ Pro'}</span><span class="ss-sc num">${Math.round(s.total)}</span>${scrBadge(s.cls)}</div>
-      <div class="ss-lcl">${lq ? `💧 ${esc(lq.tf)} ${lq.side} <b class="num">${esc(String(lq.lvl))}</b> taken ${esc(amsWhen(lq.t))}` : '💧 no valid sweep'}</div>
       ${scrNeedsHtml(x, x.dir==='long' ? '▲ Long' : '▼ Short')}
       ${scrNeedsHtml(other, x.dir==='long' ? '▼ Short' : '▲ Long')}
-      <div class="ss-lcl muted">data ${esc(amsAge(x.amsAt?.H || x.amsAt?.L))} · ✍ = you set it in the form</div></article>`; };
+      <div class="ss-lcl muted">AMS data ${esc(amsAge(x.amsAt?.H || x.amsAt?.L))}</div></article>`; };
   box.innerHTML = `${act.length ? `<div class="ss-lg">${act.map(card).join('')}</div>` : '<div class="muted" style="margin-bottom:8px">No active setup right now: every pair is blocked by a gate or scores under 45.</div>'}
     ${rest.length ? `<details class="ss-rest"><summary>Not active · ${rest.length}</summary><div class="ss-lg">${rest.map(card).join('')}</div></details>` : ''}`;
+  box.querySelectorAll('.ss-nm').forEach(d => d.addEventListener('click', e => e.stopPropagation()));
   box.querySelectorAll('[data-sslive]').forEach(c => c.onclick = () => { const r = S.scrLive.find(z => z.p===c.dataset.sslive); if(!r) return;
     S.scrAmsA = { ...r.A, pair:r.p }; S.scrEdit = { ...JSON.parse(JSON.stringify(r.x)), amsBoth:r.both, amsTried:r.p }; renderScorer(); window.scrollTo({ top:0 }); });
 }
