@@ -820,6 +820,7 @@ f_frP(bool useIns) =>
     // export (Daily Observer): every fractal break leaves a supply / demand zone = from the extreme that started the move
     // (highest high / lowest low since the broken fractal) to the furthest point of the move up to the break candle.
     // A zone lives until a candle closes beyond its far edge; it remembers the last time price traded inside it.
+    // Sent: the supply and the demand in control (nearest to price on each side), with the last time price was inside each.
     [xH, xL, xC] = f_hlc()
     var float[] zLo = array.new_float()
     var float[] zHi = array.new_float()
@@ -880,16 +881,17 @@ f_frP(bool useIns) =>
             else
                 if bar_index > zB.get(i) and xH >= lo and xL <= hi
                     zIn.set(i, time)
+                // in control: the nearest valid supply above price (or the one price is in) and the nearest valid demand below
+                // (a supply below price or a demand above it would already have been broken by a close)
                 int t = zIn.get(i)
-                if not na(t)
-                    if d < 0 and (na(sIn) or t > sIn)
-                        sLo := lo
-                        sHi := hi
-                        sIn := t
-                    if d > 0 and (na(dIn) or t > dIn)
-                        dLo := lo
-                        dHi := hi
-                        dIn := t
+                if d < 0 and (na(sLo) or lo < sLo)
+                    sLo := lo
+                    sHi := hi
+                    sIn := t
+                if d > 0 and (na(dHi) or hi > dHi)
+                    dLo := lo
+                    dHi := hi
+                    dIn := t
     [tr[1], prt[1], tgt[1], lk[1], lv[1], lt[1], sLo[1], sHi[1], sIn[1], dLo[1], dHi[1], dIn[1]]
 f_inP(int len, string cf, bool prot) =>
     [bu, uL, uT, chU, bd, dL, dT, chD, t, tr, prt, tgt, lk, lv, lt, prtT, tgtT] = f_in(len, cf, prot)
