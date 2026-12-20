@@ -2588,6 +2588,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .ss-nl{ list-style:none; margin:4px 0 0; padding:0; display:grid; gap:2px; }
   .ss-nl li{ display:flex; justify-content:space-between; gap:8px; font-size:12.5px; padding:3px 0 3px 10px; border-left:2px solid var(--line); }
   .ss-nl li b{ color:#22AB94; font-weight:800; white-space:nowrap; } .ss-nl li i{ font-style:normal; }
+  .ss-nl.dn li{ border-left-color:#FF9800; } .ss-nl.dn li b{ color:#F23645; }
   .ss-nl.bad li{ border-left-color:#F23645; color:#F23645; font-weight:600; }
   .ss-nm summary{ cursor:pointer; font-size:12px; color:var(--muted); font-weight:700; margin-top:3px; padding-left:10px; }
   .ss-lcl{ font-size:12.5px; margin-top:5px; } .ss-lcf{ color:#F23645; font-weight:600; }
@@ -7394,10 +7395,26 @@ function scrNeeds(x){
       for(const [label, fn] of cands(y)){ const z = JSON.parse(JSON.stringify(y)); fn(z); const zs = scrScore(z), g = zs.un - sc.un; if(g > 0.4 && (!best || g > best.g)) best = { label, z, zs, g }; }
       if(!best) return null; out.push({ label:best.label, gain:Math.round(best.g) }); y = best.z; sc = best.zs; }
     return sc.total >= goal ? out : null; };
+  /* what could take points away: things earned now that the market can undo */
+  const opp = want==='bear' ? 'bullish' : 'bearish', oppD = want==='bear' ? 'bull' : 'bear';
+  const risks = y => { const C = [];
+    for(const [t] of SCR_TF) for(const [st] of SCR_ST) if(y.htf[t][st]?.dir===want) C.push([`${TFL[t]} ${STL[st]} turns ${opp}`, z => { z.htf[t][st].dir = oppD; z.htf[t][st].pv = ''; }]);
+    if(y.liq && y.liq!=='none') C.push(['the sweep fails (close back beyond the level)', z => { z.liq = 'none'; }]);
+    for(const [t, l] of SCR_SD) if(scrSd(y)[t]) C.push([`${l} ${x.dir==='long' ? 'demand' : 'supply'} broken / left`, z => { z.sd = { ...scrSd(z), [t]:false }; }]);
+    for(const [t] of SCR_TF) if(y.tun?.[t]) C.push([`${TFL[t]} tunnel flips`, z => { z.tun[t] = false; }]);
+    for(const [k, l, ss] of SCR_LTF) for(const st of ss) if(y.ltf?.[k]?.[st]) C.push([`${l.split(' ')[0]} ${STL[st]} turns ${opp}`, z => { z.ltf[k] = { ...(z.ltf[k] || {}), [st]:false }; }]);
+    return C; };
+  /* every single event on its own: how many points it costs, whether it alone drops the class, or kills the setup (a gate) */
+  const kill = [], drop = goal => { const out = [];
+    for(const [label, fn] of risks(x)){ const z = JSON.parse(JSON.stringify(x)); fn(z); const zs = scrScore(z);
+      if(zs.cls==='No trade'){ kill.push(label); continue; }
+      const g = base.un - zs.un; if(g > 0.4) out.push({ label, gain:-Math.round(g), alone:zs.total < goal }); }
+    return out.sort((p, q) => (q.alone - p.alone) || (p.gain - q.gain)); };
   const gates = base.G.filter(g => g[1]==='fail').map(g => g[0].split(' (')[0]);
+  const curT = SCR_TH.find(([, v]) => base.total >= v), downItems = !gates.length ? drop(curT ? curT[1] : 0) : null;
   const up = SCR_TH.filter(([, v]) => v > base.total).reverse().map(([cls, v]) => ({ cls, gap:Math.ceil(v - base.total), items:reach(v) }));
   const cur = SCR_TH.find(([, v]) => base.total >= v), below = cur ? SCR_TH[SCR_TH.indexOf(cur) + 1] : null;
-  return { base, gates, up, margin:cur ? { cls:below ? below[0] : 'Skip', pts:Math.floor(base.total - cur[1]) + 1 } : null };
+  return { base, gates, up, margin:cur ? { cls:below ? below[0] : 'Skip', pts:Math.floor(base.total - cur[1]) + 1, items:downItems } : null, kill };
 }
 function scrNeedsHtml(x, label){
   const N = scrNeeds(x), s = N.base;
@@ -7411,7 +7428,10 @@ function scrNeedsHtml(x, label){
   if(N.gates.length) parts.push(`<div class="ss-ns"><div class="ss-nh bad">🚫 <span>Gates to pass first</span></div><ul class="ss-nl bad">${N.gates.map(g => `<li><span>${esc(g)}</span></li>`).join('')}</ul></div>`);
   if(next) parts.push(step(next));
   if(top && top!==next) parts.push(step(top));
-  if(!N.gates.length && N.margin) parts.push(`<div class="ss-nh muted" style="margin-top:6px">↓ <span>drops to ${esc(N.margin.cls)} if it loses ${N.margin.pts} p</span></div>`);
+  if(!N.gates.length && N.margin){ const it = N.margin.items || [], head = it.slice(0, 4), more = it.slice(4);
+    const rowsD = L => `<ul class="ss-nl dn">${L.map(c => `<li><span>${esc(c.label)}${c.alone ? ' <i title="enough on its own">⚠</i>' : ''}</span><b>${c.gain}</b></li>`).join('')}</ul>`;
+    parts.push(`<div class="ss-ns"><div class="ss-nh">↓ ${scrBadge(N.margin.cls)}<span>if it loses ${N.margin.pts} p</span></div>${it.length ? rowsD(head) + (more.length ? `<details class="ss-nm"><summary>+${more.length} more</summary>${rowsD(more)}</details>` : '') : ''}</div>`); }
+  if(!N.gates.length && N.kill.length) parts.push(`<div class="ss-ns"><div class="ss-nh bad">🚫 <span>No trade at once if</span></div><ul class="ss-nl bad">${N.kill.map(k => `<li><span>${esc(k)}</span></li>`).join('')}</ul></div>`);
   if(!parts.length) parts.push('<div class="ss-nh muted"><span>top class, nothing missing</span></div>');
   return `<div class="ss-ndb"><div class="ss-ndh"><b class="ss-dir ${x.dir}">${label}</b><span class="ss-sc2 num">${Math.round(s.total)}</span>${scrBadge(s.cls)}</div>${parts.join('')}</div>`;
 }
