@@ -2582,6 +2582,8 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){naviga
   .ss-lg{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px; }
   .ss-lc{ cursor:pointer; padding:12px 14px; } .ss-lc:hover{ outline:2px solid #9C27B0; }
   .ss-zc{ display:inline-block; margin:1px 6px 1px 0; color:var(--muted); } .ss-zc.in{ color:var(--ink); font-weight:600; }
+  .ss-ndb{ margin-top:8px; padding:7px 9px; border-radius:10px; background:var(--surface-2); } .ss-ndh{ display:flex; align-items:center; gap:6px; font-size:13px; margin-bottom:3px; }
+  .ss-nd{ font-size:12px; margin-top:2px; line-height:1.4; } .ss-nd.bad{ color:#F23645; font-weight:600; }
   .ss-lcl{ font-size:12.5px; margin-top:5px; } .ss-lcf{ color:#F23645; font-weight:600; }
   .ss-rest{ margin-top:10px; } .ss-rest summary{ cursor:pointer; font-weight:700; color:var(--muted); margin-bottom:8px; }
   .ss-lv{ color:var(--muted); font-size:11.5px; }
@@ -7140,7 +7142,7 @@ function scrScore(x){
   for(const [k, , ss] of SCR_LTF) for(const s of ss) if(x.ltf?.[k]?.[s]) P.ltf += SCR_W.ltf[k][s] || 0;
   P.ltf = Math.min(P.ltf, 10);
   P.tgt = SCR_W.tgt[SCR_TF.filter(([t]) => x.tgt?.[t]?.ok).length];
-  const raw = Math.max(0, Object.values(P).reduce((a, b) => a + b, 0)), mult = trend==='counter' ? SCR_W.counter : 1, total = Math.round(raw * mult * 10) / 10;
+  const sum = Object.values(P).reduce((a, b) => a + b, 0), raw = Math.max(0, sum), mult = trend==='counter' ? SCR_W.counter : 1, total = Math.round(raw * mult * 10) / 10, un = sum * mult;
   const e = parseFloat(x.entry), sl = parseFloat(x.sl), tp = parseFloat(x.tp), S_ = x.dir==='long' ? 1 : -1;
   const risk = (e - sl) * S_, rew = (tp - e) * S_, r = [e, sl, tp].every(Number.isFinite) && risk > 0 && rew > 0 ? rew / risk : null;
   const sw = t => x.htf?.[t]?.sw?.dir, bad = sw('d') && sw('4h') && sw('d')!==want && sw('4h')!==want;
@@ -7155,7 +7157,7 @@ function scrScore(x){
   ];
   const fail = G.some(g => g[1]==='fail');
   const cls = fail ? 'No trade' : total >= 75 ? 'A+' : total >= 60 ? 'A' : total >= 45 ? 'B' : 'Skip';
-  return { P, total, raw, mult, trend, r, G, cls };
+  return { P, total, raw, mult, trend, r, G, cls, un };
 }
 const SCR_CLS = { 'A+':'#22AB94', A:'#2962FF', B:'#FF9800', Skip:'#787B86', 'No trade':'#F23645' };
 const scrBadge = c => `<span class="ss-cls" style="background:${SCR_CLS[c]}">${esc(c)}</span>`;
@@ -7365,6 +7367,42 @@ function amsBest(x, A){
   const rank = d => (both[d].cls==='No trade' ? 0 : 1000) + both[d].total, best = rank('long') > rank('short') ? 'long' : 'short';
   return { both, cand, best, n };
 }
+/* what a setup needs to move up a class: every missing item is tried on a copy and scored, the biggest gains are picked until the gap closes */
+const SCR_TH = [['A+', 75], ['A', 60], ['B', 45]];
+function scrNeeds(x){
+  const base = scrScore(x), want = x.dir==='long' ? 'bull' : 'bear', pdl = x.dir==='long' ? 'discount' : 'premium', TFL = { d:'D', '4h':'4H', '1h':'1H' }, STL = { sw:'swing', in:'internal', fr:'fractal' };
+  /* the items still missing in state y, each as a change to apply */
+  const cands = y => { const C = [];
+    for(const [t] of SCR_TF) for(const [st] of SCR_ST){ const c = y.htf[t][st] || {};
+      if(c.dir!==want) C.push([`${TFL[t]} ${STL[st]} ${want==='bear' ? 'bearish' : 'bullish'}`, z => { z.htf[t][st].dir = want; }]);
+      else if(scrPv(c)!=='yes') C.push([`${TFL[t]} ${STL[st]} into ${pdl}`, z => { z.htf[t][st].pv = 'yes'; }]); }
+    for(const [k, l] of [['major','major / Daily liquidity'],['4h','4H liquidity'],['1h','1H liquidity']]) if((SCR_W.liq[k] || 0) > (SCR_W.liq[y.liq] || 0)) C.push([`${l} taken`, z => { z.liq = k; }]);
+    for(const [t, l] of SCR_SD) if(!scrSd(y)[t]) C.push([`${l} ${x.dir==='long' ? 'demand' : 'supply'} reached`, z => { z.sd = { ...scrSd(z), [t]:true }; }]);
+    for(const [t] of SCR_TF) if(!y.tun?.[t]) C.push([`${TFL[t]} tunnel aligned`, z => { z.tun[t] = true; }]);
+    for(const [k, l, ss] of SCR_LTF) for(const st of ss) if(!y.ltf?.[k]?.[st]) C.push([`${l.split(' ')[0]} ${STL[st]} break`, z => { z.ltf[k] = { ...(z.ltf[k] || {}), [st]:true }; }]);
+    for(const [t] of SCR_TF) if(!y.tgt?.[t]?.ok) C.push([`${TFL[t]} target in the main zone ✍`, z => { z.tgt[t] = { ...(z.tgt[t] || {}), ok:true }; }]);
+    return C; };
+  /* greedy, step by step on the evolving copy: the item that adds most now (interactions such as trend type are scored, not guessed) */
+  const reach = goal => { let y = JSON.parse(JSON.stringify(x)), sc = scrScore(y); const out = [];
+    for(let n = 0; n < 25 && sc.total < goal; n++){ let best = null;
+      for(const [label, fn] of cands(y)){ const z = JSON.parse(JSON.stringify(y)); fn(z); const zs = scrScore(z), g = zs.un - sc.un; if(g > 0.4 && (!best || g > best.g)) best = { label, z, zs, g }; }
+      if(!best) return null; out.push({ label:best.label, gain:Math.round(best.g) }); y = best.z; sc = best.zs; }
+    return sc.total >= goal ? out : null; };
+  const gates = base.G.filter(g => g[1]==='fail').map(g => g[0].split(' (')[0]);
+  const up = SCR_TH.filter(([, v]) => v > base.total).reverse().map(([cls, v]) => ({ cls, gap:Math.ceil(v - base.total), items:reach(v) }));
+  const cur = SCR_TH.find(([, v]) => base.total >= v), below = cur ? SCR_TH[SCR_TH.indexOf(cur) + 1] : null;
+  return { base, gates, up, margin:cur ? { cls:below ? below[0] : 'Skip', pts:Math.floor(base.total - cur[1]) + 1 } : null };
+}
+function scrNeedsHtml(x, label){
+  const N = scrNeeds(x), s = N.base, list = it => it ? it.map(c => `${esc(c.label)} <b>+${c.gain}</b>${c.manual ? ' ✍' : ''}`).join(' · ') : 'not reachable with the items left';
+  const rows = [];
+  if(N.gates.length) rows.push(`<div class="ss-nd bad">🚫 first: ${esc(N.gates.join(' · '))}</div>`);
+  const next = N.up[0], top = N.up.find(u => u.cls==='A+');
+  if(next) rows.push(`<div class="ss-nd">→ <b>${next.cls}</b> needs ${next.gap} p: ${list(next.items)}</div>`);
+  if(top && top!==next) rows.push(`<div class="ss-nd">→ <b>A+</b> needs ${top.gap} p: ${list(top.items)}</div>`);
+  if(!N.gates.length && N.margin) rows.push(`<div class="ss-nd muted">↓ drops to ${N.margin.cls} if it loses ${N.margin.pts} p</div>`);
+  return `<div class="ss-ndb"><div class="ss-ndh"><b>${label}</b> ${Math.round(s.total)} ${scrBadge(s.cls)}</div>${rows.join('') || '<div class="ss-nd muted">top class, nothing missing</div>'}</div>`;
+}
 /* live cards: every pair the AMS export sent in the last 3 hours, read by itself, refreshed every minute while the page is open */
 async function scrLiveLoad(){
   const box = document.getElementById('ssLive2'); if(!box) return;
@@ -7383,14 +7421,14 @@ function scrLiveDraw(){
   const L = S.scrLive; if(!L){ box.innerHTML = '<div class="muted">Reading AMS…</div>'; return; }
   if(!L.length){ box.innerHTML = `<div class="muted">No pair sent AMS data in the last 3 hours${S.scrLiveErr ? ' (' + esc(S.scrLiveErr) + ')' : ''}. The cards appear here by themselves once the alerts run.</div>`; return; }
   const act = L.filter(r => !['No trade','Skip'].includes(r.s.cls)), rest = L.filter(r => ['No trade','Skip'].includes(r.s.cls));
-  const card = r => { const x = r.x, s = r.s, I = x.amsInfo || { liq:[], zones:[] }, fail = s.G.filter(g => g[1]==='fail').map(g => g[0].split(' (')[0]);
+  const card = r => { const x = r.x, s = r.s, I = x.amsInfo || { liq:[], zones:[] }, other = r.cand[x.dir==='long' ? 'short' : 'long'];
     const lq = I.liq.find(q => q.ok);
     return `<article class="card ss-lc" data-sslive="${esc(r.p)}"><div class="ss-ih"><b>${esc(r.p)}</b><span class="ss-dir ${x.dir}">${x.dir==='long' ? '▲ Long' : '▼ Short'}</span>
       <span class="ss-tr ${s.trend}">${s.trend==='counter' ? '↺ Counter' : '→ Pro'}</span><span class="ss-sc num">${Math.round(s.total)}</span>${scrBadge(s.cls)}</div>
       <div class="ss-lcl">${lq ? `💧 ${esc(lq.tf)} ${lq.side} <b class="num">${esc(String(lq.lvl))}</b> taken ${esc(amsWhen(lq.t))}` : '💧 no valid sweep'}</div>
-      ${['Supply','Demand'].map(k => { const zs = I.zones.filter(z => z.kind===k); return zs.length ? `<div class="ss-lcl">${k==='Supply' ? '🟥' : '🟩'} ${zs.map(z => `<span class="ss-zc ${z.fresh ? 'in' : ''}">${esc(z.tf)} <b class="num">${esc(String(z.lo))}–${esc(String(z.hi))}</b>${z.fresh ? ' ●' : ''}</span>`).join(' ')}</div>` : ''; }).join('')}
-      ${fail.length ? `<div class="ss-lcl ss-lcf">✗ ${esc(fail.join(' · '))}</div>` : ''}
-      <div class="ss-lcl muted">other side: ${x.dir==='long' ? '▼ Short' : '▲ Long'} ${r.both[x.dir==='long' ? 'short' : 'long'].total} · ${esc(r.both[x.dir==='long' ? 'short' : 'long'].cls)} · data ${esc(amsAge(x.amsAt?.H || x.amsAt?.L))}</div></article>`; };
+      ${scrNeedsHtml(x, x.dir==='long' ? '▲ Long' : '▼ Short')}
+      ${scrNeedsHtml(other, x.dir==='long' ? '▼ Short' : '▲ Long')}
+      <div class="ss-lcl muted">data ${esc(amsAge(x.amsAt?.H || x.amsAt?.L))} · ✍ = you set it in the form</div></article>`; };
   box.innerHTML = `${act.length ? `<div class="ss-lg">${act.map(card).join('')}</div>` : '<div class="muted" style="margin-bottom:8px">No active setup right now: every pair is blocked by a gate or scores under 45.</div>'}
     ${rest.length ? `<details class="ss-rest"><summary>Not active · ${rest.length}</summary><div class="ss-lg">${rest.map(card).join('')}</div></details>` : ''}`;
   box.querySelectorAll('[data-sslive]').forEach(c => c.onclick = () => { const r = S.scrLive.find(z => z.p===c.dataset.sslive); if(!r) return;
