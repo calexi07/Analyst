@@ -7441,7 +7441,7 @@ function scrNeedsHtml(x, label){
 async function scrLiveLoad(){
   const box = document.getElementById('ssLive2'); if(!box) return;
   try{
-    const { data, error } = await sb.from('aa_events').select('pair,bar_time').eq('ev', 'bar').eq('info->st->>ams', '1').gte('bar_time', new Date(Date.now() - 3*36e5).toISOString()).order('bar_time', { ascending:false }).limit(3000);
+    const { data, error } = await sb.from('aa_events').select('pair').eq('ev', 'bar').gte('bar_time', new Date(Date.now() - 3*36e5).toISOString()).order('bar_time', { ascending:false }).limit(3000);
     if(error) throw new Error(error.message);
     const pairs = [...new Set((data || []).map(r => r.pair))];
     const rows = await Promise.all(pairs.map(async p => { const A = await amsLoad(p); if(!A.H && !A.L) return null;
@@ -7473,7 +7473,7 @@ function renderScorer(){
       <div class="flex items-center gap-2 ml-auto"><label class="muted" style="font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px;margin-right:8px"><input type="checkbox" id="ssAuto" ${scrAuto() ? 'checked' : ''}> Auto AMS</label><label class="muted" style="font-size:13px;font-weight:600">Min R <input id="ssMinR" type="number" step="0.5" min="0" value="${scrMinR()}" style="width:64px"></label>
         ${ed ? '' : '<button class="btn btn-primary" id="ssNew">＋ Rate a setup</button>'}</div></div>
     ${ed ? `<section class="card mb-4">${scrForm(ed)}</section>` : ''}
-    <section class="mb-4"><h3 class="ss-h3">⚡ Live from AMS <span class="muted" style="font-size:12px;font-weight:600">· updates every minute · tap a card to open it</span></h3><div id="ssLive2"></div></section>
+    <section class="mb-4"><h3 class="ss-h3">⚡ Live from AMS <span class="muted" style="font-size:12px;font-weight:600">· updates every 3 minutes · tap a card to open it</span></h3><div id="ssLive2"></div></section>
     <section class="card mb-4"><h3 class="ss-h3">Saved · by class</h3>${scrStats(all)}</section>
     <section class="ss-list">${all.length ? all.map(x => { const s = scrScore(x), o = SCR_OUT[x.out] || SCR_OUT.pending;
       return `<article class="card ss-item" data-ssk="${esc(x.key)}"><div class="ss-ih"><b>${esc(x.pair)}</b><span class="ss-dir ${x.dir}">${x.dir==='long' ? '▲ Long' : '▼ Short'}</span>
@@ -7481,8 +7481,8 @@ function renderScorer(){
         <span class="ss-out" style="color:${o[1]}">${o[0]}${x.r!=='' && x.r!=null && ['W','L','BE'].includes(x.out) ? ' · ' + esc(x.r) + 'R' : ''}</span></div>
         <div class="ss-gl">${s.G.map(([t, st]) => `<span class="ss-gp ${st}" title="${esc(t)}">${st==='ok' ? '✓' : st==='fail' ? '✗' : '…'} ${esc(t.split(' (')[0])}</span>`).join('')}</div>
         ${x.note ? `<div class="ss-note">${esc(x.note)}</div>` : ''}<div class="ss-ia"><span class="muted">${Object.keys(x.imgs || {}).length} chart${Object.keys(x.imgs || {}).length===1 ? '' : 's'}</span><button type="button" class="btn" data-sspdf="${esc(x.key)}">📄 PDF</button></div></article>`; }).join('') : '<div class="card muted">No rated setups yet. Tap “Rate a setup”.</div>'}</section>`;
-  scrLiveDraw(); if(!S.scrLive || Date.now() - (S.scrLiveAt || 0) > 55e3){ S.scrLiveAt = Date.now(); scrLiveLoad(); }
-  clearInterval(S.scrTimer); S.scrTimer = setInterval(() => { if(S.view!=='scorer'){ clearInterval(S.scrTimer); return; } S.scrLiveAt = Date.now(); scrLiveLoad(); }, 60e3);
+  scrLiveDraw(); if(!S.scrLive || Date.now() - (S.scrLiveAt || 0) > 170e3){ S.scrLiveAt = Date.now(); scrLiveLoad(); }
+  clearInterval(S.scrTimer); S.scrTimer = setInterval(() => { if(S.view!=='scorer'){ clearInterval(S.scrTimer); return; } if(document.hidden) return; S.scrLiveAt = Date.now(); scrLiveLoad(); }, 180e3);   /* every 3 min, never in a hidden tab (Supabase disk IO) */
   m.querySelector('#ssAuto').onchange = async e => { await saveSettingKey('scr_cfg', { ...(S.settings.scr_cfg || {}), autoAms:e.target.checked }); toast(e.target.checked ? 'New evaluations fill themselves from AMS' : 'AMS only when you tap ⚡'); };
   m.querySelector('#ssMinR').onchange = async e => { await saveSettingKey('scr_cfg', { ...(S.settings.scr_cfg || {}), minR:+e.target.value || 0 }); renderScorer(); };
   m.querySelector('#ssNew')?.addEventListener('click', () => { S.scrEdit = scrBlank(); renderScorer(); window.scrollTo({ top:0 }); });

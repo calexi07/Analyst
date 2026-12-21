@@ -1342,6 +1342,7 @@ bool liqSell = liqSd != "Buyside only"
 string G10 = "Export · Daily Observer"
 bool exOn = input.bool(false, "Send the state to Daily Observer", group = G10, tooltip = "Fills the Setup score page automatically. Create ONE alert on this indicator: condition 'Any alert() function call', webhook = the aa-event URL with your key, message: leave it empty. Sends at a candle close when a structure, zone or liquidity changed, and every N minutes anyway.")
 int  exHb = input.int(60, "Send at least every (minutes)", minval = 5, maxval = 1440, group = G10)
+int  exMin = input.int(5, "…but not more often than every (minutes)", minval = 1, maxval = 240, group = G10, tooltip = "Changes inside this window wait for the next send. Keeps the Supabase database light (1m charts change almost every minute).")
 bool qD = liqOn and liqD and timeframe.in_seconds(TFA) >= chSec
 bool q4 = liqOn and liq4 and timeframe.in_seconds(TFB) >= chSec
 bool q1 = liqOn and liq1 and timeframe.in_seconds(TFC) >= chSec
@@ -1460,7 +1461,7 @@ var int exLastT = 0
 var bool exRt = false
 if exOn and barstate.isconfirmed
     string exSt = "{\"ams\":1,\"ed\":\"L\",\"x\":{" + exJD + "," + exJ4 + "," + exJ1 + "," + exJM + "}}"
-    if exSt != exLast or time_close - exLastT >= exHb * 60000 or (barstate.isrealtime and not exRt)
+    if (exSt != exLast and time_close - exLastT >= exMin * 60000) or time_close - exLastT >= exHb * 60000 or (barstate.isrealtime and not exRt)
         exRt := barstate.isrealtime
         exLast := exSt
         exLastT := time_close
