@@ -7459,7 +7459,6 @@ function scrLiveDraw(){
     return `<article class="card ss-lc" data-sslive="${esc(r.p)}"><div class="ss-ih"><b>${esc(r.p)}</b><span class="ss-dir ${x.dir}">${x.dir==='long' ? '▲ Long' : '▼ Short'}</span>
       <span class="ss-tr ${s.trend}">${s.trend==='counter' ? '↺ Counter' : '→ Pro'}</span><span class="ss-sc num">${Math.round(s.total)}</span>${scrBadge(s.cls)}</div>
       ${scrNeedsHtml(x, x.dir==='long' ? '▲ Long' : '▼ Short')}
-      ${scrNeedsHtml(other, x.dir==='long' ? '▼ Short' : '▲ Long')}
       <div class="ss-lcl muted">AMS data ${esc(amsAge(x.amsAt?.H || x.amsAt?.L))}</div></article>`; };
   box.innerHTML = `${act.length ? `<div class="ss-lg">${act.map(card).join('')}</div>` : '<div class="muted" style="margin-bottom:8px">No active setup right now: every pair is blocked by a gate or scores under 45.</div>'}
     ${rest.length ? `<details class="ss-rest"><summary>Not active · ${rest.length}</summary><div class="ss-lg">${rest.map(card).join('')}</div></details>` : ''}`;
