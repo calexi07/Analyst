@@ -20,7 +20,7 @@ fn root() -> Result<PathBuf, String> {
         .or_else(dirs::home_dir)
         .ok_or("Nu găsesc folderul Documente")?;
     let r = docs.join(ROOT_NAME);
-    fs::create_dir_all(&r).map_err(err)?;
+    retry(|| fs::create_dir_all(&r)).map_err(|e| ctx("Nu pot crea folderul", &r, e))?;
     Ok(r)
 }
 
@@ -53,10 +53,38 @@ fn rel_of(root: &Path, p: &Path) -> String {
         .replace('\\', "/")
 }
 
+/// Windows: antivirus / OneDrive / indexer can hold a just-written file for a moment,
+/// which makes rename fail with "Access is denied". Retry a few times before giving up.
+fn retry<T>(mut f: impl FnMut() -> std::io::Result<T>) -> std::io::Result<T> {
+    let mut last = None;
+    for i in 0..15 {
+        match f() {
+            Ok(v) => return Ok(v),
+            Err(e) => {
+                last = Some(e);
+                std::thread::sleep(std::time::Duration::from_millis(40 + 30 * i));
+            }
+        }
+    }
+    Err(last.unwrap())
+}
+
+fn ctx(op: &str, p: &Path, e: std::io::Error) -> String {
+    format!("{} „{}”: {}", op, p.display(), e)
+}
+
 fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
     let tmp = path.with_extension("tmp");
-    fs::write(&tmp, bytes).map_err(err)?;
-    fs::rename(&tmp, path).map_err(err)
+    retry(|| fs::write(&tmp, bytes)).map_err(|e| ctx("Nu pot scrie", &tmp, e))?;
+    match retry(|| fs::rename(&tmp, path)) {
+        Ok(()) => Ok(()),
+        Err(_) => {
+            // Fallback: write the file in place, then drop the temp copy.
+            retry(|| fs::write(path, bytes)).map_err(|e| ctx("Nu pot scrie", path, e))?;
+            let _ = fs::remove_file(&tmp);
+            Ok(())
+        }
+    }
 }
 
 fn remove_empty_parents(root: &Path, mut p: PathBuf) {
@@ -133,14 +161,15 @@ fn save_sheet(sheet: Value) -> Result<Value, String> {
             if target.exists() {
                 return Err(format!("Există deja un folder {}", rel_of(&r, &target)));
             }
-            fs::create_dir_all(target.parent().unwrap()).map_err(err)?;
-            fs::rename(&old, &target).map_err(err)?;
+            let parent = target.parent().unwrap();
+            retry(|| fs::create_dir_all(parent)).map_err(|e| ctx("Nu pot crea folderul", parent, e))?;
+            retry(|| fs::rename(&old, &target)).map_err(|e| ctx("Nu pot muta folderul", &old, e))?;
             if let Some(parent) = old.parent() {
                 remove_empty_parents(&r, parent.to_path_buf());
             }
         }
     }
-    fs::create_dir_all(&target).map_err(err)?;
+    retry(|| fs::create_dir_all(&target)).map_err(|e| ctx("Nu pot crea folderul", &target, e))?;
     let txt = serde_json::to_string_pretty(&v).map_err(err)?;
     write_atomic(&target.join(SHEET_FILE), txt.as_bytes())?;
     Ok(json!({ "_dir": rel_of(&r, &target) }))
@@ -151,7 +180,7 @@ fn save_sheet(sheet: Value) -> Result<Value, String> {
 fn save_image(dir: String, name: String, ext: String, data: String) -> Result<String, String> {
     let r = root()?;
     let folder = resolve(&r, &dir)?;
-    fs::create_dir_all(&folder).map_err(err)?;
+    retry(|| fs::create_dir_all(&folder)).map_err(|e| ctx("Nu pot crea folderul", &folder, e))?;
     let ext = match safe(&ext.to_lowercase()).as_str() {
         "jpg" | "jpeg" => "jpg",
         "webp" => "webp",
@@ -206,7 +235,7 @@ fn trash_sheet(dir: String) -> Result<String, String> {
         src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()
     );
     let dst = bin.join(name);
-    fs::rename(&src, &dst).map_err(err)?;
+    retry(|| fs::rename(&src, &dst)).map_err(|e| ctx("Nu pot muta în coș", &src, e))?;
     if let Some(parent) = src.parent() {
         remove_empty_parents(&r, parent.to_path_buf());
     }
