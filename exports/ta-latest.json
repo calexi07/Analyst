@@ -1,31 +1,31 @@
 {
  "format": "bias-engine-ta",
  "version": 1,
- "generated_at": "2026-12-27T21:32:56.240Z",
+ "generated_at": "2026-12-28T02:16:22.871Z",
  "fundamentals": "2026-W52 FINAL",
  "source": "Yahoo Finance hourly bars (FX PAIR=X, gold GC=F futures), regrouped into New-York-close daily and 4-hour bars. Levels can differ by a few pips from your broker.",
  "note": "Technical context compared with the fundamental bias. Price never changes a fundamental score. Not a trade signal.",
  "counts": {
-  "aligned": 5,
-  "pullback": 6,
-  "turning": 5,
-  "conflict": 0,
+  "aligned": 4,
+  "pullback": 7,
+  "turning": 4,
+  "conflict": 1,
   "two-sided": 13
  },
  "pairs": {
   "EURUSD": {
    "pair": "EURUSD",
-   "price": 1.07043,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 1.06918,
+   "price_time": "2026-12-28T02:15:46.000Z",
    "bias": "bearish",
    "conviction": "low",
    "gap": -4,
    "status": "aligned",
    "headline": "Price agrees with the bearish bias: D1 and H4 structure both point down.",
    "detail": [
-    "Nearest H4 supply on the bias side: 1.07296–1.07481 (fresh), 0.4 ATR away.",
-    "Resting liquidity: above 1.07158 (previous day high); below 1.06975 (previous day low).",
-    "Location: discount of the 3-month range (5%).",
+    "Nearest H4 supply on the bias side: 1.07296–1.07481 (fresh), 0.6 ATR away.",
+    "Resting liquidity: above 1.07158 (previous day high); below 1.06667 (previous week low).",
+    "Location: discount of the 3-month range (4%).",
     "The price read turns against the bias on a daily close above 1.09004 (last D1 swing)."
    ],
    "d1": {
@@ -48,16 +48,16 @@
      "level": 1.06781,
      "at": "2026-12-23T10:00:00.000Z"
     },
-    "atr": 0.0016
+    "atr": 0.00165
    },
    "h1": {
-    "structure": "up",
-    "trend": "range",
+    "structure": "down",
+    "trend": "up",
     "last": {
-     "type": "BOS",
-     "dir": "up",
-     "level": 1.07135,
-     "at": "2026-12-25T07:00:00.000Z"
+     "type": "CHoCH",
+     "dir": "down",
+     "level": 1.06975,
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "zones": {
@@ -66,7 +66,7 @@
       "tf": "H4",
       "lo": 1.06769,
       "hi": 1.06906,
-      "status": "fresh"
+      "status": "tested"
      },
      {
       "tf": "H4",
@@ -95,17 +95,17 @@
     "above": {
      "level": 1.07158,
      "name": "previous day high",
-     "atr": 0.19
+     "atr": 0.4
     },
     "below": {
-     "level": 1.06975,
-     "name": "previous day low",
-     "atr": 0.11
+     "level": 1.06667,
+     "name": "previous week low",
+     "atr": 0.42
     },
     "last_sweep": null
    },
    "location": {
-    "pct": 5,
+    "pct": 4,
     "label": "discount",
     "hi": 1.14129,
     "lo": 1.06655
@@ -114,17 +114,19 @@
   },
   "GBPUSD": {
    "pair": "GBPUSD",
-   "price": 1.27964,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 1.27714,
+   "price_time": "2026-12-28T02:15:46.000Z",
    "bias": "bearish",
    "conviction": "medium",
    "gap": -5,
    "status": "aligned",
    "headline": "Price agrees with the bearish bias: D1 and H4 structure both point down.",
    "detail": [
-    "Nearest D1 supply on the bias side: 1.29052–1.29734 (fresh), 1.6 ATR away.",
-    "Resting liquidity: above 1.27998 (previous day high); below 1.2772 (previous day low).",
-    "Location: discount of the 3-month range (10%).",
+    "Price is inside a H4 demand zone 1.2767–1.27732 (tested).",
+    "Nearest D1 supply on the bias side: 1.29052–1.29734 (fresh), 1.9 ATR away.",
+    "Latest sweep: sell-side liquidity (previous day low 1.2772) taken and rejected on H1.",
+    "Resting liquidity: above 1.27998 (previous day high); below 1.27617 (equal lows (2)).",
+    "Location: discount of the 3-month range (6%).",
     "The price read turns against the bias on a daily close above 1.30623 (last D1 swing)."
    ],
    "d1": {
@@ -147,31 +149,25 @@
      "level": 1.27439,
      "at": "2026-12-23T10:00:00.000Z"
     },
-    "atr": 0.00226
+    "atr": 0.00229
    },
    "h1": {
-    "structure": "up",
+    "structure": "down",
     "trend": "range",
     "last": {
      "type": "CHoCH",
-     "dir": "up",
-     "level": 1.27797,
-     "at": "2026-12-24T11:00:00.000Z"
+     "dir": "down",
+     "level": 1.27735,
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "zones": {
     "demand": [
      {
       "tf": "H4",
-      "lo": 1.2767,
-      "hi": 1.27732,
-      "status": "tested"
-     },
-     {
-      "tf": "H4",
       "lo": 1.27556,
       "hi": 1.27712,
-      "status": "fresh"
+      "status": "tested"
      }
     ],
     "supply": [
@@ -188,23 +184,35 @@
       "status": "fresh"
      }
     ],
-    "inside": null
+    "inside": {
+     "tf": "H4",
+     "kind": "demand",
+     "lo": 1.2767,
+     "hi": 1.27732,
+     "status": "tested"
+    }
    },
    "liquidity": {
     "above": {
      "level": 1.27998,
      "name": "previous day high",
-     "atr": 0.05
+     "atr": 0.41
     },
     "below": {
-     "level": 1.2772,
-     "name": "previous day low",
-     "atr": 0.35
+     "level": 1.27617,
+     "name": "equal lows (2)",
+     "atr": 0.14
     },
-    "last_sweep": null
+    "last_sweep": {
+     "side": "SSL",
+     "name": "previous day low",
+     "level": 1.2772,
+     "tf": "H1",
+     "at": "2026-12-28T01:00:00.000Z"
+    }
    },
    "location": {
-    "pct": 10,
+    "pct": 6,
     "label": "discount",
     "hi": 1.35026,
     "lo": 1.2722
@@ -213,18 +221,19 @@
   },
   "USDJPY": {
    "pair": "USDJPY",
-   "price": 161.8,
-   "price_time": "2026-12-25T08:00:00.000Z",
+   "price": 162.146,
+   "price_time": "2026-12-28T02:16:09.000Z",
    "bias": "bullish",
    "conviction": "low",
    "gap": 3,
    "status": "aligned",
    "headline": "Price agrees with the bullish bias: D1 and H4 structure both point up.",
    "detail": [
-    "Nearest H4 demand on the bias side: 160.877–161.049 (tested), 1.1 ATR away.",
-    "Latest sweep: buy-side liquidity (equal highs (2) 161.773) taken and rejected on H1.",
-    "Resting liquidity: above 161.976 (equal highs (4)); below 161.717 (previous day low).",
-    "Location: premium of the 3-month range (93%).",
+    "Price is inside a H4 supply zone 162.106–162.25 (tested).",
+    "Nearest H4 demand on the bias side: 160.877–161.049 (tested), 1.5 ATR away.",
+    "Latest sweep: buy-side liquidity (equal highs (2) 162.264) taken and rejected on H1.",
+    "Resting liquidity: above 162.264 (equal highs (2)); below 161.717 (previous day low).",
+    "Location: premium of the 3-month range (98%).",
     "The price read turns against the bias on a daily close below 160.774 (last D1 swing)."
    ],
    "d1": {
@@ -244,19 +253,19 @@
     "last": {
      "type": "BOS",
      "dir": "up",
-     "level": 161.949,
-     "at": "2026-12-24T10:00:00.000Z"
+     "level": 162.034,
+     "at": "2026-12-27T22:00:00.000Z"
     },
-    "atr": 0.215
+    "atr": 0.235
    },
    "h1": {
-    "structure": "down",
+    "structure": "up",
     "trend": "range",
     "last": {
      "type": "CHoCH",
-     "dir": "down",
-     "level": 161.83,
-     "at": "2026-12-25T07:00:00.000Z"
+     "dir": "up",
+     "level": 162.003,
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "zones": {
@@ -274,43 +283,36 @@
       "status": "tested"
      }
     ],
-    "supply": [
-     {
-      "tf": "H4",
-      "lo": 162.106,
-      "hi": 162.25,
-      "status": "fresh"
-     },
-     {
-      "tf": "H4",
-      "lo": 162.108,
-      "hi": 162.179,
-      "status": "fresh"
-     }
-    ],
-    "inside": null
+    "supply": [],
+    "inside": {
+     "tf": "H4",
+     "kind": "supply",
+     "lo": 162.106,
+     "hi": 162.25,
+     "status": "tested"
+    }
    },
    "liquidity": {
     "above": {
-     "level": 161.976,
-     "name": "equal highs (4)",
-     "atr": 0.25
+     "level": 162.264,
+     "name": "equal highs (2)",
+     "atr": 0.17
     },
     "below": {
      "level": 161.717,
      "name": "previous day low",
-     "atr": 0.12
+     "atr": 0.6
     },
     "last_sweep": {
      "side": "BSL",
      "name": "equal highs (2)",
-     "level": 161.773,
+     "level": 162.264,
      "tf": "H1",
-     "at": "2026-12-25T07:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 93,
+    "pct": 98,
     "label": "premium",
     "hi": 162.264,
     "lo": 156.072
@@ -319,18 +321,17 @@
   },
   "USDCHF": {
    "pair": "USDCHF",
-   "price": 0.8611,
-   "price_time": "2026-12-25T07:00:00.000Z",
+   "price": 0.86312,
+   "price_time": "2026-12-28T02:16:12.000Z",
    "bias": "bullish",
    "conviction": "medium",
    "gap": 7,
    "status": "pullback",
    "headline": "D1 agrees with the bullish bias, H4 is pulling back against it. Waiting for H4 to turn back up (a 4h close above 0.86737).",
    "detail": [
-    "Nearest H4 demand on the bias side: 0.85556–0.85994 (tested), 0.2 ATR away.",
-    "Latest sweep: sell-side liquidity (previous week low 0.86233) taken and rejected on H1.",
-    "Resting liquidity: above 0.86395 (previous day high); below 0.85107 (equal lows (2)).",
-    "Location: premium of the 3-month range (79%)."
+    "Nearest H4 demand on the bias side: 0.85556–0.85994 (tested), 0.5 ATR away.",
+    "Resting liquidity: above 0.86395 (previous day high); below 0.8611 (previous day low).",
+    "Location: premium of the 3-month range (82%)."
    ],
    "d1": {
     "structure": "up",
@@ -352,7 +353,7 @@
      "level": 0.8613,
      "at": "2026-12-25T06:00:00.000Z"
     },
-    "atr": 0.00196
+    "atr": 0.002
    },
    "h1": {
     "structure": "down",
@@ -399,23 +400,17 @@
     "above": {
      "level": 0.86395,
      "name": "previous day high",
-     "atr": 0.48
+     "atr": 0.14
     },
     "below": {
-     "level": 0.85107,
-     "name": "equal lows (2)",
-     "atr": 1.69
+     "level": 0.8611,
+     "name": "previous day low",
+     "atr": 0.34
     },
-    "last_sweep": {
-     "side": "SSL",
-     "name": "previous week low",
-     "level": 0.86233,
-     "tf": "H1",
-     "at": "2026-12-25T04:00:00.000Z"
-    }
+    "last_sweep": null
    },
    "location": {
-    "pct": 79,
+    "pct": 82,
     "label": "premium",
     "hi": 0.87424,
     "lo": 0.81272
@@ -424,19 +419,19 @@
   },
   "USDCAD": {
    "pair": "USDCAD",
-   "price": 1.4341,
-   "price_time": "2026-12-25T23:00:00.000Z",
+   "price": 1.4354,
+   "price_time": "2026-12-28T02:16:12.000Z",
    "bias": "bullish",
    "conviction": "low",
    "gap": 4,
    "status": "pullback",
    "headline": "D1 agrees with the bullish bias, H4 is pulling back against it. Waiting for H4 to turn back up (a 4h close above 1.4405).",
    "detail": [
-    "Price is inside a H4 demand zone 1.4329–1.43462 (tested).",
-    "Nearest H4 demand on the bias side: 1.42798–1.43265 (tested), 0.2 ATR away.",
-    "Latest sweep: sell-side liquidity (equal lows (2) 1.43275) taken and rejected on H1.",
-    "Resting liquidity: above 1.4348 (previous day high); below 1.43275 (equal lows (2)).",
-    "Location: premium of the 3-month range (73%)."
+    "Price is inside a H4 supply zone 1.43517–1.437 (tested).",
+    "Nearest H4 demand on the bias side: 1.4329–1.43462 (tested), 0.1 ATR away.",
+    "Latest sweep: buy-side liquidity (equal highs (4) 1.43549) taken and rejected on H1.",
+    "Resting liquidity: above 1.43549 (equal highs (4)); below 1.43275 (equal lows (2)).",
+    "Location: premium of the 3-month range (76%)."
    ],
    "d1": {
     "structure": "up",
@@ -458,76 +453,70 @@
      "level": 1.4396,
      "at": "2026-12-21T14:00:00.000Z"
     },
-    "atr": 0.00187
+    "atr": 0.00193
    },
    "h1": {
-    "structure": "down",
+    "structure": "up",
     "trend": "range",
     "last": {
-     "type": "BOS",
-     "dir": "down",
-     "level": 1.4345,
-     "at": "2026-12-24T13:00:00.000Z"
+     "type": "CHoCH",
+     "dir": "up",
+     "level": 1.4348,
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "zones": {
     "demand": [
      {
       "tf": "H4",
-      "lo": 1.42798,
-      "hi": 1.43265,
+      "lo": 1.4329,
+      "hi": 1.43462,
       "status": "tested"
      },
      {
       "tf": "H4",
-      "lo": 1.4285,
-      "hi": 1.43147,
+      "lo": 1.42798,
+      "hi": 1.43265,
       "status": "tested"
      }
     ],
     "supply": [
      {
       "tf": "H4",
-      "lo": 1.43517,
-      "hi": 1.437,
-      "status": "tested"
-     },
-     {
-      "tf": "H4",
-      "lo": 1.43517,
-      "hi": 1.437,
+      "lo": 1.44484,
+      "hi": 1.44721,
       "status": "tested"
      }
     ],
     "inside": {
      "tf": "H4",
-     "kind": "demand",
-     "lo": 1.4329,
-     "hi": 1.43462,
+     "kind": "supply",
+     "lo": 1.43517,
+     "hi": 1.437,
      "status": "tested"
     }
    },
    "liquidity": {
     "above": {
-     "level": 1.4348,
-     "name": "previous day high",
-     "atr": 0.1
+     "level": 1.43549,
+     "name": "equal highs (4)",
+     "atr": 0.01
     },
     "below": {
      "level": 1.43275,
      "name": "equal lows (2)",
-     "atr": 0.2
+     "atr": 0.39
     },
     "last_sweep": {
-     "side": "SSL",
-     "name": "equal lows (2)",
-     "level": 1.43275,
+     "side": "BSL",
+     "name": "equal highs (4)",
+     "level": 1.43549,
      "tf": "H1",
-     "at": "2026-12-25T01:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 73,
+    "pct": 76,
     "label": "premium",
     "hi": 1.44923,
     "lo": 1.3926
@@ -536,17 +525,17 @@
   },
   "AUDUSD": {
    "pair": "AUDUSD",
-   "price": 0.65257,
-   "price_time": "2026-12-25T23:00:00.000Z",
+   "price": 0.64969,
+   "price_time": "2026-12-28T02:15:46.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": 0,
    "status": "two-sided",
    "headline": "No fundamental lean this week; price structure is down on D1 and up on H4.",
    "detail": [
-    "Price is inside a D1 supply zone 0.6507–0.65411 (tested).",
-    "Resting liquidity: above 0.65334 (previous week high); below 0.65168 (previous day low).",
-    "Location: discount of the 3-month range (21%)."
+    "Latest sweep: sell-side liquidity (previous day low 0.65168) taken and rejected on H1.",
+    "Resting liquidity: above 0.65257 (previous day high); below 0.64849 (equal lows (2)).",
+    "Location: discount of the 3-month range (17%)."
    ],
    "d1": {
     "structure": "down",
@@ -568,70 +557,70 @@
      "level": 0.65125,
      "at": "2026-12-23T22:00:00.000Z"
     },
-    "atr": 0.00086
+    "atr": 0.00102
    },
    "h1": {
-    "structure": "up",
+    "structure": "down",
     "trend": "up",
     "last": {
-     "type": "BOS",
-     "dir": "up",
-     "level": 0.65232,
-     "at": "2026-12-25T07:00:00.000Z"
+     "type": "CHoCH",
+     "dir": "down",
+     "level": 0.65172,
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "zones": {
     "demand": [
      {
       "tf": "H4",
-      "lo": 0.65138,
-      "hi": 0.65206,
+      "lo": 0.648,
+      "hi": 0.64859,
       "status": "tested"
      },
      {
       "tf": "H4",
-      "lo": 0.64973,
-      "hi": 0.6513,
+      "lo": 0.64625,
+      "hi": 0.64625,
       "status": "fresh"
      }
     ],
     "supply": [
      {
+      "tf": "D1",
+      "lo": 0.6507,
+      "hi": 0.65411,
+      "status": "tested"
+     },
+     {
       "tf": "H4",
       "lo": 0.65772,
       "hi": 0.65989,
       "status": "fresh"
-     },
-     {
-      "tf": "D1",
-      "lo": 0.65802,
-      "hi": 0.66142,
-      "status": "fresh"
      }
     ],
-    "inside": {
-     "tf": "D1",
-     "kind": "supply",
-     "lo": 0.6507,
-     "hi": 0.65411,
-     "status": "tested"
-    }
+    "inside": null
    },
    "liquidity": {
     "above": {
-     "level": 0.65334,
-     "name": "previous week high",
-     "atr": 0.17
+     "level": 0.65257,
+     "name": "previous day high",
+     "atr": 0.63
     },
     "below": {
-     "level": 0.65168,
-     "name": "previous day low",
-     "atr": 0.19
+     "level": 0.64849,
+     "name": "equal lows (2)",
+     "atr": 0.26
     },
-    "last_sweep": null
+    "last_sweep": {
+     "side": "SSL",
+     "name": "previous day low",
+     "level": 0.65168,
+     "tf": "H1",
+     "at": "2026-12-28T00:00:00.000Z"
+    }
    },
    "location": {
-    "pct": 21,
+    "pct": 17,
     "label": "discount",
     "hi": 0.70696,
     "lo": 0.63776
@@ -640,18 +629,18 @@
   },
   "NZDUSD": {
    "pair": "NZDUSD",
-   "price": 0.5399,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 0.53755,
+   "price_time": "2026-12-28T02:15:46.000Z",
    "bias": "bearish",
    "conviction": "low",
    "gap": -4,
    "status": "pullback",
    "headline": "D1 agrees with the bearish bias, H4 is pulling back against it. Waiting for H4 to turn back down (a 4h close below 0.53625).",
    "detail": [
-    "Nearest H4 supply on the bias side: 0.54054–0.54201 (fresh), 0.2 ATR away.",
-    "Latest sweep: sell-side liquidity (equal lows (2) 0.53933) taken and rejected on H1.",
-    "Resting liquidity: above 0.54041 (equal highs (2)); below 0.53933 (equal lows (2)).",
-    "Location: discount of the 3-month range (23%)."
+    "Nearest H4 supply on the bias side: 0.54054–0.54201 (fresh), 0.8 ATR away.",
+    "Latest sweep: sell-side liquidity (previous day low 0.53891) taken and rejected on H1.",
+    "Resting liquidity: above 0.5399 (previous day high); below 0.53633 (equal lows (3)).",
+    "Location: discount of the 3-month range (17%)."
    ],
    "d1": {
     "structure": "down",
@@ -673,16 +662,16 @@
      "level": 0.53929,
      "at": "2026-12-24T10:00:00.000Z"
     },
-    "atr": 0.00074
+    "atr": 0.00084
    },
    "h1": {
-    "structure": "up",
+    "structure": "down",
     "trend": "range",
     "last": {
-     "type": "BOS",
-     "dir": "up",
-     "level": 0.53926,
-     "at": "2026-12-24T13:00:00.000Z"
+     "type": "CHoCH",
+     "dir": "down",
+     "level": 0.53891,
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "zones": {
@@ -718,25 +707,25 @@
    },
    "liquidity": {
     "above": {
-     "level": 0.54041,
-     "name": "equal highs (2)",
-     "atr": 0.14
+     "level": 0.5399,
+     "name": "previous day high",
+     "atr": 0.63
     },
     "below": {
-     "level": 0.53933,
-     "name": "equal lows (2)",
-     "atr": 0.15
+     "level": 0.53633,
+     "name": "equal lows (3)",
+     "atr": 0.32
     },
     "last_sweep": {
      "side": "SSL",
-     "name": "equal lows (2)",
-     "level": 0.53933,
+     "name": "previous day low",
+     "level": 0.53891,
      "tf": "H1",
-     "at": "2026-12-25T05:00:00.000Z"
+     "at": "2026-12-28T00:00:00.000Z"
     }
    },
    "location": {
-    "pct": 23,
+    "pct": 17,
     "label": "discount",
     "hi": 0.5711,
     "lo": 0.53073
@@ -745,8 +734,8 @@
   },
   "EURGBP": {
    "pair": "EURGBP",
-   "price": 0.83606,
-   "price_time": "2026-12-25T10:00:00.000Z",
+   "price": 0.83689,
+   "price_time": "2026-12-28T02:16:13.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": 1,
@@ -754,8 +743,8 @@
    "headline": "No fundamental lean this week; price structure is up on D1 and down on H4.",
    "detail": [
     "Latest sweep: buy-side liquidity (equal highs (3) 0.8369) taken and rejected on H1.",
-    "Resting liquidity: above 0.83637 (equal highs (5)); below 0.83553 (equal lows (7)).",
-    "Location: discount of the 3-month range (14%)."
+    "Resting liquidity: above 0.8369 (equal highs (3)); below 0.83613 (equal lows (3)).",
+    "Location: discount of the 3-month range (17%)."
    ],
    "d1": {
     "structure": "up",
@@ -777,7 +766,7 @@
      "level": 0.83546,
      "at": "2026-12-18T10:00:00.000Z"
     },
-    "atr": 0.00114
+    "atr": 0.00113
    },
    "h1": {
     "structure": "down",
@@ -822,14 +811,14 @@
    },
    "liquidity": {
     "above": {
-     "level": 0.83637,
-     "name": "equal highs (5)",
-     "atr": 0.1
+     "level": 0.8369,
+     "name": "equal highs (3)",
+     "atr": 0
     },
     "below": {
-     "level": 0.83553,
-     "name": "equal lows (7)",
-     "atr": 0.18
+     "level": 0.83613,
+     "name": "equal lows (3)",
+     "atr": 0.26
     },
     "last_sweep": {
      "side": "BSL",
@@ -840,7 +829,7 @@
     }
    },
    "location": {
-    "pct": 14,
+    "pct": 17,
     "label": "discount",
     "hi": 0.8612,
     "lo": 0.83194
@@ -849,17 +838,17 @@
   },
   "EURJPY": {
    "pair": "EURJPY",
-   "price": 172.8,
-   "price_time": "2026-12-25T21:00:00.000Z",
+   "price": 173.29,
+   "price_time": "2026-12-28T02:16:13.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": -1,
    "status": "two-sided",
    "headline": "No fundamental lean this week; price structure is down on D1 and up on H4.",
    "detail": [
-    "Latest sweep: sell-side liquidity (equal lows (2) 172.942) taken and rejected on H1.",
-    "Resting liquidity: above 173.45 (previous day high); below 172.738 (previous day low).",
-    "Location: discount of the 3-month range (7%)."
+    "Latest sweep: buy-side liquidity (previous day high 173.45) taken and rejected on H1.",
+    "Resting liquidity: above 173.45 (previous day high); below 172.942 (equal lows (2)).",
+    "Location: discount of the 3-month range (12%)."
    ],
    "d1": {
     "structure": "down",
@@ -881,16 +870,16 @@
      "level": 173.291,
      "at": "2026-12-24T10:00:00.000Z"
     },
-    "atr": 0.307
+    "atr": 0.338
    },
    "h1": {
-    "structure": "down",
+    "structure": "up",
     "trend": "down",
     "last": {
      "type": "CHoCH",
-     "dir": "down",
-     "level": 173.043,
-     "at": "2026-12-25T07:00:00.000Z"
+     "dir": "up",
+     "level": 173.386,
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "zones": {
@@ -915,23 +904,23 @@
     "above": {
      "level": 173.45,
      "name": "previous day high",
-     "atr": 0.66
+     "atr": 0.16
     },
     "below": {
-     "level": 172.738,
-     "name": "previous day low",
-     "atr": 0.06
+     "level": 172.942,
+     "name": "equal lows (2)",
+     "atr": 0.36
     },
     "last_sweep": {
-     "side": "SSL",
-     "name": "equal lows (2)",
-     "level": 172.942,
+     "side": "BSL",
+     "name": "previous day high",
+     "level": 173.45,
      "tf": "H1",
-     "at": "2026-12-25T07:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 7,
+    "pct": 12,
     "label": "discount",
     "hi": 180.872,
     "lo": 172.229
@@ -940,8 +929,8 @@
   },
   "EURCHF": {
    "pair": "EURCHF",
-   "price": 0.92231,
-   "price_time": "2026-12-25T08:00:00.000Z",
+   "price": 0.92245,
+   "price_time": "2026-12-28T02:16:13.000Z",
    "bias": "bullish",
    "conviction": "low",
    "gap": 3,
@@ -950,7 +939,7 @@
    "detail": [
     "Price is inside a D1 demand zone 0.91936–0.9228 (tested).",
     "Nearest D1 demand on the bias side: 0.91737–0.9219 (tested), 0.1 ATR away.",
-    "Latest sweep: buy-side liquidity (equal highs (3) 0.92343) taken and rejected on H1.",
+    "Latest sweep: sell-side liquidity (equal lows (5) 0.92225) taken and rejected on H1.",
     "Resting liquidity: above 0.92343 (equal highs (3)); below 0.92225 (equal lows (5)).",
     "Location: discount of the 3-month range (37%)."
    ],
@@ -974,7 +963,7 @@
      "level": 0.92284,
      "at": "2026-12-25T06:00:00.000Z"
     },
-    "atr": 0.00179
+    "atr": 0.00176
    },
    "h1": {
     "structure": "down",
@@ -1014,19 +1003,19 @@
     "above": {
      "level": 0.92343,
      "name": "equal highs (3)",
-     "atr": 0.26
+     "atr": 0.23
     },
     "below": {
      "level": 0.92225,
      "name": "equal lows (5)",
-     "atr": 0.01
+     "atr": 0.05
     },
     "last_sweep": {
-     "side": "BSL",
-     "name": "equal highs (3)",
-     "level": 0.92343,
+     "side": "SSL",
+     "name": "equal lows (5)",
+     "level": 0.92225,
      "tf": "H1",
-     "at": "2026-12-25T07:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
@@ -1039,19 +1028,18 @@
   },
   "EURAUD": {
    "pair": "EURAUD",
-   "price": 1.63949,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 1.6457,
+   "price_time": "2026-12-28T02:16:14.000Z",
    "bias": "bearish",
    "conviction": "low",
    "gap": -4,
-   "status": "aligned",
-   "headline": "Price agrees with the bearish bias: D1 and H4 structure both point down.",
+   "status": "pullback",
+   "headline": "D1 agrees with the bearish bias, H4 is pulling back against it. Waiting for H4 to turn back down (a 4h close below 1.63758).",
    "detail": [
-    "Nearest H4 supply on the bias side: 1.65817–1.65972 (fresh), 1.9 ATR away.",
-    "Latest sweep: sell-side liquidity (equal lows (2) 1.64216) taken and rejected on H1.",
-    "Resting liquidity: above 1.64274 (previous day high); below 1.6391 (previous day low).",
-    "Location: premium of the 3-month range (63%).",
-    "The price read turns against the bias on a daily close above 1.67628 (last D1 swing)."
+    "Nearest H4 supply on the bias side: 1.65817–1.65972 (fresh), 1.3 ATR away.",
+    "Latest sweep: sell-side liquidity (equal lows (2) 1.64394) taken and rejected on H1.",
+    "Resting liquidity: above 1.65275 (previous week high); below 1.64394 (equal lows (2)).",
+    "Location: premium of the 3-month range (69%)."
    ],
    "d1": {
     "structure": "down",
@@ -1065,39 +1053,39 @@
     "atr": 0.00986
    },
    "h4": {
-    "structure": "down",
+    "structure": "up",
     "trend": "down",
     "last": {
-     "type": "BOS",
-     "dir": "down",
-     "level": 1.64717,
-     "at": "2026-12-22T10:00:00.000Z"
+     "type": "CHoCH",
+     "dir": "up",
+     "level": 1.64363,
+     "at": "2026-12-27T22:00:00.000Z"
     },
-    "atr": 0.00247
+    "atr": 0.00279
    },
    "h1": {
     "structure": "up",
     "trend": "range",
     "last": {
-     "type": "CHoCH",
+     "type": "BOS",
      "dir": "up",
-     "level": 1.64149,
-     "at": "2026-12-24T12:00:00.000Z"
+     "level": 1.64274,
+     "at": "2026-12-28T00:00:00.000Z"
     }
    },
    "zones": {
     "demand": [
      {
       "tf": "H4",
-      "lo": 1.6301,
-      "hi": 1.6343,
-      "status": "tested"
+      "lo": 1.63949,
+      "hi": 1.6395,
+      "status": "fresh"
      },
      {
       "tf": "H4",
-      "lo": 1.6301,
-      "hi": 1.6343,
-      "status": "tested"
+      "lo": 1.6395,
+      "hi": 1.6395,
+      "status": "fresh"
      }
     ],
     "supply": [
@@ -1118,44 +1106,44 @@
    },
    "liquidity": {
     "above": {
-     "level": 1.64274,
-     "name": "previous day high",
-     "atr": 0.33
+     "level": 1.65275,
+     "name": "previous week high",
+     "atr": 0.72
     },
     "below": {
-     "level": 1.6391,
-     "name": "previous day low",
-     "atr": 0.04
+     "level": 1.64394,
+     "name": "equal lows (2)",
+     "atr": 0.18
     },
     "last_sweep": {
      "side": "SSL",
      "name": "equal lows (2)",
-     "level": 1.64216,
+     "level": 1.64394,
      "tf": "H1",
-     "at": "2026-12-25T00:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 63,
+    "pct": 69,
     "label": "premium",
     "hi": 1.67628,
     "lo": 1.57735
    },
-   "watch_level": 1.67628
+   "watch_level": 1.63758
   },
   "EURNZD": {
    "pair": "EURNZD",
-   "price": 1.98162,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 1.98881,
+   "price_time": "2026-12-28T02:16:15.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": 0,
    "status": "two-sided",
-   "headline": "No fundamental lean this week; price structure is down on D1 and down on H4.",
+   "headline": "No fundamental lean this week; price structure is down on D1 and up on H4.",
    "detail": [
-    "Price is inside a D1 demand zone 1.97856–1.98355 (tested).",
-    "Resting liquidity: above 1.9866 (previous day high); below 1.9815 (previous day low).",
-    "Location: discount of the 3-month range (44%)."
+    "Latest sweep: sell-side liquidity (equal lows (4) 1.98685) taken and rejected on H1.",
+    "Resting liquidity: above 1.9915 (equal highs (4)); below 1.98685 (equal lows (4)).",
+    "Location: premium of the 3-month range (55%)."
    ],
    "d1": {
     "structure": "down",
@@ -1169,38 +1157,38 @@
     "atr": 0.01033
    },
    "h4": {
-    "structure": "down",
+    "structure": "up",
     "trend": "down",
     "last": {
-     "type": "BOS",
-     "dir": "down",
-     "level": 1.98201,
-     "at": "2026-12-25T06:00:00.000Z"
+     "type": "CHoCH",
+     "dir": "up",
+     "level": 1.9866,
+     "at": "2026-12-27T22:00:00.000Z"
     },
-    "atr": 0.00283
+    "atr": 0.0031
    },
    "h1": {
-    "structure": "down",
+    "structure": "up",
     "trend": "range",
     "last": {
      "type": "CHoCH",
-     "dir": "down",
-     "level": 1.98205,
-     "at": "2026-12-25T09:00:00.000Z"
+     "dir": "up",
+     "level": 1.9866,
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "zones": {
     "demand": [
      {
       "tf": "D1",
-      "lo": 1.96524,
-      "hi": 1.96731,
-      "status": "fresh"
+      "lo": 1.97756,
+      "hi": 1.98387,
+      "status": "tested"
      },
      {
       "tf": "D1",
-      "lo": 1.95213,
-      "hi": 1.95891,
+      "lo": 1.97856,
+      "hi": 1.98355,
       "status": "tested"
      }
     ],
@@ -1218,30 +1206,30 @@
       "status": "tested"
      }
     ],
-    "inside": {
-     "tf": "D1",
-     "kind": "demand",
-     "lo": 1.97856,
-     "hi": 1.98355,
-     "status": "tested"
-    }
+    "inside": null
    },
    "liquidity": {
     "above": {
-     "level": 1.9866,
-     "name": "previous day high",
-     "atr": 0.48
+     "level": 1.9915,
+     "name": "equal highs (4)",
+     "atr": 0.26
     },
     "below": {
-     "level": 1.9815,
-     "name": "previous day low",
-     "atr": 0.01
+     "level": 1.98685,
+     "name": "equal lows (4)",
+     "atr": 0.19
     },
-    "last_sweep": null
+    "last_sweep": {
+     "side": "SSL",
+     "name": "equal lows (4)",
+     "level": 1.98685,
+     "tf": "H1",
+     "at": "2026-12-28T01:00:00.000Z"
+    }
    },
    "location": {
-    "pct": 44,
-    "label": "discount",
+    "pct": 55,
+    "label": "premium",
     "hi": 2.01712,
     "lo": 1.95376
    },
@@ -1249,14 +1237,15 @@
   },
   "EURCAD": {
    "pair": "EURCAD",
-   "price": 1.53388,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 1.53389,
+   "price_time": "2026-12-28T02:16:15.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": 0,
    "status": "two-sided",
    "headline": "No fundamental lean this week; price structure is down on D1 and down on H4.",
    "detail": [
+    "Latest sweep: buy-side liquidity (previous day high 1.5356) taken and rejected on H1.",
     "Resting liquidity: above 1.5356 (previous day high); below 1.53183 (previous day low).",
     "Location: discount of the 3-month range (3%)."
    ],
@@ -1280,7 +1269,7 @@
      "level": 1.53297,
      "at": "2026-12-23T14:00:00.000Z"
     },
-    "atr": 0.00216
+    "atr": 0.00215
    },
    "h1": {
     "structure": "up",
@@ -1321,7 +1310,13 @@
      "name": "previous day low",
      "atr": 0.28
     },
-    "last_sweep": null
+    "last_sweep": {
+     "side": "BSL",
+     "name": "previous day high",
+     "level": 1.5356,
+     "tf": "H1",
+     "at": "2026-12-28T00:00:00.000Z"
+    }
    },
    "location": {
     "pct": 3,
@@ -1333,8 +1328,8 @@
   },
   "GBPJPY": {
    "pair": "GBPJPY",
-   "price": 207.216,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 207.042,
+   "price_time": "2026-12-28T02:16:15.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": -2,
@@ -1342,9 +1337,9 @@
    "headline": "No fundamental lean this week; price structure is down on D1 and up on H4.",
    "detail": [
     "Price is inside a H4 supply zone 206.972–207.239 (tested).",
-    "Latest sweep: sell-side liquidity (equal lows (2) 206.873) taken and rejected on H1.",
-    "Resting liquidity: above 208.842 (previous week high); below 206.873 (equal lows (2)).",
-    "Location: discount of the 3-month range (22%)."
+    "Latest sweep: buy-side liquidity (previous day high 207.161) taken and rejected on H1.",
+    "Resting liquidity: above 207.161 (previous day high); below 206.873 (equal lows (2)).",
+    "Location: discount of the 3-month range (19%)."
    ],
    "d1": {
     "structure": "down",
@@ -1366,7 +1361,7 @@
      "level": 207.016,
      "at": "2026-12-24T10:00:00.000Z"
     },
-    "atr": 0.527
+    "atr": 0.515
    },
    "h1": {
     "structure": "up",
@@ -1379,7 +1374,14 @@
     }
    },
    "zones": {
-    "demand": [],
+    "demand": [
+     {
+      "tf": "H4",
+      "lo": 206.516,
+      "hi": 206.761,
+      "status": "tested"
+     }
+    ],
     "supply": [
      {
       "tf": "H4",
@@ -1404,25 +1406,25 @@
    },
    "liquidity": {
     "above": {
-     "level": 208.842,
-     "name": "previous week high",
-     "atr": 1.22
+     "level": 207.161,
+     "name": "previous day high",
+     "atr": 0.09
     },
     "below": {
      "level": 206.873,
      "name": "equal lows (2)",
-     "atr": 0.26
+     "atr": 0.13
     },
     "last_sweep": {
-     "side": "SSL",
-     "name": "equal lows (2)",
-     "level": 206.873,
+     "side": "BSL",
+     "name": "previous day high",
+     "level": 207.161,
      "tf": "H1",
-     "at": "2026-12-25T08:00:00.000Z"
+     "at": "2026-12-28T00:00:00.000Z"
     }
    },
    "location": {
-    "pct": 22,
+    "pct": 19,
     "label": "discount",
     "hi": 213.769,
     "lo": 205.417
@@ -1431,8 +1433,8 @@
   },
   "GBPCHF": {
    "pair": "GBPCHF",
-   "price": 1.10282,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 1.10215,
+   "price_time": "2026-12-28T02:16:16.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": 2,
@@ -1440,9 +1442,9 @@
    "headline": "No fundamental lean this week; price structure is down on D1 and down on H4.",
    "detail": [
     "Price is inside a D1 demand zone 1.09937–1.1083 (tested).",
-    "Latest sweep: buy-side liquidity (equal highs (2) 1.10384) taken and rejected on H1.",
-    "Resting liquidity: above 1.10384 (equal highs (2)); below 1.10146 (equal lows (4)).",
-    "Location: premium of the 3-month range (54%)."
+    "Latest sweep: buy-side liquidity (equal highs (7) 1.10274) taken and rejected on H1.",
+    "Resting liquidity: above 1.10274 (equal highs (7)); below 1.10146 (equal lows (4)).",
+    "Location: premium of the 3-month range (53%)."
    ],
    "d1": {
     "structure": "down",
@@ -1464,7 +1466,7 @@
      "level": 1.10337,
      "at": "2026-12-23T18:00:00.000Z"
     },
-    "atr": 0.00189
+    "atr": 0.00184
    },
    "h1": {
     "structure": "up",
@@ -1480,14 +1482,14 @@
     "demand": [
      {
       "tf": "H4",
-      "lo": 1.10003,
-      "hi": 1.10255,
-      "status": "tested"
+      "lo": 1.09685,
+      "hi": 1.09791,
+      "status": "fresh"
      },
      {
       "tf": "H4",
-      "lo": 1.09685,
-      "hi": 1.09791,
+      "lo": 1.09575,
+      "hi": 1.09764,
       "status": "fresh"
      }
     ],
@@ -1515,25 +1517,25 @@
    },
    "liquidity": {
     "above": {
-     "level": 1.10384,
-     "name": "equal highs (2)",
-     "atr": 0.17
+     "level": 1.10274,
+     "name": "equal highs (7)",
+     "atr": 0.1
     },
     "below": {
      "level": 1.10146,
      "name": "equal lows (4)",
-     "atr": 0.22
+     "atr": 0.11
     },
     "last_sweep": {
      "side": "BSL",
-     "name": "equal highs (2)",
-     "level": 1.10384,
+     "name": "equal highs (7)",
+     "level": 1.10274,
      "tf": "H1",
-     "at": "2026-12-25T22:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 54,
+    "pct": 53,
     "label": "premium",
     "hi": 1.11999,
     "lo": 1.08233
@@ -1542,17 +1544,19 @@
   },
   "GBPAUD": {
    "pair": "GBPAUD",
-   "price": 1.96201,
-   "price_time": "2026-12-25T23:00:00.000Z",
+   "price": 1.96619,
+   "price_time": "2026-12-28T02:16:16.000Z",
    "bias": "bearish",
    "conviction": "medium",
    "gap": -5,
-   "status": "turning",
-   "headline": "D1 is still up, but H4 has turned down — an early turn toward the bearish bias, lower quality until D1 follows.",
+   "status": "conflict",
+   "headline": "Price disagrees with the bearish bias: D1 and H4 structure point up. It would start to agree on a 4h close below 1.95611.",
    "detail": [
-    "Nearest H4 supply on the bias side: 1.96566–1.9684 (fresh), 0.3 ATR away.",
-    "Resting liquidity: above 1.96351 (previous day high); below 1.95611 (previous day low).",
-    "Location: premium of the 3-month range (68%)."
+    "Price is inside a H4 supply zone 1.96578–1.96771 (tested).",
+    "Nearest H4 supply on the bias side: 1.97082–1.97376 (fresh), 0.4 ATR away.",
+    "Latest sweep: sell-side liquidity (equal lows (2) 1.96241) taken and rejected on H1.",
+    "Resting liquidity: above 1.97058 (equal highs (2)); below 1.964 (equal lows (2)).",
+    "Location: premium of the 3-month range (72%)."
    ],
    "d1": {
     "structure": "up",
@@ -1566,24 +1570,24 @@
     "atr": 0.01134
    },
    "h4": {
-    "structure": "down",
+    "structure": "up",
     "trend": "down",
     "last": {
-     "type": "BOS",
-     "dir": "down",
-     "level": 1.96362,
-     "at": "2026-12-23T14:00:00.000Z"
+     "type": "CHoCH",
+     "dir": "up",
+     "level": 1.96472,
+     "at": "2026-12-27T22:00:00.000Z"
     },
-    "atr": 0.00303
+    "atr": 0.00318
    },
    "h1": {
-    "structure": "down",
+    "structure": "up",
     "trend": "range",
     "last": {
      "type": "CHoCH",
-     "dir": "down",
-     "level": 1.95925,
-     "at": "2026-12-25T00:00:00.000Z"
+     "dir": "up",
+     "level": 1.96201,
+     "at": "2026-12-28T00:00:00.000Z"
     }
    },
    "zones": {
@@ -1604,34 +1608,46 @@
     "supply": [
      {
       "tf": "H4",
-      "lo": 1.96566,
-      "hi": 1.9684,
+      "lo": 1.97082,
+      "hi": 1.97376,
       "status": "fresh"
      },
      {
       "tf": "H4",
-      "lo": 1.96578,
-      "hi": 1.96771,
+      "lo": 1.97681,
+      "hi": 1.97681,
       "status": "fresh"
      }
     ],
-    "inside": null
+    "inside": {
+     "tf": "H4",
+     "kind": "supply",
+     "lo": 1.96578,
+     "hi": 1.96771,
+     "status": "tested"
+    }
    },
    "liquidity": {
     "above": {
-     "level": 1.96351,
-     "name": "previous day high",
-     "atr": 0.13
+     "level": 1.97058,
+     "name": "equal highs (2)",
+     "atr": 0.39
     },
     "below": {
-     "level": 1.95611,
-     "name": "previous day low",
-     "atr": 0.52
+     "level": 1.964,
+     "name": "equal lows (2)",
+     "atr": 0.19
     },
-    "last_sweep": null
+    "last_sweep": {
+     "side": "SSL",
+     "name": "equal lows (2)",
+     "level": 1.96241,
+     "tf": "H1",
+     "at": "2026-12-28T01:00:00.000Z"
+    }
    },
    "location": {
-    "pct": 68,
+    "pct": 72,
     "label": "premium",
     "hi": 1.99953,
     "lo": 1.88109
@@ -1640,17 +1656,16 @@
   },
   "GBPNZD": {
    "pair": "GBPNZD",
-   "price": 2.37088,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 2.37635,
+   "price_time": "2026-12-28T02:16:17.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": -1,
    "status": "two-sided",
    "headline": "No fundamental lean this week; price structure is down on D1 and down on H4.",
    "detail": [
-    "Price is inside a D1 demand zone 2.36435–2.37265 (tested).",
-    "Resting liquidity: above 2.37298 (previous day high); below 2.36827 (previous day low).",
-    "Location: discount of the 3-month range (47%)."
+    "Resting liquidity: above 2.38248 (equal highs (2)); below 2.36827 (previous day low).",
+    "Location: premium of the 3-month range (53%)."
    ],
    "d1": {
     "structure": "down",
@@ -1672,58 +1687,59 @@
      "level": 2.37088,
      "at": "2026-12-23T18:00:00.000Z"
     },
-    "atr": 0.00336
+    "atr": 0.00346
    },
    "h1": {
     "structure": "up",
     "trend": "range",
     "last": {
-     "type": "CHoCH",
+     "type": "BOS",
      "dir": "up",
-     "level": 2.37328,
-     "at": "2026-12-24T11:00:00.000Z"
+     "level": 2.37198,
+     "at": "2026-12-28T00:00:00.000Z"
     }
    },
    "zones": {
-    "demand": [],
-    "supply": [
+    "demand": [
      {
-      "tf": "H4",
-      "lo": 2.37216,
-      "hi": 2.37654,
+      "tf": "D1",
+      "lo": 2.36435,
+      "hi": 2.37265,
       "status": "tested"
-     },
+     }
+    ],
+    "supply": [
      {
       "tf": "H4",
       "lo": 2.37757,
       "hi": 2.38009,
       "status": "fresh"
+     },
+     {
+      "tf": "H4",
+      "lo": 2.38326,
+      "hi": 2.38549,
+      "status": "fresh"
      }
     ],
-    "inside": {
-     "tf": "D1",
-     "kind": "demand",
-     "lo": 2.36435,
-     "hi": 2.37265,
-     "status": "tested"
-    }
+    "inside": null
    },
    "liquidity": {
     "above": {
-     "level": 2.37298,
-     "name": "previous day high",
-     "atr": 0.18
+     "level": 2.38248,
+     "name": "equal highs (2)",
+     "atr": 0.51
     },
     "below": {
      "level": 2.36827,
      "name": "previous day low",
-     "atr": 0.22
+     "atr": 0.67
     },
     "last_sweep": null
    },
    "location": {
-    "pct": 47,
-    "label": "discount",
+    "pct": 53,
+    "label": "premium",
     "hi": 2.4179,
     "lo": 2.32921
    },
@@ -1731,17 +1747,16 @@
   },
   "GBPCAD": {
    "pair": "GBPCAD",
-   "price": 1.83545,
-   "price_time": "2026-12-25T23:00:00.000Z",
+   "price": 1.83287,
+   "price_time": "2026-12-28T02:16:15.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": -1,
    "status": "two-sided",
    "headline": "No fundamental lean this week; price structure is down on D1 and down on H4.",
    "detail": [
-    "Price is inside a H4 supply zone 1.83336–1.83629 (tested).",
     "Resting liquidity: above 1.83575 (previous day high); below 1.82817 (previous day low).",
-    "Location: discount of the 3-month range (10%)."
+    "Location: discount of the 3-month range (7%)."
    ],
    "d1": {
     "structure": "down",
@@ -1769,10 +1784,10 @@
     "structure": "down",
     "trend": "range",
     "last": {
-     "type": "CHoCH",
+     "type": "BOS",
      "dir": "down",
-     "level": 1.83187,
-     "at": "2026-12-25T00:00:00.000Z"
+     "level": 1.83402,
+     "at": "2026-12-28T00:00:00.000Z"
     }
    },
    "zones": {
@@ -1780,40 +1795,34 @@
     "supply": [
      {
       "tf": "H4",
-      "lo": 1.84047,
-      "hi": 1.84492,
-      "status": "fresh"
+      "lo": 1.83336,
+      "hi": 1.83629,
+      "status": "tested"
      },
      {
       "tf": "H4",
-      "lo": 1.842,
+      "lo": 1.84047,
       "hi": 1.84492,
       "status": "fresh"
      }
     ],
-    "inside": {
-     "tf": "H4",
-     "kind": "supply",
-     "lo": 1.83336,
-     "hi": 1.83629,
-     "status": "tested"
-    }
+    "inside": null
    },
    "liquidity": {
     "above": {
      "level": 1.83575,
      "name": "previous day high",
-     "atr": 0.03
+     "atr": 0.34
     },
     "below": {
      "level": 1.82817,
      "name": "previous day low",
-     "atr": 0.85
+     "atr": 0.55
     },
     "last_sweep": null
    },
    "location": {
-    "pct": 10,
+    "pct": 7,
     "label": "discount",
     "hi": 1.89964,
     "lo": 1.82817
@@ -1822,17 +1831,17 @@
   },
   "AUDJPY": {
    "pair": "AUDJPY",
-   "price": 105.609,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 105.287,
+   "price_time": "2026-12-28T02:16:17.000Z",
    "bias": "bullish",
    "conviction": "low",
    "gap": 3,
    "status": "turning",
    "headline": "D1 is still down, but H4 has turned up — an early turn toward the bullish bias, lower quality until D1 follows.",
    "detail": [
-    "Latest sweep: sell-side liquidity (equal lows (2) 105.553) taken and rejected on H1.",
-    "Resting liquidity: above 105.624 (previous day high); below 105.553 (equal lows (2)).",
-    "Location: discount of the 3-month range (27%)."
+    "Latest sweep: buy-side liquidity (equal highs (2) 105.455) taken and rejected on H1.",
+    "Resting liquidity: above 105.455 (equal highs (2)); below 105.195 (equal lows (2)).",
+    "Location: discount of the 3-month range (23%)."
    ],
    "d1": {
     "structure": "down",
@@ -1854,11 +1863,11 @@
      "level": 105.195,
      "at": "2026-12-23T18:00:00.000Z"
     },
-    "atr": 0.257
+    "atr": 0.261
    },
    "h1": {
     "structure": "down",
-    "trend": "range",
+    "trend": "down",
     "last": {
      "type": "CHoCH",
      "dir": "down",
@@ -1886,25 +1895,25 @@
    },
    "liquidity": {
     "above": {
-     "level": 105.624,
-     "name": "previous day high",
-     "atr": 0.02
+     "level": 105.455,
+     "name": "equal highs (2)",
+     "atr": 0.2
     },
     "below": {
-     "level": 105.553,
+     "level": 105.195,
      "name": "equal lows (2)",
-     "atr": 0.06
+     "atr": 0.11
     },
     "last_sweep": {
-     "side": "SSL",
-     "name": "equal lows (2)",
-     "level": 105.553,
+     "side": "BSL",
+     "name": "equal highs (2)",
+     "level": 105.455,
      "tf": "H1",
-     "at": "2026-12-25T08:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 27,
+    "pct": 23,
     "label": "discount",
     "hi": 111.565,
     "lo": 103.399
@@ -1913,18 +1922,18 @@
   },
   "AUDCHF": {
    "pair": "AUDCHF",
-   "price": 0.56158,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 0.56045,
+   "price_time": "2026-12-28T02:16:18.000Z",
    "bias": "bullish",
    "conviction": "medium",
    "gap": 7,
    "status": "turning",
    "headline": "D1 is still down, but H4 has turned up — an early turn toward the bullish bias, lower quality until D1 follows.",
    "detail": [
-    "Nearest H4 demand on the bias side: 0.55639–0.55798 (tested), 0.7 ATR away.",
-    "Latest sweep: buy-side liquidity (equal highs (4) 0.56264) taken and rejected on H1.",
+    "Nearest H4 demand on the bias side: 0.55639–0.55798 (tested), 0.5 ATR away.",
+    "Latest sweep: sell-side liquidity (equal lows (2) 0.56027) taken and rejected on H1.",
     "Resting liquidity: above 0.56264 (equal highs (4)); below 0.56027 (equal lows (2)).",
-    "Location: discount of the 3-month range (43%)."
+    "Location: discount of the 3-month range (40%)."
    ],
    "d1": {
     "structure": "down",
@@ -1946,7 +1955,7 @@
      "level": 0.56291,
      "at": "2026-12-24T02:00:00.000Z"
     },
-    "atr": 0.00171
+    "atr": 0.00173
    },
    "h1": {
     "structure": "down",
@@ -1982,8 +1991,8 @@
      },
      {
       "tf": "H4",
-      "lo": 0.56302,
-      "hi": 0.564,
+      "lo": 0.5628,
+      "hi": 0.5628,
       "status": "fresh"
      }
     ],
@@ -1993,23 +2002,23 @@
     "above": {
      "level": 0.56264,
      "name": "equal highs (4)",
-     "atr": 0.21
+     "atr": 0.44
     },
     "below": {
      "level": 0.56027,
      "name": "equal lows (2)",
-     "atr": 0.26
+     "atr": 0.04
     },
     "last_sweep": {
-     "side": "BSL",
-     "name": "equal highs (4)",
-     "level": 0.56264,
+     "side": "SSL",
+     "name": "equal lows (2)",
+     "level": 0.56027,
      "tf": "H1",
-     "at": "2026-12-25T22:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 43,
+    "pct": 40,
     "label": "discount",
     "hi": 0.58556,
     "lo": 0.5438
@@ -2018,8 +2027,8 @@
   },
   "AUDNZD": {
    "pair": "AUDNZD",
-   "price": 1.20812,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 1.20845,
+   "price_time": "2026-12-28T02:16:18.000Z",
    "bias": "bullish",
    "conviction": "low",
    "gap": 4,
@@ -2027,8 +2036,9 @@
    "headline": "D1 is still down, but H4 has turned up — an early turn toward the bullish bias, lower quality until D1 follows.",
    "detail": [
     "Nearest H4 demand on the bias side: 1.19838–1.19994 (fresh), 1.2 ATR away.",
-    "Resting liquidity: above 1.20933 (previous day high); below 1.20543 (previous day low).",
-    "Location: discount of the 3-month range (17%)."
+    "Latest sweep: buy-side liquidity (previous day high 1.20933) taken and rejected on H1.",
+    "Resting liquidity: above 1.20933 (previous day high); below 1.20831 (equal lows (2)).",
+    "Location: discount of the 3-month range (18%)."
    ],
    "d1": {
     "structure": "down",
@@ -2050,7 +2060,7 @@
      "level": 1.20915,
      "at": "2026-12-21T06:00:00.000Z"
     },
-    "atr": 0.00192
+    "atr": 0.00198
    },
    "h1": {
     "structure": "down",
@@ -2097,17 +2107,23 @@
     "above": {
      "level": 1.20933,
      "name": "previous day high",
-     "atr": 0.18
+     "atr": 0.13
     },
     "below": {
-     "level": 1.20543,
-     "name": "previous day low",
-     "atr": 0.39
+     "level": 1.20831,
+     "name": "equal lows (2)",
+     "atr": 0.02
     },
-    "last_sweep": null
+    "last_sweep": {
+     "side": "BSL",
+     "name": "previous day high",
+     "level": 1.20933,
+     "tf": "H1",
+     "at": "2026-12-28T01:00:00.000Z"
+    }
    },
    "location": {
-    "pct": 17,
+    "pct": 18,
     "label": "discount",
     "hi": 1.26018,
     "lo": 1.19728
@@ -2116,18 +2132,18 @@
   },
   "AUDCAD": {
    "pair": "AUDCAD",
-   "price": 0.9346,
-   "price_time": "2026-12-25T23:00:00.000Z",
+   "price": 0.93209,
+   "price_time": "2026-12-28T02:16:18.000Z",
    "bias": "bullish",
    "conviction": "low",
    "gap": 4,
    "status": "turning",
    "headline": "D1 is still down, but H4 has turned up — an early turn toward the bullish bias, lower quality until D1 follows.",
    "detail": [
-    "Nearest H4 demand on the bias side: 0.92926–0.93096 (tested), 0.6 ATR away.",
-    "Latest sweep: sell-side liquidity (equal lows (3) 0.93401) taken and rejected on H1.",
-    "Resting liquidity: above 0.93509 (previous day high); below 0.93401 (equal lows (3)).",
-    "Location: discount of the 3-month range (16%)."
+    "Nearest H4 demand on the bias side: 0.92676–0.93096 (tested), 0.2 ATR away.",
+    "Latest sweep: sell-side liquidity (previous day low 0.93268) taken and rejected on H1.",
+    "Resting liquidity: above 0.93432 (equal highs (2)); below 0.93062 (equal lows (2)).",
+    "Location: discount of the 3-month range (13%)."
    ],
    "d1": {
     "structure": "down",
@@ -2149,7 +2165,7 @@
      "level": 0.93424,
      "at": "2026-12-23T18:00:00.000Z"
     },
-    "atr": 0.00167
+    "atr": 0.0018
    },
    "h1": {
     "structure": "down",
@@ -2165,14 +2181,14 @@
     "demand": [
      {
       "tf": "H4",
-      "lo": 0.92926,
+      "lo": 0.92676,
       "hi": 0.93096,
       "status": "tested"
      },
      {
       "tf": "H4",
-      "lo": 0.93083,
-      "hi": 0.93083,
+      "lo": 0.92924,
+      "hi": 0.93096,
       "status": "tested"
      }
     ],
@@ -2194,25 +2210,25 @@
    },
    "liquidity": {
     "above": {
-     "level": 0.93509,
-     "name": "previous day high",
-     "atr": 0.08
+     "level": 0.93432,
+     "name": "equal highs (2)",
+     "atr": 0.37
     },
     "below": {
-     "level": 0.93401,
-     "name": "equal lows (3)",
-     "atr": 0.1
+     "level": 0.93062,
+     "name": "equal lows (2)",
+     "atr": 0.24
     },
     "last_sweep": {
      "side": "SSL",
-     "name": "equal lows (3)",
-     "level": 0.93401,
+     "name": "previous day low",
+     "level": 0.93268,
      "tf": "H1",
-     "at": "2026-12-25T07:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 16,
+    "pct": 13,
     "label": "discount",
     "hi": 0.99756,
     "lo": 0.92222
@@ -2221,18 +2237,17 @@
   },
   "NZDJPY": {
    "pair": "NZDJPY",
-   "price": 87.379,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 87.115,
+   "price_time": "2026-12-28T02:16:19.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": -1,
    "status": "two-sided",
    "headline": "No fundamental lean this week; price structure is down on D1 and up on H4.",
    "detail": [
-    "Price is inside a H4 supply zone 87.258–87.749 (tested).",
-    "Latest sweep: buy-side liquidity (previous week high 87.021) taken and rejected on H1.",
-    "Resting liquidity: above 87.434 (equal highs (3)); below 87.293 (equal lows (3)).",
-    "Location: discount of the 3-month range (37%)."
+    "Latest sweep: buy-side liquidity (previous day high 87.338) taken and rejected on H1.",
+    "Resting liquidity: above 87.338 (previous day high); below 86.677 (equal lows (3)).",
+    "Location: discount of the 3-month range (32%)."
    ],
    "d1": {
     "structure": "down",
@@ -2254,7 +2269,7 @@
      "level": 87.144,
      "at": "2026-12-24T02:00:00.000Z"
     },
-    "atr": 0.347
+    "atr": 0.337
    },
    "h1": {
     "structure": "up",
@@ -2271,40 +2286,40 @@
     "supply": [
      {
       "tf": "H4",
-      "lo": 88.285,
-      "hi": 88.478,
+      "lo": 87.189,
+      "hi": 87.331,
       "status": "fresh"
+     },
+     {
+      "tf": "H4",
+      "lo": 87.258,
+      "hi": 87.749,
+      "status": "tested"
      }
     ],
-    "inside": {
-     "tf": "H4",
-     "kind": "supply",
-     "lo": 87.258,
-     "hi": 87.749,
-     "status": "tested"
-    }
+    "inside": null
    },
    "liquidity": {
     "above": {
-     "level": 87.434,
-     "name": "equal highs (3)",
-     "atr": 0.07
+     "level": 87.338,
+     "name": "previous day high",
+     "atr": 0.27
     },
     "below": {
-     "level": 87.293,
+     "level": 86.677,
      "name": "equal lows (3)",
-     "atr": 0.11
+     "atr": 0.54
     },
     "last_sweep": {
      "side": "BSL",
-     "name": "previous week high",
-     "level": 87.021,
+     "name": "previous day high",
+     "level": 87.338,
      "tf": "H1",
-     "at": "2026-12-25T07:00:00.000Z"
+     "at": "2026-12-28T00:00:00.000Z"
     }
    },
    "location": {
-    "pct": 37,
+    "pct": 32,
     "label": "discount",
     "hi": 90.334,
     "lo": 85.626
@@ -2313,19 +2328,18 @@
   },
   "NZDCHF": {
    "pair": "NZDCHF",
-   "price": 0.46501,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 0.46368,
+   "price_time": "2026-12-28T02:16:18.000Z",
    "bias": "bullish",
    "conviction": "low",
    "gap": 3,
    "status": "aligned",
    "headline": "Price agrees with the bullish bias: D1 and H4 structure both point up.",
    "detail": [
-    "Price is inside a D1 supply zone 0.46409–0.46658 (tested).",
-    "Nearest H4 demand on the bias side: 0.46176–0.46257 (tested), 0.5 ATR away.",
-    "Latest sweep: buy-side liquidity (equal highs (4) 0.46539) taken and rejected on H1.",
-    "Resting liquidity: above 0.46539 (equal highs (4)); below 0.46423 (equal lows (5)).",
-    "Location: premium of the 3-month range (64%).",
+    "Nearest H4 demand on the bias side: 0.46176–0.46257 (tested), 0.2 ATR away.",
+    "Latest sweep: sell-side liquidity (equal lows (5) 0.46423) taken and rejected on H1.",
+    "Resting liquidity: above 0.4641 (equal highs (2)); below 0.4636 (equal lows (4)).",
+    "Location: premium of the 3-month range (57%).",
     "The price read turns against the bias on a daily close below 0.45817 (last D1 swing)."
    ],
    "d1": {
@@ -2348,7 +2362,7 @@
      "level": 0.46583,
      "at": "2026-12-22T22:00:00.000Z"
     },
-    "atr": 0.00142
+    "atr": 0.00139
    },
    "h1": {
     "structure": "down",
@@ -2377,47 +2391,41 @@
     ],
     "supply": [
      {
-      "tf": "H4",
-      "lo": 0.46505,
-      "hi": 0.466,
+      "tf": "D1",
+      "lo": 0.46409,
+      "hi": 0.46658,
       "status": "tested"
      },
      {
       "tf": "H4",
-      "lo": 0.46514,
-      "hi": 0.46612,
+      "lo": 0.46505,
+      "hi": 0.466,
       "status": "tested"
      }
     ],
-    "inside": {
-     "tf": "D1",
-     "kind": "supply",
-     "lo": 0.46409,
-     "hi": 0.46658,
-     "status": "tested"
-    }
+    "inside": null
    },
    "liquidity": {
     "above": {
-     "level": 0.46539,
-     "name": "equal highs (4)",
-     "atr": 0.08
+     "level": 0.4641,
+     "name": "equal highs (2)",
+     "atr": 0.09
     },
     "below": {
-     "level": 0.46423,
-     "name": "equal lows (5)",
-     "atr": 0.16
+     "level": 0.4636,
+     "name": "equal lows (4)",
+     "atr": 0.02
     },
     "last_sweep": {
-     "side": "BSL",
-     "name": "equal highs (4)",
-     "level": 0.46539,
+     "side": "SSL",
+     "name": "equal lows (5)",
+     "level": 0.46423,
      "tf": "H1",
-     "at": "2026-12-25T22:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 64,
+    "pct": 57,
     "label": "premium",
     "hi": 0.47265,
     "lo": 0.45171
@@ -2426,17 +2434,17 @@
   },
   "NZDCAD": {
    "pair": "NZDCAD",
-   "price": 0.77386,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 0.7711,
+   "price_time": "2026-12-28T02:16:19.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": 0,
    "status": "two-sided",
-   "headline": "No fundamental lean this week; price structure is down on D1 and up on H4.",
+   "headline": "No fundamental lean this week; price structure is down on D1 and down on H4.",
    "detail": [
-    "Price is inside a D1 supply zone 0.77192–0.77884 (tested).",
-    "Resting liquidity: above 0.77394 (equal highs (5)); below 0.77208 (previous day low).",
-    "Location: discount of the 3-month range (25%)."
+    "Latest sweep: buy-side liquidity (equal highs (2) 0.77344) taken and rejected on H1.",
+    "Resting liquidity: above 0.77344 (equal highs (2)); below 0.77066 (equal lows (2)).",
+    "Location: discount of the 3-month range (19%)."
    ],
    "d1": {
     "structure": "down",
@@ -2450,24 +2458,24 @@
     "atr": 0.0047
    },
    "h4": {
-    "structure": "up",
+    "structure": "down",
     "trend": "up",
     "last": {
      "type": "CHoCH",
-     "dir": "up",
-     "level": 0.77324,
-     "at": "2026-12-24T02:00:00.000Z"
+     "dir": "down",
+     "level": 0.77208,
+     "at": "2026-12-27T22:00:00.000Z"
     },
-    "atr": 0.00114
+    "atr": 0.00123
    },
    "h1": {
     "structure": "down",
     "trend": "down",
     "last": {
-     "type": "CHoCH",
+     "type": "BOS",
      "dir": "down",
-     "level": 0.77253,
-     "at": "2026-12-24T23:00:00.000Z"
+     "level": 0.77208,
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "zones": {
@@ -2487,41 +2495,41 @@
     ],
     "supply": [
      {
-      "tf": "H4",
-      "lo": 0.7747,
-      "hi": 0.77542,
+      "tf": "D1",
+      "lo": 0.77192,
+      "hi": 0.77884,
       "status": "tested"
      },
      {
-      "tf": "H4",
-      "lo": 0.77525,
-      "hi": 0.7771,
+      "tf": "D1",
+      "lo": 0.77192,
+      "hi": 0.77696,
       "status": "tested"
      }
     ],
-    "inside": {
-     "tf": "D1",
-     "kind": "supply",
-     "lo": 0.77192,
-     "hi": 0.77884,
-     "status": "tested"
-    }
+    "inside": null
    },
    "liquidity": {
     "above": {
-     "level": 0.77394,
-     "name": "equal highs (5)",
-     "atr": 0.02
+     "level": 0.77344,
+     "name": "equal highs (2)",
+     "atr": 0.5
     },
     "below": {
-     "level": 0.77208,
-     "name": "previous day low",
-     "atr": 0.38
+     "level": 0.77066,
+     "name": "equal lows (2)",
+     "atr": 0.09
     },
-    "last_sweep": null
+    "last_sweep": {
+     "side": "BSL",
+     "name": "equal highs (2)",
+     "level": 0.77344,
+     "tf": "H1",
+     "at": "2026-12-28T00:00:00.000Z"
+    }
    },
    "location": {
-    "pct": 25,
+    "pct": 19,
     "label": "discount",
     "hi": 0.80517,
     "lo": 0.7632
@@ -2530,17 +2538,18 @@
   },
   "CADJPY": {
    "pair": "CADJPY",
-   "price": 112.858,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 112.956,
+   "price_time": "2026-12-28T02:16:19.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": -1,
    "status": "two-sided",
    "headline": "No fundamental lean this week; price structure is up on D1 and up on H4.",
    "detail": [
-    "Latest sweep: sell-side liquidity (equal lows (2) 112.743) taken and rejected on H1.",
+    "Price is inside a D1 supply zone 112.887–113.451 (tested).",
+    "Latest sweep: buy-side liquidity (previous day high 113.022) taken and rejected on H1.",
     "Resting liquidity: above 113.022 (previous day high); below 112.743 (equal lows (2)).",
-    "Location: premium of the 3-month range (77%)."
+    "Location: premium of the 3-month range (80%)."
    ],
    "d1": {
     "structure": "up",
@@ -2562,7 +2571,7 @@
      "level": 112.779,
      "at": "2026-12-24T10:00:00.000Z"
     },
-    "atr": 0.28
+    "atr": 0.277
    },
    "h1": {
     "structure": "down",
@@ -2591,41 +2600,47 @@
     ],
     "supply": [
      {
-      "tf": "D1",
-      "lo": 112.863,
-      "hi": 113.661,
+      "tf": "H4",
+      "lo": 113.09,
+      "hi": 113.205,
       "status": "tested"
      },
      {
       "tf": "D1",
-      "lo": 112.887,
-      "hi": 113.451,
+      "lo": 113.243,
+      "hi": 113.661,
       "status": "tested"
      }
     ],
-    "inside": null
+    "inside": {
+     "tf": "D1",
+     "kind": "supply",
+     "lo": 112.887,
+     "hi": 113.451,
+     "status": "tested"
+    }
    },
    "liquidity": {
     "above": {
      "level": 113.022,
      "name": "previous day high",
-     "atr": 0.23
+     "atr": 0.09
     },
     "below": {
      "level": 112.743,
      "name": "equal lows (2)",
-     "atr": 0.16
+     "atr": 0.3
     },
     "last_sweep": {
-     "side": "SSL",
-     "name": "equal lows (2)",
-     "level": 112.743,
+     "side": "BSL",
+     "name": "previous day high",
+     "level": 113.022,
      "tf": "H1",
-     "at": "2026-12-25T08:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 77,
+    "pct": 80,
     "label": "premium",
     "hi": 113.661,
     "lo": 110.162
@@ -2634,18 +2649,18 @@
   },
   "CADCHF": {
    "pair": "CADCHF",
-   "price": 0.6016,
-   "price_time": "2026-12-25T23:00:00.000Z",
+   "price": 0.60129,
+   "price_time": "2026-12-28T02:16:19.000Z",
    "bias": "bullish",
    "conviction": "low",
    "gap": 3,
    "status": "pullback",
    "headline": "D1 agrees with the bullish bias, H4 is pulling back against it. Waiting for H4 to turn back up (a 4h close above 0.60344).",
    "detail": [
-    "Nearest H4 demand on the bias side: 0.59496–0.59758 (tested), 1.1 ATR away.",
-    "Latest sweep: buy-side liquidity (equal highs (5) 0.60119) taken and rejected on H1.",
+    "Nearest H4 demand on the bias side: 0.59496–0.59758 (tested), 1.0 ATR away.",
+    "Latest sweep: sell-side liquidity (previous day low 0.60028) taken and rejected on H1.",
     "Resting liquidity: above 0.6022 (previous day high); below 0.60088 (equal lows (2)).",
-    "Location: premium of the 3-month range (91%)."
+    "Location: premium of the 3-month range (89%)."
    ],
    "d1": {
     "structure": "up",
@@ -2667,7 +2682,7 @@
      "level": 0.60083,
      "at": "2026-12-24T18:00:00.000Z"
     },
-    "atr": 0.00139
+    "atr": 0.0014
    },
    "h1": {
     "structure": "down",
@@ -2708,23 +2723,23 @@
     "above": {
      "level": 0.6022,
      "name": "previous day high",
-     "atr": 0.16
+     "atr": 0.24
     },
     "below": {
      "level": 0.60088,
      "name": "equal lows (2)",
-     "atr": 0.19
+     "atr": 0.11
     },
     "last_sweep": {
-     "side": "BSL",
-     "name": "equal highs (5)",
-     "level": 0.60119,
+     "side": "SSL",
+     "name": "previous day low",
+     "level": 0.60028,
      "tf": "H1",
-     "at": "2026-12-25T22:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 91,
+    "pct": 89,
     "label": "premium",
     "hi": 0.60405,
     "lo": 0.578
@@ -2733,18 +2748,18 @@
   },
   "CHFJPY": {
    "pair": "CHFJPY",
-   "price": 187.531,
-   "price_time": "2026-12-25T22:00:00.000Z",
+   "price": 187.835,
+   "price_time": "2026-12-28T02:16:20.000Z",
    "bias": "bearish",
    "conviction": "low",
    "gap": -4,
    "status": "pullback",
    "headline": "D1 agrees with the bearish bias, H4 is pulling back against it. Waiting for H4 to turn back down (a 4h close below 185.982).",
    "detail": [
-    "Nearest H4 supply on the bias side: 188.656–189.039 (fresh), 0.8 ATR away.",
-    "Latest sweep: buy-side liquidity (previous week high 187.386) taken and rejected on H1.",
+    "Nearest H4 supply on the bias side: 188.656–189.039 (fresh), 0.6 ATR away.",
+    "Latest sweep: buy-side liquidity (previous day high 187.916) taken and rejected on H1.",
     "Resting liquidity: above 187.916 (previous day high); below 186.311 (previous day low).",
-    "Location: discount of the 3-month range (27%)."
+    "Location: discount of the 3-month range (30%)."
    ],
    "d1": {
     "structure": "down",
@@ -2766,7 +2781,7 @@
      "level": 187.345,
      "at": "2026-12-24T10:00:00.000Z"
     },
-    "atr": 0.593
+    "atr": 0.559
    },
    "h1": {
     "structure": "up",
@@ -2800,23 +2815,23 @@
     "above": {
      "level": 187.916,
      "name": "previous day high",
-     "atr": 0.29
+     "atr": 0.06
     },
     "below": {
      "level": 186.311,
      "name": "previous day low",
-     "atr": 0.91
+     "atr": 1.14
     },
     "last_sweep": {
      "side": "BSL",
-     "name": "previous week high",
-     "level": 187.386,
+     "name": "previous day high",
+     "level": 187.916,
      "tf": "H1",
-     "at": "2026-12-25T07:00:00.000Z"
+     "at": "2026-12-28T01:00:00.000Z"
     }
    },
    "location": {
-    "pct": 27,
+    "pct": 30,
     "label": "discount",
     "hi": 194.329,
     "lo": 185.04
@@ -2825,16 +2840,17 @@
   },
   "XAUUSD": {
    "pair": "XAUUSD",
-   "price": 3651.5,
-   "price_time": "2026-12-24T18:44:57.000Z",
+   "price": 3625.6,
+   "price_time": "2026-12-28T02:06:20.000Z",
    "bias": "two-sided",
    "conviction": "low",
    "gap": 0,
    "status": "two-sided",
    "headline": "No fundamental lean this week; price structure is down on D1 and down on H4.",
    "detail": [
-    "Resting liquidity: above 3663.4 (previous day high); below 3632.7 (previous week low).",
-    "Location: discount of the 3-month range (22%)."
+    "Latest sweep: sell-side liquidity (previous day low 3621.4) taken and rejected on H1.",
+    "Resting liquidity: above 3663.4 (previous day high); below 3621.4 (previous day low).",
+    "Location: discount of the 3-month range (19%)."
    ],
    "d1": {
     "structure": "down",
@@ -2856,7 +2872,7 @@
      "level": 3644.2,
      "at": "2026-12-21T14:00:00.000Z"
     },
-    "atr": 26.51
+    "atr": 27.43
    },
    "h1": {
     "structure": "up",
@@ -2886,14 +2902,14 @@
     "supply": [
      {
       "tf": "H4",
-      "lo": 3682.8,
-      "hi": 3708,
+      "lo": 3714.2,
+      "hi": 3739.1,
       "status": "fresh"
      },
      {
       "tf": "H4",
-      "lo": 3714.2,
-      "hi": 3739.1,
+      "lo": 3717.5,
+      "hi": 3731.8,
       "status": "fresh"
      }
     ],
@@ -2903,17 +2919,23 @@
     "above": {
      "level": 3663.4,
      "name": "previous day high",
-     "atr": 0.13
+     "atr": 0.42
     },
     "below": {
-     "level": 3632.7,
-     "name": "previous week low",
-     "atr": 0.21
+     "level": 3621.4,
+     "name": "previous day low",
+     "atr": 0.05
     },
-    "last_sweep": null
+    "last_sweep": {
+     "side": "SSL",
+     "name": "previous day low",
+     "level": 3621.4,
+     "tf": "H1",
+     "at": "2026-12-28T01:00:00.000Z"
+    }
    },
    "location": {
-    "pct": 22,
+    "pct": 19,
     "label": "discount",
     "hi": 4351.6,
     "lo": 3453.8
