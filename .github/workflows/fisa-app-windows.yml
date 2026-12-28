@@ -1,0 +1,53 @@
+name: Fisa app - Windows installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'fisa-app/**'
+      - '.github/workflows/fisa-app-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fisa-app-windows
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: fisa-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: 'fisa-app/src-tauri -> target'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Tauri CLI
+        run: npm install
+
+      - name: Build installer and publish release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: fisa-app
+          tagName: fisa-v__VERSION__
+          releaseName: 'Fișa de tranzacționare v__VERSION__'
+          releaseBody: |
+            Aplicația Windows pentru fișele de analiză și trade.
+            Descarcă fișierul care se termină în **-setup.exe** și rulează-l.
+            Datele se salvează în Documente\Fișa de tranzacționare și rămân acolo la update.
+          releaseDraft: false
+          prerelease: false
