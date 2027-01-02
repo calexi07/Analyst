@@ -1,6 +1,6 @@
 // This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
 // Forex Fundamental Bias Engine — MACD strategy (1H chart): MACD crosses its signal line in the week's bias direction.
-// Generated automatically: 2027-01-01 23:51 UTC. Bias data: 2026-W40 → 2026-W52 (12 weeks), 74 daily checks.
+// Generated automatically: 2027-01-02 08:24 UTC. Bias data: 2026-W40 → 2027-W01 (13 weeks), 74 daily checks.
 // Do not edit by hand: the data block is rewritten after every phase and daily check.
 // A test bench for your own rules in the Strategy Tester. Not a trade signal.
 //@version=6
@@ -120,517 +120,523 @@ f_data11() =>
     array.push(wS, "2,-2,-3,-1,-5,-2,2,-2,2")
     0
 f_data12() =>
+    array.push(wT, timestamp("UTC", 2027, 1, 3, 21, 0))
+    array.push(wN, "2027-W01 PHASE 1")
+    array.push(wD, "Dm-6,Dm-7,Um5,Um9,Um6,Dl-4,Dm-6,Nl1,Nl-1,Ul3,Nl-2,Nl0,Nl0,Nl-2,Nl2,Dl-3,Nl-1,Nl-1,Nl1,Um5,Nl2,Nl2,Nl-1,Ul3,Nl0,Nl-1,Ul3,Dl-4,Nl2")
+    array.push(wS, "4,-2,-3,-1,-5,-2,0,-2,6")
+    0
+f_data13() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 11, 0, 0))
     array.push(cN, "Wed 11 Nov · evening")
     array.push(cD, "C-10,C-10,W5,C7,C13,C-7,C-10,T0,S-5,F-3,F-3,T0,F3,S-5,F-3,F-3,T0,F3,W-2,T0,F3,C6,S-5,F-3,F3,S-8,C-6,W-2,P4")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data13() =>
+f_data14() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 12, 0, 0))
     array.push(cN, "Thu 12 Nov · morning")
     array.push(cD, "C-10,C-10,W5,C7,C13,C-7,C-10,T0,W-5,W-3,W-3,T0,F3,S-5,F-3,F-3,T0,F3,W-2,T0,F3,C6,S-5,F-3,F3,S-8,C-6,W-2,P4")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data14() =>
+f_data15() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 12, 0, 0))
     array.push(cN, "Thu 12 Nov · evening")
     array.push(cD, "C-10,C-10,W5,C7,C13,C-7,C-10,T0,W-5,W-3,W-3,T0,F3,S-5,F-3,F-3,T0,F3,W-2,T0,F3,C6,S-5,F-3,F3,S-8,C-6,W-2,P4")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data15() =>
+f_data16() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 13, 0, 0))
     array.push(cN, "Fri 13 Nov · morning")
     array.push(cD, "C-10,C-10,W5,C7,C13,C-7,C-10,T0,S-5,F-3,F-3,T0,F3,S-5,F-3,F-3,T0,F3,W-2,T0,F3,C6,S-5,F-3,F3,S-8,C-6,W-2,P4")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data16() =>
+f_data17() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 15, 0, 0))
     array.push(cN, "Sun 15 Nov · evening")
     array.push(cD, "C-8,C-4,C5,C8,C9,T-2,C-4,C-4,F-3,T0,C-6,C-4,T1,T1,C4,T-2,T0,C5,F3,C6,T2,C7,T1,C4,C5,C-4,T-1,F-3,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data17() =>
+f_data18() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 16, 0, 0))
     array.push(cN, "Mon 16 Nov · morning")
     array.push(cD, "C-8,C-4,S5,C8,C9,T-2,C-4,C-4,W-3,T0,C-6,C-4,T1,T1,C4,T-2,T0,C5,F3,C6,T2,C7,T1,C4,C5,W-4,T-1,W-3,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data18() =>
+f_data19() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 16, 0, 0))
     array.push(cN, "Mon 16 Nov · evening")
     array.push(cD, "C-8,C-4,S5,C8,S9,T-2,C-4,C-4,W-3,T0,C-6,C-4,T1,T1,C4,T-2,T0,S5,F3,C6,T2,S7,T1,C4,S5,W-4,T-1,W-3,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data19() =>
+f_data20() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 17, 0, 0))
     array.push(cN, "Tue 17 Nov · morning")
     array.push(cD, "C-8,C-4,S5,C8,S9,T-2,C-4,C-4,F-3,T0,C-6,C-4,T1,T1,C4,T-2,T0,S5,W3,C6,T2,S7,T1,C4,S5,C-4,T-1,F-3,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data20() =>
+f_data21() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 17, 0, 0))
     array.push(cN, "Tue 17 Nov · evening")
     array.push(cD, "S-9,S-5,S6,S9,S10,X-3,S-5,S-4,F-3,T0,C-6,C-4,T1,T1,S4,T-2,T0,S5,W3,C6,T2,S7,T1,C4,S5,C-4,T-1,F-3,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data21() =>
+f_data22() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 18, 0, 0))
     array.push(cN, "Wed 18 Nov · morning")
     array.push(cD, "S-9,S-5,S6,P9,S10,X-3,S-5,S-4,F-3,T0,C-6,C-4,T1,T1,P4,T-2,T0,S5,W3,P6,T2,S7,T1,P4,S5,C-4,T-1,P-3,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data22() =>
+f_data23() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 18, 0, 0))
     array.push(cN, "Wed 18 Nov · evening")
     array.push(cD, "S-9,S-5,S6,P9,S10,X-3,S-5,W-4,F-3,T0,C-6,C-4,T1,T1,P4,T-2,T0,W5,W3,P6,T2,S7,T1,P4,S5,C-4,T-1,P-3,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data23() =>
+f_data24() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 19, 0, 0))
     array.push(cN, "Thu 19 Nov · morning")
     array.push(cD, "S-9,S-5,S6,W9,S10,X-3,S-5,W-4,F-3,T0,P-6,C-4,T1,T1,W4,T-2,T0,W5,P3,P6,T2,P7,T1,W4,S5,C-4,T-1,W-3,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data24() =>
+f_data25() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 19, 0, 0))
     array.push(cN, "Thu 19 Nov · evening")
     array.push(cD, "S-9,S-5,S6,P9,S10,X-3,S-5,W-4,F-3,T0,P-6,C-4,T1,T1,P4,T-2,T0,W5,P3,P6,T2,P7,T1,P4,S5,C-4,T-1,P-3,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data25() =>
+f_data26() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 20, 0, 0))
     array.push(cN, "Fri 20 Nov · morning")
     array.push(cD, "S-9,S-5,S8,P9,S10,X-3,S-5,W-4,X-1,T0,P-6,C-4,T1,X3,P4,T-2,T0,W5,P5,P6,T2,P7,X3,P4,C5,X-2,T-1,X-1,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data26() =>
+f_data27() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 22, 0, 0))
     array.push(cN, "Sun 22 Nov · evening")
     array.push(cD, "C-7,C-7,C8,C7,C14,C-7,C-9,T0,T1,T0,T0,T2,C7,T1,T0,T0,T2,C7,T1,T0,T2,C7,T-1,T-2,C5,C-6,C-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data27() =>
+f_data28() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 23, 0, 0))
     array.push(cN, "Mon 23 Nov · morning")
     array.push(cD, "C-7,C-7,C8,C7,C14,C-7,P-9,T0,T1,T0,T0,T2,C7,T1,T0,T0,T2,C7,T1,T0,T2,C7,T-1,T-2,S5,C-6,C-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data28() =>
+f_data29() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 23, 0, 0))
     array.push(cN, "Mon 23 Nov · evening")
     array.push(cD, "C-7,C-7,S8,C7,C14,P-7,P-9,T0,T1,T0,T0,T2,C7,T1,T0,T0,T2,C7,T1,T0,T2,S7,T-1,T-2,S5,P-6,W-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data29() =>
+f_data30() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 24, 0, 0))
     array.push(cN, "Tue 24 Nov · morning")
     array.push(cD, "C-7,C-7,S8,C7,C14,P-7,P-9,T0,T1,T0,T0,T2,C7,T1,T0,T0,T2,C7,T1,T0,T2,S7,T-1,T-2,S5,P-6,W-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data30() =>
+f_data31() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 24, 0, 0))
     array.push(cN, "Tue 24 Nov · evening")
     array.push(cD, "C-7,P-7,S8,C7,C14,P-7,P-9,W0,T1,T0,T0,T2,C7,W1,W0,W0,W2,S7,T1,T0,T2,S7,T-1,T-2,S5,P-6,C-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data31() =>
+f_data32() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 25, 0, 0))
     array.push(cN, "Wed 25 Nov · morning")
     array.push(cD, "C-7,P-7,S8,C7,C14,P-7,P-9,W0,T1,T0,W0,T2,C7,W1,W0,W0,W2,S7,W1,W0,W2,S7,T-1,T-2,S5,P-6,C-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data32() =>
+f_data33() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 25, 0, 0))
     array.push(cN, "Wed 25 Nov · evening")
     array.push(cD, "C-7,P-7,S8,C7,C14,P-7,P-9,W0,W1,T0,W0,T2,C7,W1,W0,W0,W2,P7,W1,W0,W2,P7,T-1,T-2,P5,C-6,C-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data33() =>
+f_data34() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 26, 0, 0))
     array.push(cN, "Thu 26 Nov · morning")
     array.push(cD, "C-7,P-7,W8,C7,C14,P-7,P-9,W0,W1,T0,W0,T2,C7,W1,W0,W0,W2,S7,W1,W0,W2,S7,W-1,T-2,S5,S-6,C-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data34() =>
+f_data35() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 26, 0, 0))
     array.push(cN, "Thu 26 Nov · evening")
     array.push(cD, "S-7,P-7,W8,C7,C14,P-7,P-9,W0,W1,T0,W0,T2,W7,W1,W0,W0,W2,S7,W1,W0,W2,S7,W-1,T-2,S5,S-6,C-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data35() =>
+f_data36() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 27, 0, 0))
     array.push(cN, "Fri 27 Nov · morning")
     array.push(cD, "S-7,P-7,W8,C7,C14,P-7,C-10,W0,W1,T0,W0,X3,W7,W1,W0,W0,X3,S7,W1,W0,X3,S7,W-2,X-3,P4,S-6,C-7,T1,T1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data36() =>
+f_data37() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 29, 0, 0))
     array.push(cN, "Sun 29 Nov · evening")
     array.push(cD, "C-7,C-4,C7,C8,C13,F-3,C-10,F-3,T0,T1,C-4,F3,C6,F3,C4,T-1,C6,C9,C4,C5,C7,C10,F-3,T-2,F3,C-6,C-5,T-1,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data37() =>
+f_data38() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 30, 0, 0))
     array.push(cN, "Mon 30 Nov · morning")
     array.push(cD, "C-7,C-4,P3,C8,C13,F-3,C-10,F-3,X-4,T1,C-4,F3,C6,X-1,C4,T-1,C6,C9,X0,C5,C7,C10,S-7,T-2,F3,S-10,C-5,X-5,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data38() =>
+f_data39() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 11, 30, 0, 0))
     array.push(cN, "Mon 30 Nov · evening")
     array.push(cD, "C-7,C-4,W7,C8,C12,F-3,C-10,F-3,W0,T1,C-4,F3,C5,W3,C4,T-1,C6,C8,W4,C5,C7,C9,S-3,T-2,X2,S-5,C-4,W-1,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data39() =>
+f_data40() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 1, 0, 0))
     array.push(cN, "Tue 1 Dec · morning")
     array.push(cD, "C-7,C-4,W7,C8,C12,F-3,C-10,F-3,W0,T1,C-4,F3,C5,W3,C4,T-1,C6,C8,W4,C5,C7,C9,S-3,T-2,X2,S-5,C-4,W-1,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data40() =>
+f_data41() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 1, 0, 0))
     array.push(cN, "Tue 1 Dec · evening")
     array.push(cD, "C-8,C-4,W7,C8,C12,F-3,C-10,C-4,W-1,T0,C-5,X2,C4,W3,C4,T-1,C6,C8,W4,C5,C7,C9,S-3,T-2,X2,S-5,C-4,W-1,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data41() =>
+f_data42() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 2, 0, 0))
     array.push(cN, "Wed 2 Dec · morning")
     array.push(cD, "C-8,C-4,W5,C8,C12,F-3,C-10,C-4,X-3,T0,P-5,X2,P4,X1,C4,T-1,C6,C8,X2,P5,P7,P9,S-5,T-2,X2,S-7,C-4,X-3,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data42() =>
+f_data43() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 2, 0, 0))
     array.push(cN, "Wed 2 Dec · evening")
     array.push(cD, "C-8,C-4,W5,C8,C12,F-3,C-10,C-4,X-3,T0,P-5,X2,P4,X1,C4,T-1,C6,C8,X2,P5,P7,P9,S-5,T-2,X2,S-7,C-4,X-3,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data43() =>
+f_data44() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 3, 0, 0))
     array.push(cN, "Thu 3 Dec · morning")
     array.push(cD, "C-8,C-4,W5,C8,C12,F-3,C-10,C-4,X-3,T0,P-5,X2,P4,X1,C4,T-1,C6,C8,X2,P5,P7,P9,S-5,T-2,X2,S-7,C-4,X-3,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data44() =>
+f_data45() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 3, 0, 0))
     array.push(cN, "Thu 3 Dec · evening")
     array.push(cD, "C-8,C-4,W5,C8,C12,F-3,C-10,C-4,X-3,T0,P-5,X2,P4,X1,C4,T-1,C6,C8,X2,P5,P7,P9,S-5,T-2,X2,S-7,C-4,X-3,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data45() =>
+f_data46() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 4, 0, 0))
     array.push(cN, "Fri 4 Dec · morning")
     array.push(cD, "C-8,C-4,W5,C8,C12,F-3,C-10,C-4,X-3,T0,P-5,X2,P4,X1,C4,T-1,C6,C8,X2,P5,P7,P9,S-5,T-2,X2,S-7,C-4,X-3,T-1")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data46() =>
+f_data47() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 6, 0, 0))
     array.push(cN, "Sun 6 Dec · evening")
     array.push(cD, "C-4,T-1,T0,C6,C4,T0,C-5,F-3,X-4,T2,C-4,T1,T0,T-1,C5,T-1,C4,F3,T0,C6,C5,C4,S-5,T1,T-1,X-4,T2,S-6,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data47() =>
+f_data48() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 7, 0, 0))
     array.push(cN, "Mon 7 Dec · morning")
     array.push(cD, "C-4,T-1,T0,C6,C4,T0,C-5,F-3,X-4,T2,C-4,T1,T0,T-1,C5,T-1,C4,F3,T0,C6,C5,C4,S-5,T1,T-1,X-4,T2,S-6,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data48() =>
+f_data49() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 7, 0, 0))
     array.push(cN, "Mon 7 Dec · evening")
     array.push(cD, "C-4,T-1,T2,C6,C4,T0,C-5,F-3,W-2,T2,C-4,T1,T0,T1,C5,T-1,C4,F3,T2,C6,C5,C4,F-3,T1,T-1,W-2,T2,S-4,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data49() =>
+f_data50() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 8, 0, 0))
     array.push(cN, "Tue 8 Dec · morning")
     array.push(cD, "C-4,T-1,X4,C6,C4,T0,C-5,F-3,W0,T2,C-4,T1,T0,X3,C5,T-1,C4,F3,X4,C6,C5,C4,X-1,T1,T-1,W0,T2,X-2,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data50() =>
+f_data51() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 8, 0, 0))
     array.push(cN, "Tue 8 Dec · evening")
     array.push(cD, "C-4,T-1,X4,C6,C4,T0,C-5,F-3,W0,T2,C-4,T1,T0,X3,C5,T-1,C4,F3,X4,C6,C5,C4,X-1,T1,T-1,W0,T2,X-2,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data51() =>
+f_data52() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 9, 0, 0))
     array.push(cN, "Wed 9 Dec · morning")
     array.push(cD, "C-4,T-1,X4,C6,C4,T0,C-5,F-3,W0,T2,C-4,T1,T0,X3,C5,T-1,W4,F3,X4,C6,C5,C4,X-1,W1,T-1,W0,T2,X-2,F-3")
     array.push(cH, "")
     array.push(cC, "CONFIRMED~No funding deal: House stopgap to 19 Mar vs a wider Senate package; lapse would start Sat 12 Dec. FOMC 21:00 Bucharest, 25bp hike near-certain.|CONFIRMED — no new evidence since T0~No euro-area item overnight. French Senate PLF vote 17:30 Bucharest.|CONFIRMED — no new evidence since T0~No UK item overnight. UK GDP Fri 09:00 Bucharest.|INVALIDATED (Check 1 condition, now pric~No official yen item overnight; GDP-miss shadow carried. BoJ 17–18 Dec.|CONFIRMED — no new evidence since T0~No Swiss item overnight. SNB Thu 10:30 Bucharest, hold expected.|CONFIRMED — no new evidence since T0~No Canadian item overnight. BoC 16:45 Bucharest, hike expected.|CONFIRMED~No Australian release; China Nov CPI 0.6% y/y and PPI 5.3% (both slower) are context only.|WEAKENED · shadow −3 central / −1 alt~RBNZ hiked to 3.0% as expected; track raised (3.33% Q3 2027) but below 80bp priced; Silk: not a promise. R3 0 central, +1 alt.|CONFIRMED — no new evidence since T0~No ETF or central-bank flow data overnight. G −3; XAU = G + USD = −1.")
     0
-f_data52() =>
+f_data53() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 9, 0, 0))
     array.push(cN, "Wed 9 Dec · evening")
     array.push(cD, "C-4,T-1,X4,C6,S4,T0,C-5,F-3,W0,T2,C-4,T1,W0,X3,C5,T-1,W4,F3,X4,C6,C5,S4,X-1,W1,W-1,W0,T2,X-2,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data53() =>
+f_data54() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 10, 0, 0))
     array.push(cN, "Thu 10 Dec · morning")
     array.push(cD, "C-4,T-1,X4,C6,S4,T0,C-5,F-3,W0,T2,C-4,T1,W0,X3,C5,T-1,W4,S3,X4,C6,C5,S4,X-1,W1,W-1,W0,T2,X-2,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data54() =>
+f_data55() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 10, 0, 0))
     array.push(cN, "Thu 10 Dec · evening")
     array.push(cD, "C-4,T-1,X4,C6,S4,T0,C-5,W-3,W0,W2,C-4,T1,W0,X3,C5,T-1,W4,S3,X4,C6,C5,S4,X-1,W1,W-1,W0,T2,X-2,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data55() =>
+f_data56() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 11, 0, 0))
     array.push(cN, "Fri 11 Dec · morning")
     array.push(cD, "C-4,T-1,X4,C6,S4,T0,C-5,W-3,W0,W2,C-4,T1,W0,X3,C5,T-1,W4,S3,X4,C6,C5,S4,X-1,W1,W-1,W0,T2,X-2,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data56() =>
+f_data57() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 13, 0, 0))
     array.push(cN, "Sun 13 Dec · evening")
     array.push(cD, "C-4,T-1,X4,C6,S4,T0,C-5,W-3,W0,W2,C-4,T1,W0,X3,C5,T-1,W4,S3,X4,C6,C5,S4,X-1,W1,W-1,W0,T2,X-2,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data57() =>
+f_data58() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 14, 0, 0))
     array.push(cN, "Mon 14 Dec · morning")
     array.push(cD, "C-4,T-1,W2,C6,S4,T0,C-5,W-3,W-2,W2,C-4,T1,W0,W1,C5,T-1,W4,S3,W2,C6,C5,S4,W-3,W1,W-1,W-2,T2,W-4,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data58() =>
+f_data59() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 14, 0, 0))
     array.push(cN, "Mon 14 Dec · evening")
     array.push(cD, "C-4,T-1,W2,C6,S6,T0,C-5,W-3,W-2,W2,C-4,T1,W2,W1,C5,T-1,W4,S5,W2,C6,C5,S6,W-3,W1,W1,X-4,W0,W-4,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data59() =>
+f_data60() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 15, 0, 0))
     array.push(cN, "Tue 15 Dec · morning")
     array.push(cD, "C-4,T-1,W2,C6,S6,T0,C-5,W-3,W-2,W2,P-4,T1,W2,W1,C5,T-1,W4,S5,W2,P6,P5,P6,W-3,W1,W1,X-4,W0,W-4,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data60() =>
+f_data61() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 15, 0, 0))
     array.push(cN, "Tue 15 Dec · evening")
     array.push(cD, "C-4,W-2,W2,C6,S6,T0,C-5,X-2,W-2,W2,P-4,T1,W2,W0,C4,T-2,W3,S4,W2,P6,P5,P6,W-3,W1,W1,X-4,W0,W-4,F-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data61() =>
+f_data62() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 16, 0, 0))
     array.push(cN, "Wed 16 Dec · morning")
     array.push(cD, "C-4,W-2,W2,P6,S6,T0,C-5,X-2,W-2,W2,P-4,T1,W2,W0,P4,T-2,W3,S4,W2,P6,P5,P6,W-3,W1,W1,X-4,W0,P-4,P-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data62() =>
+f_data63() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 16, 0, 0))
     array.push(cN, "Wed 16 Dec · evening")
     array.push(cD, "C-5,X-3,X3,P7,S7,T-1,C-6,X-2,W-2,W2,P-4,T1,W2,W0,P4,W-2,W3,W4,W2,P6,P5,P6,W-3,W1,W1,X-4,W0,P-4,P-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data63() =>
+f_data64() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 17, 0, 0))
     array.push(cN, "Thu 17 Dec · morning")
     array.push(cD, "C-5,X-3,X3,P7,S7,T-1,C-6,X-2,W-2,W2,P-4,T1,W2,W0,P4,W-2,W3,W4,W2,P6,P5,P6,W-3,T1,W1,X-4,W0,P-4,P-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data64() =>
+f_data65() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 17, 0, 0))
     array.push(cN, "Thu 17 Dec · evening")
     array.push(cD, "C-5,X-7,X3,P7,S7,T-1,C-6,X2,W-2,W2,P-4,T1,W2,X-4,X0,X-6,X-1,X0,W2,P6,P5,P6,W-3,T1,W1,X-4,W0,P-4,P-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data65() =>
+f_data66() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 18, 0, 0))
     array.push(cN, "Fri 18 Dec · morning")
     array.push(cD, "C-5,X-7,X3,P7,S7,T-1,C-6,X2,W-2,W2,P-4,T1,W2,X-4,X0,X-6,X-1,X0,W2,P6,P5,P6,W-3,T1,W1,X-4,W0,P-4,P-3")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data66() =>
+f_data67() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 20, 0, 0))
     array.push(cN, "Sun 20 Dec · evening")
     array.push(cD, "C-4,C-5,F3,C7,C4,T0,C-4,T1,T-1,F3,C-4,T0,T0,T-2,T2,C-5,T-1,T-1,F3,C7,C4,C4,T-1,F3,T0,T-1,F3,C-4,T0")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data67() =>
+f_data68() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 21, 0, 0))
     array.push(cN, "Mon 21 Dec · morning")
     array.push(cD, "C-4,C-5,F3,C7,C4,T0,C-4,T1,T-1,F3,C-4,T0,T0,T-2,T2,C-5,T-1,T-1,F3,C7,C4,C4,T-1,F3,T0,T-1,F3,C-4,T0")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data68() =>
+f_data69() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 21, 0, 0))
     array.push(cN, "Mon 21 Dec · evening")
     array.push(cD, "C-4,C-5,F3,C7,C4,T0,C-4,T1,T-1,F3,W-4,T0,T0,T-2,T2,C-5,T-1,T-1,W3,C7,W4,W4,T-1,F3,T0,T-1,F3,C-4,T0")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data69() =>
+f_data70() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 22, 0, 0))
     array.push(cN, "Tue 22 Dec · morning")
     array.push(cD, "C-4,C-5,F3,C7,C4,T0,C-4,T1,T-1,F3,C-4,T0,T0,T-2,T2,C-5,T-1,T-1,F3,C7,C4,C4,T-1,F3,T0,T-1,F3,C-4,T0")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data70() =>
+f_data71() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 22, 0, 0))
     array.push(cN, "Tue 22 Dec · evening")
     array.push(cD, "W-4,W-5,W3,C7,W4,W0,W-4,T1,T-1,F3,C-4,T0,T0,T-2,T2,C-5,T-1,T-1,F3,C7,C4,C4,T-1,F3,T0,T-1,F3,C-4,T0")
     array.push(cH, "")
     array.push(cC, "")
     0
-f_data71() =>
+f_data72() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 23, 0, 0))
     array.push(cN, "Wed 23 Dec · morning")
     array.push(cD, "W-4,W-5,W3,C7,W4,W0,W-4,T1,T-1,F3,C-4,T0,T0,T-2,T2,C-5,T-1,T-1,F3,C7,C4,C4,T-1,F3,T0,T-1,F3,C-4,T0")
     array.push(cH, "A quiet night in Frankfurt leaves the whole question with Washington's inflation report.|Sterling slept through the night; the dollar's test arrives at 15:30.|Tokyo's minutes said 'keep hiking', but they describe a meeting the bank has already moved past.|The widest dollar lean on the board survived the night untouched.|Two economies report at the same minute today, and the loonie's tariff clock keeps ticking.|A level matchup that could tilt toward the Aussie if the dollar stumbles today.|The kiwi's political limbo meets a dollar that is waiting on one number.|Two quiet European currencies, one point apart, nothing to separate them.|The BoJ's October diary sounded firm, yet the euro-yen stand-off is unchanged.|A thin three-point edge for the euro over the franc held through the night.|The Aussie's carry advantage over the euro carried on undisturbed.|Two currencies with their own troubles, perfectly balanced at zero.|A zero-gap pair with Canada's growth report and tariff deadline ahead.|Hawkish-sounding Japanese minutes, but the pair stays within the two-sided zone.|Pound and franc both had nothing to say overnight.|Sterling's soft patch versus the Aussie's carry, unchanged by the night.|A one-point gap that refuses to turn into a story.|Canada's data day could matter more here than anything from London.|The Aussie keeps a slim three-point lead over a yen whose central bank sounds firm.|One of the widest gaps on the board, untouched overnight.|Trans-Tasman gap holds at four as the kiwi waits for a government.|The Aussie leads, and Canada's busy afternoon could test the other side.|Kiwi and yen sit a point apart while Tokyo's minutes repeat old news.|A fragile three-point lead for the kiwi over the franc, still standing.|Two −2 currencies, zero gap, and Canada's data still to come.|Japan's minutes in the morning, Canada's data in the afternoon, and still no lean.|The loonie's thin three-point edge over the franc held into Canada's data day.|Two havens, and the yen's side heard its central bank promise more hikes.|Gold bounced off a multi-week low, but the model's gold score did not move.")
     array.push(cC, "WEAKENED — watch: core PCE today 15:30~January hike odds still about 83–85% before core PCE (cons 3.3% y/y); a soft print plus odds under 70% would cut the shadow to −1.|CONFIRMED — no new scorable evidence sin~No ECB, French or tariff item overnight; score unchanged.|CONFIRMED — no new scorable evidence sin~No UK news overnight; the 0.6% Q3 GDP revision stays the latest data.|CONFIRMED — BoJ October minutes, no fact~October minutes: board agreed to keep hiking, split on pace; already acted on with December's move to 1.5%, so the score holds.|CONFIRMED — no new scorable evidence sin~No SNB or tariff news overnight; the franc keeps the weakest score.|CONFIRMED — no new scorable evidence sin~No delay or deal on the 1 January car tariff; October GDP (cons +0.2%) 15:30, BoC summary 20:30.|CONFIRMED — no new scorable evidence sin~Quiet night after the balanced RBA minutes; score unchanged.|CONFIRMED — no new scorable evidence sin~Still no coalition deal; no verified RBNZ remark overnight.|CONFIRMED — no new scorable evidence sin~Gold back near $3,595 (price only); no flow or breakeven data, G stays 0, XAU = G + USD.")
     0
-f_data72() =>
+f_data73() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 23, 0, 0))
     array.push(cN, "Wed 23 Dec · evening")
     array.push(cD, "S-6,S-7,S5,S9,S6,T-2,S-6,T1,T-1,F3,C-4,T0,T0,T-2,T2,C-5,T-1,T-1,F3,C7,C4,C4,T-1,F3,T0,T-1,F3,C-4,T0")
     array.push(cH, "Washington's inflation gauge ran warm, and the euro's handicap grew by two points.|Cable's gap stretched to seven points after a hotter US price report.|The thin three-point edge is gone: today's US inflation beat made it five.|A hot American inflation read pushed the widest dollar gap even wider.|Two Wednesday reports, two very different results: Canada matched forecasts, the US ran hot.|The Aussie's stand-off with the dollar now tilts slightly toward the greenback.|The kiwi's deficit grew after the US price report surprised on the upside.|A day when neither European side spoke, and the gap stayed at one.|The yen and the euro both waited out the US inflation report.|A three-point edge that today's news did not reach.|A quiet day on both sides keeps the Aussie four points ahead of the euro.|Zero to zero: the euro and the kiwi still cancel out.|Canada's growth matched forecasts, so the euro and the loonie stay level.|Two quiet currencies, one busy calendar for the yen.|Sterling and the franc spent the US data day on the sidelines.|The Aussie keeps its five-point lead over a pound with nothing new to say.|A one-point gap that no one touched on Wednesday.|Canada's on-target growth leaves sterling and the loonie one point apart.|The Aussie's slim edge over the yen survived another quiet day.|A wide seven-point gap, untouched by the US data.|Four points of daylight between the Aussie and the kiwi, unchanged.|Canada's in-line growth report keeps the Aussie four points ahead.|The kiwi and the yen still stand one point apart.|The kiwi's three-point lead over the franc held through a quiet session.|The kiwi and the loonie remain tied after Canada's on-forecast GDP.|Canada matched its forecast and Japan stayed quiet: the read holds at −1.|Canada's in-line GDP keeps the loonie three points above the franc.|Two havens, one quiet day: the yen keeps its four-point edge over the franc.|A hotter US price report lifts gold's total, but not gold's own score.")
     array.push(cC, "CONFIRMED · stronger — core PCE 3.4% vs ~Core PCE rose to 3.4% y/y vs 3.3% expected; January hike odds still about 85%. Shadow +4; +7 if traders price an extra hike.|CONFIRMED — no new scorable evidence sin~No ECB, French or tariff item today; score unchanged.|CONFIRMED — no new scorable evidence sin~No UK release or MPC speaker; the 0.6% Q3 GDP revision stays the latest data.|CONFIRMED — no new scorable evidence sin~No new item since the October minutes; Ueda speaks Thursday, Tokyo CPI Friday 01:30.|CONFIRMED — no new scorable evidence sin~No SNB or Swiss news; the franc keeps the weakest score.|CONFIRMED — October GDP +0.2% in line, n~October GDP +0.2% as expected (November flash −0.1%); no car-tariff deal. BoC summary 20:30, after this check.|CONFIRMED — no new scorable evidence sin~No RBA or Australian item today; score unchanged.|CONFIRMED — no new scorable evidence sin~Still no signed coalition deal; no RBNZ remark found.|CONFIRMED · total rises with USD — G unc~No verified flow, breakeven or real-yield update; G stays 0, so XAU = G + USD moves to +4 in the shadow. Price only otherwise.")
     0
-f_data73() =>
+f_data74() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 24, 0, 0))
     array.push(cN, "Thu 24 Dec · morning")
     array.push(cD, "S-6,S-7,W5,S9,S6,T-2,S-6,T1,W-1,F3,C-4,T0,T0,W-2,T2,C-5,T-1,T-1,W3,C7,C4,C4,W-1,F3,T0,W-1,F3,S-4,T0")
     array.push(cH, "Overnight brought nothing new, so the euro carries yesterday's heavier handicap into Christmas Eve.|Sterling slept through the Asian session while the dollar kept its fresh inflation edge.|The dollar side is firm, but a Ueda speech in Tokyo is the wild card for the yen.|The widest dollar gap on the board stays wide as the franc offers nothing new.|Canada's central bank called its rate neutral, and that kept the loonie's story unchanged.|The Aussie held steady in Sydney while the dollar kept its two-point edge.|Still no government in Wellington, and the kiwi's gap against the dollar stays at six.|Two quiet European currencies, one quiet morning: the stand-off holds.|A calm euro meets a yen that could wake up when Ueda speaks.|The euro still edges the franc, but only just.|The Aussie keeps its four-point lead over a euro with nothing new to say.|Two waiting currencies, zero gap: the stand-off continues.|The Bank of Canada's notes changed nothing, so this pair stays level.|Sterling has little to say, while the yen waits on a speech that could matter.|Two weak currencies, a two-point gap and no news on either side.|The Aussie's five-point lead holds after a calm Australian session.|The pound and the kiwi are both stuck, so the gap stays at −1.|The BoC's notes left the loonie unchanged, so the stand-off continues.|A thin bullish edge faces a Ueda speech today.|The Aussie's seven-point lead over the franc holds.|The Aussie keeps its four-point lead as the kiwi still has no government.|The BoC's notes held no surprise, so the Aussie keeps its lead.|Two low-scoring currencies, but the yen side could change today.|A one-point cushion above the line: the kiwi's slim lead over the franc.|Two currencies with domestic problems, and a zero gap between them.|The BoC was calm, but the yen side could move today.|Canada's currency keeps a razor-thin advantage over Switzerland's.|Both are safe-haven currencies; a hawkish Ueda would widen the yen's lead.|Gold's own score is still zero, so this pair stays level.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~Hot core PCE (3.4% vs 3.3%) still counted; FedWatch about 86% for a January hike. Shadow +4.|CONFIRMED — no new scorable evidence sin~No ECB, French or tariff item overnight; score unchanged.|CONFIRMED — no new scorable evidence sin~No UK release or MPC speaker overnight; −3 holds.|WEAKENED (watch) — Ueda speech pending; ~Services PPI 3.7% vs 4.0% (MEDIUM, not scored). Ueda's Keidanren speech not yet reported: a more hawkish tone than priced would lift JPY to +2.|CONFIRMED — no new scorable evidence sin~No SNB or Swiss news; the franc keeps the weakest score.|CONFIRMED — BoC summary in line with pri~BoC notes: clear consensus for the December hike, 2.75% seen as neutral, next steps data-led. No US car-tariff deal yet.|CONFIRMED — no new scorable evidence sin~No RBA item; iron ore +1.2% and the US–China truce extension are information only.|CONFIRMED — no new scorable evidence sin~Still no signed coalition deal; no RBNZ remark found.|CONFIRMED · total follows USD — G unchan~No verified flow, breakeven or real-yield update; G 0, so XAU = G + USD = +4 in the shadow.")
     0
-f_data74() =>
+f_data75() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 24, 0, 0))
     array.push(cN, "Thu 24 Dec · evening")
     array.push(cD, "S-6,S-7,W5,S9,S6,T-2,S-6,T1,T-1,F3,C-4,T0,T0,T-2,T2,C-5,T-1,T-1,F3,C7,C4,C4,T-1,F3,T0,T-1,F3,C-4,T0")
     array.push(cH, "Christmas Eve passed without a word from Frankfurt, so the dollar's heavier lead survives.|The pound spent the holiday half-day in silence, and cable's wider gap carried through.|Ueda spoke, but he gave no date for the next hike, so the yen threat faded for now.|No word from Zurich and no new Fed story: the widest dollar gap holds firm.|Canada's car-tariff clock kept ticking with no deal, and the dollar kept its PCE bonus.|The Aussie and the dollar are still close, though the dollar has the slight edge.|Wellington still has no signed coalition deal, and the kiwi carries a wider gap into the break.|Two quiet European currencies, one quiet holiday: the stand-off holds at +1.|Ueda's speech left the yen where it was, so this cross stays a stand-off.|Neither Frankfurt nor Zurich spoke, so the euro's thin three-point edge stays intact.|A euro with nothing new to say still trails the Aussie by four.|Two weak scores, no fresh news: this cross remains perfectly balanced at zero.|Both sides face trade threats, and neither threat moved today.|The yen dodged a hawkish surprise, so this two-sided cross stays at −2.|Sterling's two-point edge over the franc is still too small to call.|The Aussie's five-point lead over sterling held through a quiet holiday session.|Two soft currencies, one point apart: this matchup is still a stand-off.|Sterling and the loonie both waited, and the gap stayed at −1.|Ueda gave no hike date, so the Aussie keeps its narrow three-point edge.|Calm markets keep favouring the Aussie over the franc, and the seven-point gap stands.|The Aussie's four-point lead over the kiwi held, with Wellington still unsettled.|The car-tariff deadline still weighs on the loonie, so the Aussie keeps its four-point lead.|The yen avoided a hawkish surprise, and the kiwi still waits for a government.|The kiwi's edge over the franc is still three points, the thinnest bullish margin.|Two currencies waiting on politics, and neither got an answer today.|The loonie's tariff wait and the yen's quiet speech leave this pair level.|The loonie keeps its thin three-point edge over the franc, with the tariff deadline close.|The yen stays four points ahead of the franc after a speech with no surprise.|Gold's own score is still zero, so the metal and the dollar stay level.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~Hot core PCE (3.4% vs 3.3%) still counted; claims 181k vs 190k (Wed, LOW, not scored). Shadow +4.|CONFIRMED — no new scorable evidence sin~No ECB, French or tariff item on Christmas Eve; −2 holds.|CONFIRMED — no new scorable evidence sin~No UK release or MPC speaker; −3 holds.|WEAKENED (watch) — Ueda gave no hike tim~Ueda at Keidanren: AI a factor for hike timing and pace, no date; R2 stays 0. Tokyo core CPI >3.2% would not move −1 (hysteresis).|CONFIRMED — no new scorable evidence sin~No SNB or Swiss news; the franc keeps the weakest score.|CONFIRMED — no car-tariff deal or delay;~No signed delay of the 1 Jan 50% US car tariff found; N2 −1 stands.|CONFIRMED — no new scorable evidence sin~No RBA item or Australian release on Christmas Eve.|CONFIRMED — no new scorable evidence sin~Still no signed coalition deal found; no RBNZ remark.|CONFIRMED · total follows USD — G unchan~No verified flow, breakeven or real-yield update; G 0, so XAU = G + USD = +4 in the shadow.")
     0
-f_data75() =>
+f_data76() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 25, 0, 0))
     array.push(cN, "Fri 25 Dec · morning")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "Christmas morning brought nothing new for the euro, and the dollar still carries Wednesday's inflation edge.|Cable wakes to a silent London and a dollar that kept its holiday advantage.|Tokyo's inflation came in a touch cooler than hoped, and the yen loses a little more ground in our read.|The widest dollar lead on the board survived the night untouched.|A week before the car-tariff deadline, Ottawa still has no signed deal, and the dollar keeps its wider lead.|Still a stand-off, though the dollar's side of the rope has a slightly firmer grip.|New Zealand still has no signed government, and the kiwi stays a step behind a firmer dollar.|Two quiet European currencies, one quiet night: the stand-off holds.|Tokyo's soft inflation miss pulls the yen down to the euro's level in our read.|Still on the edge: three points, no change overnight.|The Aussie keeps its four-point edge over the euro through a holiday night.|Zero gap, zero news: the euro and the kiwi stay tied.|Two currencies with tariff worries, and neither worry eased overnight.|A softer Tokyo print narrows the gap between two struggling currencies.|Two points apart and nothing new: the pound and the franc stay in a stand-off.|The Aussie stays five points clear of a pound that went quiet for Christmas.|A one-point gap between two soft currencies, with nothing to break the tie.|The pound and the loonie stay a point apart while Canada counts down to 1 January.|The thinnest yen bet on the board just got a little wider in our central read.|Seven points apart and no reason overnight to doubt it.|Across the Tasman, the Aussie keeps its four-point lead.|The loonie's tariff cloud still hangs, and the Aussie keeps its lead.|A small Tokyo miss brings the yen level with the kiwi in our read.|The kiwi's thin lead over the franc survives another quiet night.|Both currencies score −2, and neither one's problem got solved overnight.|Tokyo's soft print evens out the loonie and the yen in our read.|The loonie's three-point lead over the franc holds, but only just.|The yen's small Tokyo miss trims this pair's bearish read to the edge.|Gold's own score is still zero, so its total follows the dollar.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~Hot core PCE (3.4% vs 3.3%) still counted; no US item on Christmas Day. Shadow +4.|CONFIRMED — no new scorable evidence sin~No ECB, French or tariff item overnight; −2 holds.|CONFIRMED — no new scorable evidence sin~No UK release or MPC speaker; −3 holds.|CONFIRMED — Tokyo core CPI 3.1% vs 3.2% ~Tokyo core CPI 3.1% vs 3.2% cons (headline 3.1%, ex-energy 2.6% in line): R3 −1 → shadow −2; −1 if read in line.|CONFIRMED — no new scorable evidence sin~No SNB or Swiss news; the franc keeps the weakest score.|CONFIRMED — no car-tariff deal or delay;~No signed delay of the 1 Jan 50% US car tariff found; N2 −1 stands.|CONFIRMED — no new scorable evidence sin~No RBA item or Australian release on Christmas Day.|CONFIRMED — no new scorable evidence sin~Still no signed coalition deal found; no RBNZ remark.|CONFIRMED · total follows USD — G unchan~No verified flow, breakeven or real-yield update; G 0, so XAU = G + USD = +4 in the shadow.")
     0
-f_data76() =>
+f_data77() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 27, 0, 0))
     array.push(cN, "Sun 27 Dec · evening")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "Sunday night, and the euro still trails a dollar that kept its pre-Christmas inflation lift.|London stays shut on Monday, and sterling enters the last week of the year still on the back foot.|The dollar–yen gap stays wide going into a Monday packed with Japanese releases.|The widest gap of the week holds into Sunday evening: a firm dollar against a franc that pays nothing.|Five days before Washington's car-tariff deadline, Canada still has no signed deal.|A balanced pair edges toward the dollar side, but still far from a call.|Wellington's coalition talks pause for the holidays while the dollar keeps its edge.|Two quiet currencies, one point apart, and a bank holiday to close the year.|Euro and yen sit level in our read as Japan prepares a busy Monday.|The euro's small edge over the franc survives the holiday, right on the line.|Four points still separate a calm-market Aussie from a tariff-weary euro.|Euro and kiwi still sit at exactly the same score.|Zero gap, and the loonie's tariff deadline is now only days away.|Sterling and the yen stay close, and Monday's Tokyo releases may decide the lean.|The pound keeps a two-point lead on the franc, not enough for a call.|The Aussie's five-point lead over sterling holds through the holiday.|A one-point gap between two currencies with their own home problems.|Sterling and the loonie stay one point apart, with the tariff clock ticking.|The carry pair keeps its bullish lean as Tokyo gets ready for Monday.|Seven points apart: the Aussie's best matchup stays intact.|Trans-Tasman: the Aussie keeps its four-point lead.|The Aussie keeps its edge over a loonie facing Friday's tariff deadline.|Kiwi and yen are level in our central read.|The kiwi's small edge over the franc stays on the fragile line.|Both currencies wait for a political answer, and the gap stays at zero.|The loonie and the yen sit level as two deadlines approach.|The loonie's three-point edge over the franc hangs on Friday's tariff news.|Two safe havens, both weak, and the gap stays at the edge.|Gold's own score stays at zero, so its total still follows the dollar.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~No US release over the holiday; the hot core PCE beat still lifts the shadow to +4. Fed minutes Wed 21:00 Bucharest.|CONFIRMED — no new scorable evidence sin~Schnabel's 24 Dec interview keeps a March hike open, data-dependent; no path change, −2 holds.|CONFIRMED — no new scorable evidence sin~No UK release or MPC comment; London closed Monday. −3 holds.|CONFIRMED — Tokyo CPI miss carried (cent~Jobless rate 2.5% vs 2.4% (not a listed key release). Central shadow −2 (Tokyo core miss), −1 if in line. BoJ opinions Monday.|CONFIRMED — no new scorable evidence sin~No SNB or Swiss news; the franc keeps the weakest score.|CONFIRMED — still no car-tariff deal or ~No signed delay of the 1 Jan 50% US car tariff found; N2 −1 stands. Oil closed since Thu (WTI $80.93).|CONFIRMED — no new scorable evidence sin~No RBA item; China official PMIs Thursday are the next input.|CONFIRMED — no coalition deal; talks res~Luxon: talks resume after the break, major issues open, no deal; N2 −1 stands.|CONFIRMED · total follows USD — G unchan~No verified flow, breakeven or real-yield update; G 0, so XAU = G + USD = +4 in the shadow.")
     0
-f_data77() =>
+f_data78() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 28, 0, 0))
     array.push(cN, "Mon 28 Dec · morning")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "Monday's thin open finds the euro still a step behind a dollar holding its inflation lift.|London is shut today, and sterling starts the week with the weaker hand against the dollar.|Tokyo spoke overnight, but neither its data misses nor the BoJ's notes shift this matchup.|The widest dollar lead on the board survives a sleepy Monday unchanged.|Four days before the car-tariff deadline, Canada still has no signed reprieve.|The Aussie and the dollar stay locked, though the dollar's shadow leans a little closer.|No government in Wellington yet, and the kiwi still trails a firmer dollar.|Two quiet European currencies, one closed London, and a gap of just one point.|Japan's softer data leave the yen a touch weaker in our shadow, and this cross stays balanced.|The euro's slim three-point edge over the franc made it through Monday intact.|The Aussie keeps a four-point lead over the euro on a holiday-thinned Monday.|Euro and kiwi share the same −2, and Monday gave neither a reason to move.|A tariff clock ticks for Canada while the euro waits, and the score is level at zero.|Sterling's desk is empty and Tokyo's numbers disappointed, yet this cross barely moves.|Two-point margin, both desks quiet: the pound and franc keep their uneasy truce.|Both home markets are closed, and the Aussie's five-point lead over sterling stands.|Pound and kiwi start the week as they ended the last one: one point apart.|A car-tariff deadline hangs over the loonie, but sterling can't use it on a closed day.|The yen's soft data keep the Aussie's lead intact, even with Sydney on holiday.|The largest risk-on gap on the board stays wide on a holiday Monday.|Down Under, one currency has a government problem and the other doesn't: still a four-point lean.|The Aussie stays four points clear of a loonie waiting on Friday's tariff call.|Two currencies with their own headaches meet at a level score.|The kiwi's thin three-point edge over the franc survived the Asian session.|Political wait in Wellington, tariff wait in Ottawa: level at zero.|The loonie's tariff clock and the yen's soft data cancel out for now.|The loonie's three-point lead over the franc rests on calm markets and a tariff that isn't here yet.|Two havens, both out of favour; the yen's softer data keep our central read narrower.|A quiet night for gold's own drivers leaves the metal tracking the dollar's score.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~No US release overnight; the hot core PCE beat keeps the shadow at +4. Traders still price at least two 2027 hikes. Fed minutes Wed 21:00 Bucharest.|CONFIRMED — no new scorable evidence sin~No ECB voice or euro-area release in the Asian session; −2 holds.|CONFIRMED — no new scorable evidence sin~UK bank holiday, no data or MPC comment; −3 holds.|CONFIRMED — Tokyo CPI miss carried (cent~Output +0.2% m/m vs +1.2%, retail +2.2% y/y below forecast (not key releases). BoJ summary balanced, no preset pace. Shadow −2 central, −1 alt.|CONFIRMED — no new scorable evidence sin~No SNB or Swiss news; the franc keeps the weakest score.|CONFIRMED — still no car-tariff deal or ~No signed delay of the 1 Jan 50% US car tariff, and no executive order yet; N2 −1 stands. Brent about 1% lower early Monday (info only).|CONFIRMED — no new scorable evidence sin~Australian holiday, no RBA item. US chip bill and China countermeasure pledge are headlines only. China PMIs Thursday.|CONFIRMED — no coalition deal reported s~No coalition deal reported after the Christmas break; N2 −1 stands.|CONFIRMED · total follows USD — G unchan~No verified flow, breakeven or real-yield change; G 0, so XAU = G + USD = +4 in the shadow. Gold −0.6% early Monday is price only.")
     0
-f_data78() =>
+f_data79() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 28, 0, 0))
     array.push(cN, "Mon 28 Dec · evening")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "The euro ends a nervous Monday still trailing a dollar that drew haven demand.|With London shut, sterling sat out a day the dollar used to stretch its legs.|The yen slid to its weakest since late July, yet Tokyo stayed silent.|A geopolitical jolt usually helps the franc, but today the dollar caught the bid.|Friday's tariff cliff edges closer and Canada's negotiators still have nothing signed.|The Aussie lost about half a percent as risk cooled, but the scores barely flinch.|The kiwi heads into the final days of the year still without a government deal.|Two quiet European desks, one closed market: this cross stays a stand-off.|The yen weakened again, yet the euro had no story of its own to exploit it.|A risk-off Monday tested the franc's haven role, and the franc did not answer.|The Aussie dipped with risk, but its policy edge over the euro held.|Two currencies with their own worries cancel each other out again.|The loonie's tariff clock ticks louder, but this cross stays level for now.|A closed London and a sliding yen leave this cross near the middle.|Sterling's small edge over the franc survived a day without London.|Risk wobbled, the Aussie dipped, yet the policy gap over sterling is intact.|Two currencies with domestic doubts stay almost level.|Sterling rests, while the loonie waits for Washington's decision on Friday.|The yen kept sliding, and the Aussie's lead over it holds despite a risk dip.|A soft risk day did not rescue the franc against the higher-yielding Aussie.|Same neighbourhood, different politics: the Aussie keeps its lead.|The loonie had a firm day, but its tariff risk has not gone away.|Two weak stories meet, and the yen's slide only nudges the tie.|The franc failed to shine on a risk-off day, so the kiwi's thin edge survives.|Both legs wait on politics: a coalition in Wellington, a tariff call in Washington.|The loonie held up better than the yen, but the scores stay near level.|The loonie's small edge over the franc lives on, with Friday's tariff call looming.|Two havens, neither acting like one, and the franc still trails.|Gold fell about 1% on the Cuba strike, an odd move that the model treats as price only.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~US strike on Cuba lifted the dollar index to about 106.4 (price only). FedWatch about 83% for a January hike; goods deficit $162.7B. Shadow +4 carried.|CONFIRMED — no new scorable evidence sin~No ECB voice today; Stournaras last week saw a February hold as very likely (information only). −2 holds.|CONFIRMED — no new scorable evidence sin~UK bank holiday: no data, no MPC comment. −3 holds.|CONFIRMED — Tokyo CPI miss carried (cent~USD/JPY near 162.8, weakest yen since late July; no intervention or new warning found. About 3bp of January BoJ hike priced. Shadow −2 central, −1 alt.|CONFIRMED — no new scorable evidence sin~No SNB news; no haven bid for the franc on the Cuba strike (price only). −5 holds.|CONFIRMED — still no car-tariff deal, de~Quartz (28 Dec): no formal order, no delay, no deal on the 1 Jan 50% US car tariff. N2 −1 stands.|CONFIRMED — no new scorable evidence sin~No RBA item; risk cooled after the Cuba strike (regime re-read from Friday closes). China PMIs Thursday.|CONFIRMED — no coalition deal reported~No coalition deal reported on Monday; N2 −1 stands. Parliament deadline 14 Jan.|CONFIRMED · total follows USD — G unchan~Gold fell about 1% to near $3,595 after the Cuba strike (price only); no verified flow or breakeven change. G 0, XAU shadow +4.")
     0
-f_data79() =>
+f_data80() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 29, 0, 0))
     array.push(cN, "Tue 29 Dec · morning")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "Tuesday dawns with the single currency still a step behind the greenback.|Cable wakes up with London back at work and the same uphill road ahead.|The yen spent the Asian night parked near 162.6, and Tokyo said nothing new.|The franc starts Tuesday as the quietest currency in the room, and that suits the dollar side.|Three sessions remain before Washington's car-tariff clock hits zero, and Ottawa still has no deal.|The Aussie wakes to a firmer Asian open, yet the matchup remains a stand-off.|The kiwi opens Tuesday with Wellington's coalition puzzle still unsolved.|Euro and pound both return to their desks with empty inboxes.|Two oil importers sit side by side, and only the yen's scenario keeps this one interesting.|The euro holds its narrow lead over a franc that keeps paying nothing.|The Aussie keeps the upper hand over the euro as Asia trades in a calmer mood.|Euro and kiwi both carry political baggage, and this morning neither set it down.|The euro and the loonie stay level while Canada counts down to Friday.|Sterling returns from its long weekend into a yen that is still drifting lower.|Pound and franc both start the day with nothing to report.|The Aussie stays in front as the pound comes back from its holiday.|Both currencies start Tuesday with problems at home and no news to fix them.|The pound and the loonie wait on very different deadlines.|The classic risk pair opens with Asian stocks up and the yen still on the soft side.|The widest non-dollar gap on the board survives another quiet night.|The Aussie keeps its lead over its neighbour while Wellington keeps negotiating.|The Aussie stays ahead while the loonie waits for Washington's answer.|Two currencies with home-grown worries meet in a quiet Asian session.|The kiwi clings to a thin edge over the franc.|Kiwi and loonie are level, each waiting on politics.|The loonie waits on Washington, while the yen waits on Tokyo.|The loonie keeps a slim lead over the franc despite its tariff cloud.|Two havens with low rates, and the yen's soft spot keeps the read near the edge.|Gold steadies near $3,600 after its lowest settlement in a month.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~Wall Street closed −0.2% (S&P 500 7,419, VIX 15.44); FedWatch 83% for January; 2y and 5y auctions tailed. Shadow +4 carried.|CONFIRMED — no new scorable evidence sin~No ECB speaker and no euro-area release overnight. −2 holds.|CONFIRMED — no new scorable evidence sin~London reopens after the bank holiday with no data or MPC comment. −3 holds.|CONFIRMED — Tokyo CPI miss carried (cent~USD/JPY about 162.65 in Asia (price only); no new MoF warning or intervention found. Shadow −2 central, −1 alt.|CONFIRMED — no new scorable evidence sin~No SNB news and no Swiss data overnight. −5 holds.|CONFIRMED — still no car-tariff deal, de~No deal, delay or formal order on the 1 Jan 50% US car tariff found overnight. N2 −1 stands.|CONFIRMED — no new scorable evidence sin~Asia calendar blank, no RBA item; Nikkei +0.8% (regime re-read from Friday closes). China PMIs Thursday.|CONFIRMED — no coalition deal reported~No coalition deal reported since Luxon's 24 Dec remarks; N2 −1 stands. Parliament deadline 14 Jan.|CONFIRMED · total follows USD — G unchan~Gold settled $3,603 (−1.2%) Monday, +0.3% in Asia (price only); no verified flow or breakeven change. G 0, XAU shadow +4.")
     0
-f_data80() =>
+f_data81() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 29, 0, 0))
     array.push(cN, "Tue 29 Dec · evening")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "By Tuesday evening the euro has still found no answer to the dollar's rate edge.|London came back from the holiday and still had nothing to give sterling.|The yen sits near 162.7 tonight, and Tokyo is still only watching.|Even a calm VIX could not lend the franc a reason to stir.|Three days before the car-tariff deadline, Ottawa still has nothing signed.|The Aussie and the greenback spent another day staring at each other.|Wellington is still without a government, and the kiwi still pays for it.|Two quiet currencies, one quiet Tuesday: this cross barely has a story.|The euro against the yen remains a coin toss tonight.|A thin edge for the euro over the franc survives another calm session.|The Aussie's quiet carry edge over the euro held through Tuesday.|Two currencies with their own troubles keep this cross at a dead level.|Euro and loonie stay level, but Friday could tip the scale.|Sterling and the yen are still close to level, with Tokyo on alert.|The pound keeps a small, two-point lead over the franc, still not enough to call.|The Aussie keeps its five-point lead over a pound with nothing new to say.|Pound and kiwi, both bruised, stay locked one point apart.|The pound and the loonie are near level, but the tariff clock keeps ticking.|The Aussie's carry still beats a yen that waits on Tokyo.|Calm markets keep this seven-point gap well padded.|Across the Tasman, the Aussie still holds its four-point edge.|The Aussie keeps a clear lead over a loonie waiting on Washington.|The kiwi and the yen are both waiting on politicians, and this cross stays level.|The kiwi's slim three-point edge over the franc rests on calm markets alone.|Kiwi and loonie, both at −2, keep this pair perfectly balanced.|Loonie and yen stay close to level, each waiting on a government.|The loonie's thin lead over the franc survives, with Friday's deadline ahead.|Two havens, both weak in our model, and the franc is still the weaker.|Gold slipped toward $3,570, but its model score did not move.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~No Fed speaker; FedWatch 82–83% for January; 10y near 5.06% (5.10% overnight). Shadow +4 carried.|CONFIRMED — no new scorable evidence sin~No ECB speaker and no euro-area release today. −2 holds.|CONFIRMED — no new scorable evidence sin~London reopened after the holiday with no data or MPC comment. −3 holds.|CONFIRMED — Tokyo CPI miss carried (cent~USD/JPY about 162.7 (price only); intervention talk rising, but no MoF step or warning. Shadow −2 central, −1 alt.|CONFIRMED — no new scorable evidence sin~No SNB news; VIX near 15.6 keeps haven demand idle. −5 holds.|CONFIRMED — no car-tariff deal, delay or~Reports today: no deal, delay or formal order on the 1 Jan 50% US car tariff. N2 −1 stands.|CONFIRMED — no new scorable evidence sin~No RBA item and no Australian data. China PMIs Thursday. +2 holds.|CONFIRMED — no coalition deal reported~No coalition deal reported since 24 Dec; N2 −1 stands. Parliament deadline 14 Jan.|CONFIRMED · total follows USD — G unchan~Gold about −1% to $3,568 at midday New York (price only); no verified flow or breakeven change. G 0, XAU shadow +4.")
     0
-f_data81() =>
+f_data82() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 30, 0, 0))
     array.push(cN, "Wed 30 Dec · morning")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "Wednesday dawns with the euro still short of a reply to the Fed's hiking story.|Sterling starts Wednesday near 1.273 with the same empty hands as yesterday.|The yen spent the night parked around 162.7, and Tokyo still has not moved.|The franc enters Wednesday with no haven rush and no SNB headline.|With Friday's levy looming, Canada is still waiting on a single signature from Washington.|The Aussie woke up to a quiet calendar and a dollar that still has the rate story.|Wellington still has no government, and the kiwi still has no lift.|Two quiet central banks, one quiet cross: nothing changed between the euro and the pound overnight.|The euro and the yen both slept through the night, and the cross still sits in neutral.|The euro keeps its narrow edge over a franc that pays nothing.|The euro and the Aussie both stood still overnight, so the Aussie's lead stays intact.|Euro and kiwi: two currencies waiting on two different events, still level.|The euro and the loonie are tied, and Friday's tariff deadline could break the tie.|Pound against yen: still a stand-off, now with the intervention question hanging over it.|Sterling's slim edge over the franc survived another calm night.|The Aussie's five-point lead over the pound carries into Wednesday untouched.|Pound and kiwi are still almost level, and still waiting for news.|Pound versus loonie is still a near-tie as Friday's levy approaches.|The carry story of Aussie versus yen still stands this morning.|Aussie against franc remains the clearest risk-on lean on the board.|Between the two antipodean currencies, Australia's lead holds overnight.|Aussie versus loonie: the tariff deadline keeps the Canadian side on the defensive.|Kiwi against yen: two weak currencies, and still no clear winner.|The kiwi's thin edge over the franc held through a quiet night.|Kiwi and loonie: both waiting on politics, both still at −2.|The loonie and the yen face their own deadlines, and the pair remains balanced.|Canada's slim advantage over Switzerland made it through the night.|The franc and the yen, the two havens, are still apart by a fragile margin.|Gold slipped again overnight, but its fundamental score did not move.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~S&P −0.3%, VIX 15.56; 7-year auction tailed (bid-to-cover 2.30); markets still price 2+ Fed hikes in 2027. Shadow +4 carried.|CONFIRMED — no new scorable evidence sin~No ECB speaker and no euro-area release overnight. −2 holds.|CONFIRMED — no new scorable evidence sin~No MPC comment and no UK data overnight. −3 holds.|CONFIRMED — Tokyo CPI miss carried (cent~USD/JPY about 162.7 (price only); no confirmed MoF step or warning. Shadow −2 central, −1 alt.|CONFIRMED — no new scorable evidence sin~No SNB news; VIX 15.56 keeps haven demand idle. −5 holds.|CONFIRMED — no car-tariff deal, delay or~Still no deal, delay or formal order on the 1 Jan 50% US car tariff. N2 −1 stands.|CONFIRMED — no new scorable evidence sin~No RBA item and no Australian data overnight. China PMIs Thursday. +2 holds.|CONFIRMED — no coalition deal reported~No coalition deal reported since 24 Dec; N2 −1 stands. Parliament deadline 14 Jan.|CONFIRMED · total follows USD — G unchan~Gold about $3,536 in Asia after −1.4% Tuesday (price only); no verified flow or breakeven change. G 0, XAU shadow +4.")
     0
-f_data82() =>
+f_data83() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 30, 0, 0))
     array.push(cN, "Wed 30 Dec · evening")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "The euro closes Wednesday near 1.062 while the dollar sits on a 22-month high.|Cable's Wednesday story is written almost entirely in Washington.|The yen clawed back a little to about 162.3, yet Tokyo stayed silent.|Calm markets give the franc another evening with nothing to do.|With the car-tariff date two sessions away, Ottawa holds no paper yet.|The Aussie hovers around 0.6496 with a dollar that keeps winning the rate argument.|Wellington still has no government deal, and the kiwi still has no reason to smile.|Neither Frankfurt nor London said a word, so this cross stays in limbo.|A cheaper oil bill helps both importers equally, so this stand-off holds.|The franc's zero-rate handicap still gives the euro a thin edge here.|The Australian dollar keeps its lead over the euro into China's PMI day.|Two low scores, two quiet capitals: this cross remains a draw.|Canada's tariff clock ticks louder, but the euro has no edge to exploit.|The pound and the yen both lack a home-grown story on Wednesday.|A quiet Wednesday leaves sterling two points clear of the franc, not enough for a call.|Sterling still trails the Aussie by five points as China's PMIs approach.|Two downbeat currencies, one point apart, and no news to separate them.|Sterling and the loonie stay locked one point apart as the tariff date nears.|The Aussie keeps its edge over a yen that firmed only on rumours.|A calm market is the Aussie's friend and the franc's problem.|Wellington's unfinished coalition keeps the Tasman gap at four points.|The tariff deadline still weighs on the loonie while the Aussie waits for China.|The kiwi's politics and the yen's intervention watch cancel each other out.|The kiwi stays three points above a franc that nobody needed today.|Two currencies with political baggage, and still nothing to choose between them.|Tariff fears on one side, intervention talk on the other: still a stalemate.|The loonie keeps a fragile three-point lead over an idle franc.|Two havens, both out of favour, and the yen's rumour-driven bounce changes little.|Gold steadied on Wednesday, but its own model score is still zero.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~FedWatch 83.8% for a January hike, 56 bp priced for 2027; 10y 5.08%; Chicago PMI 53.9 vs 56 (not scored). Shadow +4 carried; minutes after check.|CONFIRMED — no new scorable evidence sin~No ECB speaker and no euro-area release; EUR/USD about 1.062 (price only). −2 holds.|CONFIRMED — no new scorable evidence sin~No MPC comment and no UK data before Thursday's early close. −3 holds.|CONFIRMED — Tokyo CPI miss carried (cent~Yen firmer to about 162.3 on speculation only; no MoF statement or action. Shadow −2 central, −1 alt.|CONFIRMED — no new scorable evidence sin~No SNB news; VIX 15.63 and flat stocks keep haven demand idle. −5 holds.|CONFIRMED — no car-tariff deal, delay or~Still no deal, delay or formal order on the 1 Jan 50% US car tariff; Brent $85 (info only). N2 −1 stands.|CONFIRMED — no new scorable evidence sin~No RBA item and no Australian data; China official PMIs Thursday. +2 holds.|CONFIRMED — no coalition deal reported~No coalition deal reported since 24 Dec; N2 −1 stands. Parliament deadline 14 Jan.|CONFIRMED · total follows USD — G unchan~No verified ETF-flow, official-buying or breakeven change; G 0, XAU shadow +4 via USD.")
     0
-f_data83() =>
+f_data84() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 31, 0, 0))
     array.push(cN, "Thu 31 Dec · morning")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "The Fed's minutes landed, and the euro got no rescue from them.|Sterling ends the year staring at a Fed that says it is not done.|Tokyo is on holiday, and the dollar side of this pair just got its homework checked.|A hawkish Fed record meets a franc that still pays almost nothing.|Twenty-four hours from the auto-tariff date, Canada is still without a deal.|China's factories gave the Aussie a small lift that the model can't count.|Wellington still has no government, and Washington still has a hawkish Fed.|Two quiet currencies, one holiday-thin Thursday.|Both legs are on holiday, so the stand-off simply holds.|The euro's thin edge over the franc survives the Fed's tough talk.|Chinese data came in on script, and the Aussie keeps its edge over the euro.|Two currencies with their own troubles, and neither moved.|Canada counts down to a tariff date as the euro sleeps through New Year's Eve.|Sterling's half-day meets a yen that is fully off for the holiday.|The franc stays the weaker of two low-scorers.|China kept its factories steady, and the Aussie keeps its lead over the pound.|Little news on either side of the world.|A day before Canada's tariff deadline, the pound looks on from a distance.|The Aussie keeps a slim edge while Tokyo sleeps.|Steady Chinese data and calm markets keep the Aussie well ahead of the franc.|One neighbour has steady trade news, the other still has no government.|A tariff deadline for Canada, a calm China read for Australia.|A political stand-off in Wellington meets a holiday in Tokyo.|The kiwi holds a thin lead over the franc, at exactly three points.|Both are waiting: one for a government, one for a tariff decision.|A tariff deadline on one side, a closed market on the other.|The loonie's narrow edge over the franc survives the night.|Two havens, one on holiday, and a lean toward the yen that is still fragile.|Gold heads for its worst year since 2013, but its model score stays at zero.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~Minutes: nearly all see more hikes likely; January 85% unchanged after release, 60 bp for 2027; 10y 5.07%. Shadow +4 carried.|CONFIRMED — no new scorable evidence sin~No ECB speaker or euro-area release; German markets closed 31 Dec; EUR/USD 1.060 (price only). −2 holds.|CONFIRMED — no new scorable evidence sin~No MPC comment or UK data; London closes early at 14:30 Bucharest. −3 holds.|CONFIRMED — Tokyo CPI miss carried (cent~Japanese markets shut until 4 Jan; USD/JPY 162.4 with no MoF statement or action. Shadow −2 central, −1 alt.|CONFIRMED — no new scorable evidence sin~No SNB news; KOF barometer 103.9 (second-tier, not scored); S&P 500 −0.8% without a haven rush. −5 holds.|CONFIRMED — no car-tariff deal, delay or~Still no deal, delay or formal order on the 1 Jan 50% US car tariff; WTI swung (info only). N2 −1 stands.|CONFIRMED — no new scorable evidence sin~China NBS manufacturing PMI 49.5, in line (info only); no RBA item or Australian data. +2 holds.|CONFIRMED — no coalition deal reported~No coalition deal reported since 24 Dec; N2 −1 stands. Parliament deadline 14 Jan.|CONFIRMED · total follows USD — G unchan~Spot $3,521; no verified ETF-flow, official-buying or breakeven change; G 0, XAU shadow +4 via USD.")
     0
-f_data84() =>
+f_data85() =>
     array.push(cT, timestamp("Europe/Bucharest", 2026, 12, 31, 0, 0))
     array.push(cN, "Thu 31 Dec · evening")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
     array.push(cH, "Oil jumps, yields climb, and the euro closes 2026 still on the back foot.|Sterling beat the dollar on the day, but the bigger story did not budge.|Yields up, oil up, and the yen still waiting for Tokyo to come back.|Iran headlines rattle oil, but the franc's safe-haven role stays muted.|Oil soars, but Canada's tariff clock keeps ticking toward Friday.|Copper rockets, the Aussie gains on the day, and the score still leans toward the dollar.|New Zealand still has no government deal while the dollar closes the year near a peak.|Two quiet central banks, one early London close, and nothing to separate them.|Both of these currencies pay for imported oil, and both had a tense Thursday.|The euro keeps a thin edge over a franc that still pays almost nothing.|Copper's tariff jump gave the Aussie a lift; the euro had no answer.|Two currencies with open questions, and neither found an answer today.|Oil helps one side in theory, tariffs hurt it in practice, and the euro stays put.|Sterling had a decent day; the yen had no day at all.|A soft risk day, and still no haven rush into the franc.|The Aussie rode the copper story while sterling closed the books early.|A coalition still unsigned and a central bank still silent.|Sterling waits quietly while Canada faces a New Year's Day tariff deadline.|A risk-sensitive Aussie against a yen on holiday: the call still holds.|Even with Iran on the headlines, the franc found no rush of buyers.|One Tasman neighbour had a decent day; the other still has no government.|Two commodity currencies, one with a tariff deadline on New Year's Day.|A kiwi waiting on politics against a yen waiting on Tokyo.|A fragile edge for the kiwi, tested by an oil and Iran scare.|Two currencies tied up in politics and trade, and neither resolved anything today.|Oil importer against oil exporter, on a day when crude leapt.|A fragile loonie lead that hinges on Friday's tariff decision.|Two havens, and on a nervous day neither got the call.|Gold rose about 2% on Iran fears, but its own score did not move.")
     array.push(cC, "CONFIRMED · stronger (carried from Check~Claims 188k vs 190k expected; January hike seen as almost certain, 2 in 3 for March; 10y 5.18%. Shadow +4 carried.|CONFIRMED — no new scorable evidence sin~No ECB speaker or euro-area release; Brent jump on Iran report is information only (oil re-measured from Friday closes). −2 holds.|CONFIRMED — no new scorable evidence sin~No MPC comment or UK data before the 14:30 early close; sterling firmer on the day (price only). −3 holds.|CONFIRMED — Tokyo CPI miss carried (cent~USD/JPY 162.5 with Japanese markets shut and no MoF statement or action. Shadow −2 central, −1 alt.|CONFIRMED — no new scorable evidence sin~No SNB news; Iran headlines and a modest equity dip brought no reported haven rush. −5 holds.|CONFIRMED — no car-tariff deal, delay or~No order, delay or deal on the 1 Jan 50% car tariff; new 15% US copper duty; oil up (info only). N2 −1 stands.|CONFIRMED — no new scorable evidence sin~No RBA item or Australian data; copper surge on US tariff is not scored for AUD (iron ore is). +2 holds.|CONFIRMED — no coalition deal reported~No coalition deal reported; N2 −1 stands. Parliament deadline 14 Jan.|CONFIRMED · total follows USD — G unchan~Spot $3,580–3,600 (+ 2%, price only); no ETF-flow, official-buying or breakeven update; G 0, shadow +4 via USD.")
     0
-f_data85() =>
+f_data86() =>
     array.push(cT, timestamp("Europe/Bucharest", 2027, 1, 1, 0, 0))
     array.push(cN, "Fri 1 Jan · morning")
     array.push(cD, "S-6,S-7,S6,S9,S6,T-2,S-6,T1,T0,F3,C-4,T0,T0,T-1,T2,C-5,T-1,T-1,C4,C7,C4,C4,T0,F3,T0,T0,F3,F-3,T0")
@@ -724,6 +730,7 @@ if barstate.isfirst
     f_data83()
     f_data84()
     f_data85()
+    f_data86()
 
 // ───────── helpers ─────────
 f_item(string row, int i) =>
