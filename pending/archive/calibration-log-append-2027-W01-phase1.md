@@ -1,0 +1,17 @@
+## 2027-W01 — PHASE 1 (target 4–8 Jan 2027; research cutoff 2027-01-02 10:23 Europe/Bucharest = 08:23 UTC; automatic scheduled run)
+- Gate: W53 Phase 3 found in calexi07/Analyst pending/ (prices-2026-W53.json, calibration append, PHASE3 report); Project knowledge over its cap. Hysteresis base: W52 FINAL (imports/2026-W52-final.json + pending/archive/vintage-2026-W52-phase1.json; vintage-2026-W52-final.json still missing, not reconstructed). No W53 vintage exists. Baseline Thu 31 Dec close (Fri 1 Jan no session, holiday reading of the W53 review, H18 pending the user's confirmation). weekend_information = true (S38: the 35% car-tariff proclamation was signed after the 31 Dec US close; no score effect).
+- Published S (W52 FINAL → W01 PHASE 1): USD +2 → +4, EUR −2 → −2, GBP −3 → −3, JPY −1 → −1, CHF −5 → −5, CAD −2 → −2, AUD +2 → 0, NZD −2 → −2; gold G 0 → +2, XAU +2 → +6. Regime +1 → 0 (S&P 500 −1.90%, VIX 17.69, HY OAS +8bp).
+- Factor changes: USD G1 −0.5 → 0; EUR R1 −1 → 0; GBP R3 −2 → −1; GBP G1 +0.5 → 0; JPY R3 0 → −1; JPY G1 −1 → 0; CHF G1 −1 → 0; CAD R3 −1 → 0; CAD G1 +0.5 → 0; AUD N1 0 → −1; AUD G1 +1 → 0; NZD R3 −1 → 0; NZD G1 +1 → 0; XAU X2 −1 → 0.
+- Interpretation decisions (no rule change):
+  - R3 window covers two weeks (19 Dec 08:15 UTC → cutoff); trunc(previous ÷ 2) applied once from W52 FINAL. USD core PCE +1; JPY Tokyo core CPI −1; CAD October GDP 0; GBP and NZD decay to −1 and 0. FOMC minutes scored 0 in R3 (January odds unchanged at ~85%).
+  - R1: Fed placed above the RBA (hikes in January and March, third likely by June vs RBA 4.69% after June). ECB 3.05% vs BoC: no BoC curve could be opened → treated as a tie (rank 5.5 → band 0) for both; either strict order changes no published score.
+  - USD R2 0 (largely priced): pricing (hikes Jan/Mar, third by June) already exceeds the two 2027 dots; minutes hawkish, payrolls soft. Alternatives +1 → S +7, −1 → S 0.
+  - AUD N1 −1 at grade C on mixed iron-ore benchmarks (~−9%). Alternative 0 → S +2 (largest judgement).
+  - GBP R2 −1 kept (86% February pricing vs soft data). Alternative 0 → S 0.
+  - JPY N2 +1 kept at grade C (11 Dec warning, 13 trading days, second and last carry). Alternative 0 → S −2.
+  - CAD N2 −1 (signed 35% tariff, no spread confirmation). Alternative −2 → S −2 (no change).
+  - Gold X1 0 on the four-week DFII10 change (−5bp); alternative −1 (two-week +9bp) → G −1, XAU +3. X3 +1 at grade C (combined precious-metal fund flows).
+- Pairs: 13 of 29 directional; widest USDCHF +9 (bullish, medium), GBPUSD −7 (bearish, medium). No CRITICAL decision inside W01.
+- Hypotheses: H19 (new, descriptive) — with the regime at 0, hysteresis holds six of eight currencies (CHF raw −4.05 stays −5); log how often a regime flip alone moves published scores. H17 updated (ECB/BoC unresolved). Weights frozen (6 of 26 live vintages evaluated).
+- Validation: 14 checks + stories pass in code on the text the copy button produces. Daily Observer JSON SHA-256 d5e06a28a9de5dd5a393935789a4632145a0f138a1da0c8b8c2c3b6c58a9afb9. Vintage SHA-256 79d3e40badc6a387baf66b01ab86bed5be0fc539a77198312c792882b89c7bbe.
+- Storage: Project knowledge over its 2.0 MB cap (2.20 MB); files of this run in calexi07/Analyst pending/ at their intended Project paths unless noted in pending/README.md.
